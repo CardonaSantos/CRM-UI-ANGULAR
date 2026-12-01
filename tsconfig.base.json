@@ -52,6 +52,9 @@
       "@nova/core/catalogs": [
         "./libs/core/catalogs/src/index.ts"
       ],
+      "@nova/features/usuarios": [
+        "./libs/features/usuarios/src/index.ts"
+      ],
       "@nova/features/zonas-facturacion": [
         "./libs/features/zonas-facturacion/src/index.ts"
       ],

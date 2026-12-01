@@ -40,7 +40,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 3 | Categorías de soporte | ✅ | `soporte-categorias` | `ticket-soporte` | `app-segmented`, `appPageTabs` |
 | 4 | Servicios | ✅ | `servicios` | `servicio` | — |
 | 5 | Zonas de facturación | ✅ | `facturacion-zona` | `zona-facturacion` | — |
-| 6 | Usuarios y perfil | ⬜ | `usuarios` | `usuario`, `src/auth` | K11 |
+| 6 | Usuarios y perfil | ✅ | `usuarios` | `usuario`, `src/auth` | `app-image-upload` |
 | 7 | Empresa | ⬜ | `empresa` | `empresa` | — |
 | 8 | Clientes | ⬜ | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
 | 9 | Tickets | ⬜ | `tickets` | `ticket-soporte*` | K11, K12, K14 |
@@ -227,6 +227,27 @@ Del servidor
 - `GET /auth/sesiones`, `DELETE /auth/sesiones/:id`, `POST /auth/sesiones/cerrar-otras`
 
 Ya hechas en la sesión: `POST /auth/login-user`, `POST /auth/refresh`, `POST /auth/logout`. Sin uso previsto: `GET /auth/profile`, `POST /auth/reautenticar`.
+Sin usar todavía: `GET /usuarios/opciones` (combos de técnico, cobrador y asesor; irá en `core/catalogs` con el primer módulo que lo pida).
+
+Una librería, dos rutas del shell: `USUARIOS_ROUTES` (`/usuarios`, `/nuevo`, `/:id/editar`) y `PERFIL_ROUTES` (`/perfil?tab=datos|apariencia|sesiones`).
+
+Decisiones
+- Clic en la fila: la edición (no hay detalle aparte). La ficha de edición muestra estado, rol, sesiones abiertas y las acciones como botones.
+- Permisos: `usuarios.ver` (super administrador y **administrador**, como el servidor; el coordinador no lo hereda), `usuarios.crear`, `usuarios.editar` (editar, activar, desactivar, eliminar, restaurar) y `usuarios.contrasena` (nuevos), estos tres solo super administrador. El administrador ve la lista y la ficha con el formulario bloqueado.
+- Cambiar la contraseña de otro: diálogo (contraseña de quien actúa + nueva + repetirla), con `passwordConfirmation()`. Una contraseña mala (401) lo deja abierto. La propia se cambia en el perfil.
+- Eliminar, desactivar y restaurar piden confirmación; restaurar con `USUARIO_CORREO_EN_USO` abre un diálogo para elegir otro correo.
+- No se ofrece lo que el servidor rechaza: la propia cuenta no se desactiva, elimina ni cambia de rol, y no se le cambia la contraseña desde la lista (`USUARIO_ACCION_SOBRE_SI_MISMO`). `USUARIO_ULTIMO_SUPER_ADMIN` solo llega por toast.
+- Perfil: foto y portada se suben o quitan al momento con `app-image-upload` (nuevo en el kit, con prueba y entrada en `/_design`), fuera de "Guardar cambios".
+- Sesiones: el navegador se lee del `userAgent`; la sesión actual no se cierra desde aquí (para eso está "Cerrar sesión").
+
+Del servidor
+- El servidor no deja ver ni cerrar las sesiones de otro usuario: solo el contador `sesionesActivas` en su ficha.
+- Cambiar la contraseña cierra todas las sesiones del afectado; la propia cierra las demás y conserva la actual.
+- La foto del encabezado sigue saliendo del token (`avatar`, que el servidor no manda): el perfil sí muestra la de `/usuarios/yo`. Pendiente: avatar en la barra superior.
+- El validador de correo de los formularios rechaza letras con acento (también lo haría el servidor).
+
+- [x] `data-access`, lista, alta, edición, perfil, sesiones y pruebas
+- [ ] Probar contra el servidor con datos de prueba (solo se probó con datos simulados), incluidas la contraseña mala, la subida de imágenes y el rol de administrador
 
 ## 7. Empresa
 

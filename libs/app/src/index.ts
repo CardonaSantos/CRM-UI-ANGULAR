@@ -60,6 +60,7 @@ export * from './lib/form/app-radio-group';
 export * from './lib/form/app-date-picker';
 export * from './lib/form/app-special-inputs';
 export * from './lib/form/app-file-upload';
+export * from './lib/form/app-image-upload';
 export * from './lib/form/app-form-actions';
 export * from './lib/form/server-errors';
 export * from './lib/form/app-number-input';

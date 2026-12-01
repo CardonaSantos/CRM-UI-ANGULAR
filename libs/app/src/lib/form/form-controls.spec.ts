@@ -5,6 +5,7 @@ import { provideIcons } from '@ng-icons/core';
 import { KIT_ICONS } from '../icons';
 import { AppCheckbox, AppSwitch } from './app-checkbox';
 import { AppField } from './app-field';
+import { AppImageUpload } from './app-image-upload';
 import { AppMoneyInput, AppPhoneInput, AppSearchInput } from './app-special-inputs';
 import { AppTextarea } from './app-textarea';
 
@@ -104,5 +105,58 @@ describe('app-search-input', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(fixture.componentInstance.last).toBe('olt');
     vi.useRealTimers();
+  });
+});
+
+@Component({
+  imports: [AppImageUpload],
+  template: `<app-image-upload label="foto" name="Ana Pérez" [src]="src" (picked)="elegido = $event" (removed)="quitado = true" />`,
+})
+class ImageHost {
+  src: string | null = null;
+  elegido: File | null = null;
+  quitado = false;
+}
+
+describe('app-image-upload', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideIcons(KIT_ICONS)] }));
+
+  function elegir(fixture: { nativeElement: HTMLElement }, archivo: File) {
+    const input = fixture.nativeElement.querySelector('input[type=file]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [archivo], configurable: true });
+    input.dispatchEvent(new Event('change'));
+  }
+
+  it('sin imagen muestra las iniciales y "Subir"; solo emite archivos del tipo y tamaño permitidos', async () => {
+    const fixture = TestBed.createComponent(ImageHost);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain('AP');
+    expect(el.textContent).toContain('Subir foto');
+    expect(el.textContent).toContain('JPG, PNG, WEBP');
+
+    elegir(fixture, new File(['x'], 'doc.pdf', { type: 'application/pdf' }));
+    expect(fixture.componentInstance.elegido).toBeNull();
+
+    const grande = new File(['x'], 'grande.png', { type: 'image/png' });
+    Object.defineProperty(grande, 'size', { value: 6 * 1024 * 1024 });
+    elegir(fixture, grande);
+    expect(fixture.componentInstance.elegido).toBeNull();
+
+    const buena = new File(['x'], 'yo.png', { type: 'image/png' });
+    elegir(fixture, buena);
+    expect(fixture.componentInstance.elegido).toBe(buena);
+  });
+
+  it('con imagen ofrece "Cambiar" y "Quitar"', async () => {
+    const fixture = TestBed.createComponent(ImageHost);
+    fixture.componentInstance.src = 'https://cdn/yo.png';
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('img')?.getAttribute('alt')).toBe('foto de Ana Pérez');
+    expect(el.textContent).toContain('Cambiar foto');
+    const quitar = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Quitar')) as HTMLElement;
+    quitar.click();
+    expect(fixture.componentInstance.quitado).toBe(true);
   });
 });

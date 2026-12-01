@@ -55,6 +55,13 @@
     </form>
   </app-section>
 
+  <app-section title="Imagen de perfil" description="app-image-upload: cambia o quita una imagen al momento (foto redonda o portada ancha)">
+    <app-grid [cols]="{ base: 1, md: 2 }">
+      <app-image-upload shape="avatar" label="foto" name="Ana Pérez" [src]="fotoDemo()" (picked)="fotoDemo.set('logo-nova.png')" (removed)="fotoDemo.set(null)" />
+      <app-image-upload shape="banner" label="portada" name="Ana Pérez" />
+    </app-grid>
+  </app-section>
+
   <app-section title="Búsqueda" description="app-search-input (debounce) y app-combobox con búsqueda en servidor">
     <app-grid [cols]="{ base: 1, md: 2 }">
       <app-field label="Buscar" for="fd-buscar" [hint]="'Último texto enviado: ' + (lastSearch() || '—')">

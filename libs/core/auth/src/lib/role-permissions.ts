@@ -140,8 +140,8 @@ const COORDINADOR_PERMISSIONS: readonly CrmPermission[] = [
 export const ROLE_PERMISSIONS: Record<RolUsuario, readonly CrmPermission[]> = {
   [RolUsuario.SUPER_ADMIN]: Object.values(CRM_PERMISSION),
 
-  // El corte por zona no pasa al coordinador, que hereda el resto de ADMIN.
-  [RolUsuario.ADMIN]: [...ADMIN_PERMISSIONS, CRM_PERMISSION.FACTURACION_ZONA_CORTE],
+  // El corte por zona y ver usuarios no pasan al coordinador, que hereda el resto de ADMIN.
+  [RolUsuario.ADMIN]: [...ADMIN_PERMISSIONS, CRM_PERMISSION.FACTURACION_ZONA_CORTE, CRM_PERMISSION.USUARIOS_VER],
 
   [RolUsuario.COORDINADOR_OPERACIONES]: COORDINADOR_PERMISSIONS,
 

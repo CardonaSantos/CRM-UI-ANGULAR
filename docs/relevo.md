@@ -6,7 +6,7 @@
 ## Mensaje para abrir el siguiente chat
 
 ```
-Lee docs/relevo.md y las guías que indica. Vamos con el módulo 6 (Usuarios y perfil) de
+Lee docs/relevo.md y las guías que indica. Vamos con el módulo 7 (Empresa) de
 docs/checklist-modulos.md, trabajando igual que en el chat anterior: primero haz git fetch y
 revisa el módulo en el código más reciente de ../SERVER_CRM_NOVA (solo lectura), dime rutas, pantallas, piezas del kit que
 faltan y decisiones, y espera mi visto bueno antes de escribir código.
@@ -34,8 +34,9 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | **Módulo 2, Sectores** (con K25) | ✅ 1-dic, revisado por el dueño (con la barra en las listas desplegables). Falta probarlo contra el servidor real |
 | **Módulo 3, Categorías de soporte** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 4, Servicios** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
-| **Módulo 5, Zonas de facturación** | ✅ 1-dic, **pendiente de revisión del dueño**. Falta probarlo contra el servidor real |
-| **Módulo 6, Usuarios y perfil** | ⬜ sigue |
+| **Módulo 5, Zonas de facturación** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
+| **Módulo 6, Usuarios y perfil** | ✅ 1-dic, **pendiente de revisión del dueño**. Falta probarlo contra el servidor real |
+| **Módulo 7, Empresa** | ⬜ sigue |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. Sin push desde `c5db9d1`.
 Servidor revisado: `refactorizaciones-hexagonales` en `f8d9840` (1-dic). `a772a66` (`zona-facturacion #6`) y los dos commits de contraseñas (`#7` y `cobranza #4`, `f8d9840`) están subidos a esa rama y a `checkpoints-refactorizaciones`. `main` no se toca.
@@ -111,7 +112,18 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Permiso que el coordinador no debe heredar: agregarlo solo en la entrada `ADMIN` de `ROLE_PERMISSIONS`.
 - Que la contraseña "se pida" no prueba que el servidor la compruebe: buscar en el caso de uso `reautenticacion.confirmar`.
 
+### Del módulo 6
+
+- Una librería con dos rutas del shell (`USUARIOS_ROUTES`, `PERFIL_ROUTES`): el `index.ts` exporta ambas.
+- Acciones de una entidad que comparten lista y ficha: `injectUsuarioAcciones()` devuelve el menú ("⋯") y las señales de sus diálogos; `nv-usuario-dialogos` los pinta.
+- Formulario de contraseña reutilizable (`ui/contrasena-form.ts`): no sabe de rutas, recibe `guardar`; sirve en diálogo y en página.
+- Un `<input type="file">` no va en una feature: se usa el kit (`app-file-upload` para listas, `app-image-upload` para foto o portada).
+- Dentro de `appDataReady` la variable es `any`: indexar un `Record` con ella no compila; usar un método tipado.
+- `AppStatusStyle.label` es opcional: para armar opciones, `label ?? valor`.
+
 ## 5. Pendientes conocidos
+
+- Módulo 6: avatar en la barra superior (el token no lo trae; saldría de `/usuarios/yo`).
 
 - Resuelto 1-dic (`zona-facturacion #7`, `cobranza #4`, subidos): el corte de zona y aprobar/reintentar lotes no comprobaban la contraseña. Al migrar cobranza (módulo 12), aprobar y reintentar envían `{ contrasenaActual }` con `passwordConfirmation()`. Probado solo con pruebas del servidor, no por HTTP.
 
@@ -126,7 +138,7 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 
 ## 6. Trampas de este equipo
 
-- Comandos Bash largos con heredoc fallan sin aplicar nada: escribir el script con la herramienta de archivos y ejecutarlo.
+- Comandos Bash largos con heredoc fallan sin aplicar nada: escribir el script con la herramienta de archivos y ejecutarlo. No hay Python: los parches se hacen con scripts `.mjs`.
 - El generador de Nx reformatea `eslint.config.mjs` y `tsconfig.base.json`: copiarlos antes, restaurar y agregar solo el alias.
   Además crea un componente de ejemplo y README que se borran; una librería sin specs falla en `test`.
 - Detener `nx serve` deja un proceso hijo ocupando el puerto: comprobarlo. Un `npm start` del dueño no se toca; usar otro puerto.

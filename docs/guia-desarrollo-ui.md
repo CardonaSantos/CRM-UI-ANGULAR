@@ -134,11 +134,11 @@ Los permisos son copia del React. Antes de cada módulo se alinean con los `Acce
 
 | Hallazgo | Servidor | UI hoy |
 |---|---|---|
-| Lista y detalle de usuarios | `SUPER_ADMIN`, `ADMIN` | `ADMIN` sin `usuarios.ver` |
+| Lista y detalle de usuarios | `SUPER_ADMIN`, `ADMIN` | `usuarios.ver` también para `ADMIN` (1-dic, módulo 6; el coordinador no) |
 | Acciones PPPoE | oficina (incluye `ADMIN`) | `ADMIN` sin permisos PPPoE; `OFICINA` sin suspender ni reactivar |
 | Corte por zona, aprobar lote, tareas | `SUPER_ADMIN`, `ADMIN` | corte por zona: `facturacion-zona.corte` (1-dic, sin el coordinador). Faltan lotes y tareas |
 | Cobranza (casos y lotes), historial y comunicaciones del cliente | todos menos técnico | no existen permiso ni menú |
-| Editar usuarios, empresa, ejecutar tareas | `SUPER_ADMIN` | falta separar "ver" de "editar" |
+| Editar usuarios, empresa, ejecutar tareas | `SUPER_ADMIN` | usuarios: `usuarios.crear`, `.editar` y `.contrasena` solo `SUPER_ADMIN` (1-dic). Faltan empresa y tareas |
 | Plantillas de contrato | editar `SUPER_ADMIN`/`ADMIN`; leer oficina | un solo permiso de ver |
 
 Menú: **quitar OLT** (retirado). **Bot, chats y galería no están en este servidor** (el React los pedía a un servidor de bot aparte). Faltan Cobranza, Facturación (facturas), Tareas programadas, Etiquetas y soluciones, Empresa.

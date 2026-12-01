@@ -46,6 +46,18 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('@nova/features/zonas-facturacion').then((m) => m.ZONAS_FACTURACION_ROUTES),
       },
       {
+        path: 'usuarios',
+        canMatch: [permissionGuard],
+        data: { permission: P.USUARIOS_VER },
+        loadChildren: () => import('@nova/features/usuarios').then((m) => m.USUARIOS_ROUTES),
+      },
+      {
+        path: 'perfil',
+        canMatch: [permissionGuard],
+        data: { permission: P.PERFIL_VER },
+        loadChildren: () => import('@nova/features/usuarios').then((m) => m.PERFIL_ROUTES),
+      },
+      {
         path: '_design',
         canMatch: [permissionGuard],
         data: { permission: P.PRUEBAS_VER },

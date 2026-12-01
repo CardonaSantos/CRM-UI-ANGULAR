@@ -75,6 +75,10 @@ export const CRM_PERMISSION = {
   // Usuarios
   USUARIOS_VER: 'usuarios.ver',
   USUARIOS_CREAR: 'usuarios.crear',
+  /** Editar, activar, desactivar, eliminar y restaurar: solo el super administrador. */
+  USUARIOS_EDITAR: 'usuarios.editar',
+  /** Poner una contraseña nueva a otro usuario: solo el super administrador. */
+  USUARIOS_CONTRASENA: 'usuarios.contrasena',
 
   // Desarrollo / diagnóstico
   PRUEBAS_VER: 'pruebas.ver',

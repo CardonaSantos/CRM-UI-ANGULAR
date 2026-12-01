@@ -12,6 +12,7 @@ import {
   AppFileUpload,
   AppFormActions,
   AppGrid,
+  AppImageUpload,
   AppInput,
   AppMoneyInput,
   AppMonthPicker,
@@ -57,7 +58,7 @@ const EMPTY: FormDemo = {
   imports: [
     FormField, AppCode, AppSection, AppStack, AppGrid, AppField, AppInput, AppTextarea, AppSelect, AppCombobox,
     AppComboboxMulti, AppCheckbox, AppSwitch, AppRadioGroup, AppDatePicker, AppDateRange, AppMonthPicker,
-    AppSearchInput, AppMoneyInput, AppPhoneInput, AppFileUpload, AppFormActions,
+    AppSearchInput, AppMoneyInput, AppPhoneInput, AppFileUpload, AppImageUpload, AppFormActions,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalog-forms.html',
@@ -104,6 +105,7 @@ export class CatalogForms {
       .map((c) => ({ value: c.id, label: c.nombre, description: c.sector }));
   });
   protected readonly lastSearch = signal('');
+  protected readonly fotoDemo = signal<string | null>(null);
 
   protected onSubmit(event: Event): void {
     event.preventDefault();
