@@ -39,7 +39,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 2 | Sectores | ✅ | `sectores` | `ubicacion` | K25 |
 | 3 | Categorías de soporte | ✅ | `soporte-categorias` | `ticket-soporte` | `app-segmented`, `appPageTabs` |
 | 4 | Servicios | ✅ | `servicios` | `servicio` | — |
-| 5 | Zonas de facturación | ⬜ | `facturacion-zona` | `zona-facturacion` | — |
+| 5 | Zonas de facturación | ✅ | `facturacion-zona` | `zona-facturacion` | — |
 | 6 | Usuarios y perfil | ⬜ | `usuarios` | `usuario`, `src/auth` | K11 |
 | 7 | Empresa | ⬜ | `empresa` | `empresa` | — |
 | 8 | Clientes | ⬜ | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
@@ -198,8 +198,25 @@ Del servidor
 
 ## 5. Zonas de facturación
 
-`/facturacion-zona` · alta y edición en página; el día de corte es una pantalla aparte con contraseña.
-- `GET /facturacion-zona`, `POST /facturacion-zona`, `GET /facturacion-zona/opciones-filtro`, `PATCH /facturacion-zona/:zonaId`, `PATCH /facturacion-zona/:zonaId/corte`, `DELETE /facturacion-zona/:zonaId`
+`/facturacion-zona`, `/nueva`, `/:id/editar`, `/:id/corte` · librería `zonas-facturacion`.
+- `GET /facturacion-zona`, `GET /facturacion-zona/:zonaId`, `POST /facturacion-zona`, `PATCH /facturacion-zona/:zonaId`, `PATCH /facturacion-zona/:zonaId/corte`, `DELETE /facturacion-zona/:zonaId`
+- Sin usar todavía: `GET /facturacion-zona/opciones-filtro` (combos; irá en `core/catalogs`).
+
+Decisiones
+- `GET /:zonaId` se agregó al servidor a pedido del dueño (`a772a66`, `zona-facturacion #6`, subido el 1-dic).
+- Clic en la fila: la edición. La ficha de edición muestra el corte vigente y el uso.
+- Permisos: `facturacion-zona.ver` para ver y editar; `facturacion-zona.corte` (nuevo) solo super administrador y administrador, como el servidor.
+- Corte en página propia; al guardar pide la contraseña (`askPassword`). Un rechazo `ZONA_FACTURACION_*` cierra el diálogo; una contraseña mala lo deja abierto.
+- Una zona nueva nace con los avisos apagados.
+
+Del servidor
+- El modo sube de a uno y baja a cualquiera; de solo lista se sube tras un mes. La UI copia esas dos reglas para explicarlas (`ui/corte-form.ts`); las plantillas de WhatsApp solo las sabe el servidor.
+- No envía `eliminable`: se deshabilita con clientes o facturas; el rechazo por clientes eliminados llega por toast.
+- Días de recordatorio `null` en zonas anteriores: no se obligan al editar. Ningún dato admite `null` en el `PATCH`.
+
+- [x] `data-access`, lista, alta, edición, corte y pruebas
+- [x] Servidor: el corte ya comprueba la contraseña (`zona-facturacion #7`, 1-dic); aprobar y reintentar lotes, `cobranza #4`, ahora piden `{ contrasenaActual }`
+- [ ] Probar contra el servidor con datos de prueba (solo se probó con datos simulados)
 
 ## 6. Usuarios y perfil
 

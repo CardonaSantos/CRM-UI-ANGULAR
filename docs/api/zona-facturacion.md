@@ -36,6 +36,12 @@ Código: `src/modules/zona-facturacion/presentation/http/zona-facturacion.contro
 - Acceso: cualquier sesión
 - Responde: `{ id: number; nombre: string; clientesCount: number; facturasCount: number }[]`
 
+### GET /facturacion-zona/:zonaId
+
+- Acceso: cualquier sesión
+- Ruta `zonaId`: `number`
+- Responde: `{ clientesCount: number; facturasCount: number; id: number; nombre: string; diaGeneracionFactura: number; diaPago: number; diaRecordatorio: null | number; diaSegundoRecordatorio: null | number; enviarRecordatorio: boolean; enviarRecordatorioGeneracion: boolean; enviarAvisoPago: boolean; enviarRecordatorio1: boolean; enviarRecordatorio2: boolean; creadoEn: string; actualizadoEn: string; corte: { modo: 'DESACTIVADO' | 'SOLO_LISTA' | 'CON_APROBACION' | 'AUTOMATICO'; facturasVencidas: null | number; diasGracia: null | number; maxReintentos: number; configuradoEn: null | string; configuradoPorId: null | number; modoDesde: null | string } }`
+
 ### PATCH /facturacion-zona/:zonaId
 
 - Acceso: cualquier sesión

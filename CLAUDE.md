@@ -14,6 +14,7 @@ Interfaz nueva (Angular 22, Nx, Tailwind, spartan) de un ISP en producción. Res
 
 Si la guía de migración choca con las de patrones o desarrollo, mandan estas dos.
 Cada módulo empieza revisándolo en el servidor y presentando rutas, pantallas y faltantes antes de escribir código.
+Antes de construir cualquier vista: `git fetch` en `../SERVER_CRM_NOVA`, usar lo más reciente del remoto y verificar en su código las rutas, DTO y respuestas (regenerar `docs/api` con `node tools/scripts/gen-contrato-api.mjs`). Los documentos de este repo pueden estar desfasados.
 
 ## Límites
 

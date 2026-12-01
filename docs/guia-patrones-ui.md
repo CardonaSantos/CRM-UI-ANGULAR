@@ -21,6 +21,7 @@
 - Un catálogo con 4 campos o más ya no es simple: va en página.
 - ✔ 1-dic: si el detalle no aportaría nada, no se crea: el clic en la fila abre la edición.
 - ✔ 1-dic: si la acción pide contraseña **y** un dato (precio nuevo), va en un solo diálogo del módulo, con el api en `passwordConfirmation()`.
+- ○ 1-dic: si pide contraseña y varios datos (corte de una zona), va en página y la contraseña se pide al guardar con `AppConfirm.askPassword()`.
 - Sin diálogos dentro de diálogos. Única excepción: la confirmación de "salir sin guardar".
 - Nunca `window.confirm`, `alert` ni `prompt`. No se edita dentro de la tabla.
 

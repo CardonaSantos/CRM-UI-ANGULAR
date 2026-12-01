@@ -136,7 +136,7 @@ Los permisos son copia del React. Antes de cada módulo se alinean con los `Acce
 |---|---|---|
 | Lista y detalle de usuarios | `SUPER_ADMIN`, `ADMIN` | `ADMIN` sin `usuarios.ver` |
 | Acciones PPPoE | oficina (incluye `ADMIN`) | `ADMIN` sin permisos PPPoE; `OFICINA` sin suspender ni reactivar |
-| Corte por zona, aprobar lote, tareas | `SUPER_ADMIN`, `ADMIN` | sin permisos; `COORDINADOR` hereda todo lo de `ADMIN` |
+| Corte por zona, aprobar lote, tareas | `SUPER_ADMIN`, `ADMIN` | corte por zona: `facturacion-zona.corte` (1-dic, sin el coordinador). Faltan lotes y tareas |
 | Cobranza (casos y lotes), historial y comunicaciones del cliente | todos menos técnico | no existen permiso ni menú |
 | Editar usuarios, empresa, ejecutar tareas | `SUPER_ADMIN` | falta separar "ver" de "editar" |
 | Plantillas de contrato | editar `SUPER_ADMIN`/`ADMIN`; leer oficina | un solo permiso de ver |
@@ -161,7 +161,7 @@ Sectores, etiquetas, soluciones y tipos de servicio se crean y editan en diálog
 | `/sectores` | `GET/POST /sector`, `GET/PATCH/DELETE /sector/:id`, `/sector/opciones-filtro`, `/ubicacion/departamentos`, `/ubicacion/municipios` | municipio depende de departamento; con clientes no cambia de municipio; nombres de municipio repetibles |
 | `/servicios/internet` | `/servicio-internet` (+ `/:id`, `/:id/precio`, `/opciones-filtro`) | precio **fuera** del formulario: diálogo con clientes afectados y contraseña; al asignar, solo `ACTIVO` + el actual; eliminar solo si `eliminable` |
 | `/servicios/adicionales` | `/servicio`, `/tipo-servicio` | sin `estado` al crear; los tipos solo se crean y listan |
-| `/facturacion-zona` | `/facturacion-zona` (+ `/:id`, `/:id/corte`, `/opciones-filtro`) | formulario sin `diaCorte`; el corte es otra pantalla: sube un escalón a la vez, pide contraseña, un mes en solo lista (`corte.modoDesde`) |
+| `/facturacion-zona` | `/facturacion-zona` (+ `/:id`, `/:id/corte`, `/opciones-filtro`) | formulario sin `diaCorte`; el corte es otra pantalla: sube un escalón a la vez, pide contraseña, un mes en solo lista (`corte.modoDesde`). `GET /:id` desde `a772a66`; sin `eliminable` |
 | `/soporte/categorias` | `/ticket-etiqueta`, `/ticket-solucion` | selector en la barra; en soluciones el campo es `nombre`; eliminar solo oculta y crear el mismo nombre recupera |
 | `/empresa` | `GET/PATCH /empresa`, `/empresa/resumen` | sin id ni crear; guardar solo `SUPER_ADMIN`; logos son URL |
 | `/usuarios` | `/usuarios` (+ `activar`, `desactivar`, `restaurar`, `contrasena`) | no actuar sobre sí mismo; restaurar puede pedir otro correo |

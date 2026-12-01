@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `7b1316f refactorizacion docs #48 — estado de la interfaz Angular y orden propuesto`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `f8d9840 refactorizacion cobranza #4 — aprobar y reintentar comprueban la contraseña`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).
@@ -47,4 +47,4 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [ticket-soporte-metrica](ticket-soporte-metrica.md) — 7 rutas
 - [ubicacion](ubicacion.md) — 8 rutas
 - [usuario](usuario.md) — 15 rutas
-- [zona-facturacion](zona-facturacion.md) — 6 rutas
+- [zona-facturacion](zona-facturacion.md) — 7 rutas

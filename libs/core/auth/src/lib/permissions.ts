@@ -34,6 +34,8 @@ export const CRM_PERMISSION = {
 
   // Facturación / zonas
   FACTURACION_ZONA_VER: 'facturacion-zona.ver',
+  /** Modo de corte por mora: el servidor lo deja solo a SUPER_ADMIN y ADMIN. */
+  FACTURACION_ZONA_CORTE: 'facturacion-zona.corte',
   PAGOS_GESTIONAR: 'pagos.gestionar',
   SECTORES_VER: 'sectores.ver',
 

@@ -6,9 +6,9 @@
 ## Mensaje para abrir el siguiente chat
 
 ```
-Lee docs/relevo.md y las guías que indica. Vamos con el módulo 5 (Zonas de facturación) de
-docs/checklist-modulos.md, trabajando igual que en el chat anterior: primero revisa el
-módulo en ../SERVER_CRM_NOVA (solo lectura), dime rutas, pantallas, piezas del kit que
+Lee docs/relevo.md y las guías que indica. Vamos con el módulo 6 (Usuarios y perfil) de
+docs/checklist-modulos.md, trabajando igual que en el chat anterior: primero haz git fetch y
+revisa el módulo en el código más reciente de ../SERVER_CRM_NOVA (solo lectura), dime rutas, pantallas, piezas del kit que
 faltan y decisiones, y espera mi visto bueno antes de escribir código.
 ```
 
@@ -34,10 +34,12 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | **Módulo 2, Sectores** (con K25) | ✅ 1-dic, revisado por el dueño (con la barra en las listas desplegables). Falta probarlo contra el servidor real |
 | **Módulo 3, Categorías de soporte** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 4, Servicios** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
-| **Módulo 5, Zonas de facturación** | ⬜ sigue |
+| **Módulo 5, Zonas de facturación** | ✅ 1-dic, **pendiente de revisión del dueño**. Falta probarlo contra el servidor real |
+| **Módulo 6, Usuarios y perfil** | ⬜ sigue |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. Sin push desde `c5db9d1`.
-Servidor revisado: `refactorizaciones-hexagonales` en `7b1316f` (`checkpoints-refactorizaciones` va 117 commits detrás).
+Servidor revisado: `refactorizaciones-hexagonales` en `f8d9840` (1-dic). `a772a66` (`zona-facturacion #6`) y los dos commits de contraseñas (`#7` y `cobranza #4`, `f8d9840`) están subidos a esa rama y a `checkpoints-refactorizaciones`. `main` no se toca.
+La rama `checkpoints-refactorizaciones` **local** está atrasada: mirar siempre `origin/`.
 El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y por qué, solo en la rama que corresponda y nunca en `main`.
 
 ### Lo que quedó construido
@@ -56,7 +58,7 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 
 ### Ritmo y pausas
 
-1. **Revisar** el módulo en el servidor (controlador, DTO, presenter, cambios de contrato, eventos).
+1. **Revisar** el módulo en el servidor: primero `git fetch` y trabajar sobre lo más reciente; leer el código (controlador, DTO, presenter), cambios de contrato y eventos. No fiarse solo de `docs/api`.
 2. **Presentar** rutas, pantallas, piezas del kit que faltan, DTOs (qué se reutiliza) y decisiones. **Parar y esperar.**
 3. Si hay una duda de diseño sin convención escrita: investigar, proponer en la guía y **esperar aprobación** antes de construir.
 4. Construir: piezas del kit (entrada en `/_design` y test) → `data-access` → pantallas → tests.
@@ -103,7 +105,15 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Formulario primero en el DOM y lo secundario después (`app-grid` + `appSpan`): `app-split` pone el lateral arriba en móvil.
 - `whenStable()` no termina en un spec con una petición abierta: ceder el turno con `setTimeout`.
 
+### Del módulo 5
+
+- Corte: página con `askPassword` al guardar; la acción deja el diálogo abierto salvo rechazo de la zona (`pages/zona-corte.page.ts`).
+- Permiso que el coordinador no debe heredar: agregarlo solo en la entrada `ADMIN` de `ROLE_PERMISSIONS`.
+- Que la contraseña "se pida" no prueba que el servidor la compruebe: buscar en el caso de uso `reautenticacion.confirmar`.
+
 ## 5. Pendientes conocidos
+
+- Resuelto 1-dic (`zona-facturacion #7`, `cobranza #4`, subidos): el corte de zona y aprobar/reintentar lotes no comprobaban la contraseña. Al migrar cobranza (módulo 12), aprobar y reintentar envían `{ contrasenaActual }` con `passwordConfirmation()`. Probado solo con pruebas del servidor, no por HTTP.
 
 - Probar el dashboard y el tiempo real contra el backend local de pruebas y por rol (solo con datos simulados).
 - Campos del servidor que el dashboard no pinta: anotados en el checklist, módulo 1.
