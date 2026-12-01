@@ -38,5 +38,11 @@ export const ESTADO_CLIENTE: Record<string, AppStatusStyle> = {
   PENDIENTE: { label: 'Pendiente', tone: 'info' },
 };
 
+/** Suficientes para que la lista desplegable tenga que desplazarse. */
+export const DEPARTAMENTO_OPTIONS: AppOption<number>[] = Array.from({ length: 22 }, (_, i) => ({
+  value: i + 1,
+  label: `Departamento ${i + 1}`,
+}));
+
 export const SECTOR_OPTIONS: AppOption<string>[] = SECTORES.map((s) => ({ value: s, label: s }));
 export const PLAN_OPTIONS: AppOption<string>[] = PLANES.map((p) => ({ value: p, label: p, description: 'Fibra óptica' }));

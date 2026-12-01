@@ -6,7 +6,7 @@
 ## Mensaje para abrir el siguiente chat
 
 ```
-Lee docs/relevo.md y las guías que indica. Vamos con el módulo 2 (Sectores) de
+Lee docs/relevo.md y las guías que indica. Vamos con el módulo 3 (Categorías de soporte) de
 docs/checklist-modulos.md, trabajando igual que en el chat anterior: primero revisa el
 módulo en ../SERVER_CRM_NOVA (solo lectura), dime rutas, pantallas, piezas del kit que
 faltan y decisiones, y espera mi visto bueno antes de escribir código.
@@ -31,10 +31,12 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | Fase 0 y Fase 1 (shell y kit con catálogo `/_design`) | ✅ |
 | Fase K (K1–K9: sesión, errores, URL, cambios sin guardar…) | ✅ 30-nov |
 | **Módulo 1, dashboard e inicio del técnico** | ✅ 1-dic, aprobado por el dueño. Falta probarlo contra el servidor real |
-| **Módulo 2, Sectores** | ⬜ sigue. No se ha revisado ni escrito nada |
+| **Módulo 2, Sectores** (con K25) | ✅ 1-dic, revisado por el dueño (con la barra en las listas desplegables). Falta probarlo contra el servidor real |
+| **Módulo 3, Categorías de soporte** | ⏳ en curso |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. Sin push desde `c5db9d1`.
-Servidor revisado: `refactorizaciones-hexagonales` en `7b1316f`.
+Servidor revisado: `refactorizaciones-hexagonales` en `7b1316f` (`checkpoints-refactorizaciones` va 117 commits detrás).
+El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y por qué, solo en la rama que corresponda y nunca en `main`.
 
 ### Lo que quedó construido
 
@@ -74,12 +76,15 @@ Servidor revisado: `refactorizaciones-hexagonales` en `7b1316f`.
 - Pantallas legibles, seccionadas, sin desperdiciar espacio y que no se vean planas.
 - **Navegación** (1-dic): las pantallas de inicio no llevan retorno ni migas; las demás sí, sin gastar alto. Ver patrones §2.
 
-## 4. Lo primero del módulo 2
+## 4. Lo que dejó el módulo 2 (patrón de CRUD a copiar)
 
-- **K25 (kit):** retorno y migas en la **misma barra**. Hoy `app-page` pinta las migas en una fila aparte
-  (oculta en móvil) y `app-crud-page` no tiene `backLink`. Incluirlo en el plan, con boceto de escritorio y móvil.
-- **Confirmar con el dueño:** en una lista que se abre desde el menú (como `/sectores`), ¿qué hace "volver" y qué migas lleva?
-- `/sectores` es el **primer CRUD**: fija el patrón de `data-access`, `app-crud-page`, errores y `eliminable` para los siguientes.
+- `libs/features/sectores`: `data-access` (una fábrica de mutaciones que invalida al terminar, bien o mal),
+  `ui/<entidad>.columns.ts`, `<entidad>-form.ts` (alta y "solo lo cambiado"), `<entidad>-dialog.ts` y
+  `pages/<entidad>-list.page.ts` sobre `app-crud-page`.
+- `libs/core/catalogs`: departamentos y municipios. Zonas, planes, técnicos y opciones de sector van aquí.
+- Kit: `app-crud-page` con `backLink`, `appPageFilters`, `clickableRows` y `appEmptyActions`;
+  `AppMenuItem.hint`; `numberColumn` con `link`.
+- Librería nueva: copiar los archivos de configuración de otra y agregar solo el alias (sin el generador de Nx).
 
 ## 5. Pendientes conocidos
 
@@ -99,6 +104,8 @@ Servidor revisado: `refactorizaciones-hexagonales` en `7b1316f`.
   Además crea un componente de ejemplo y README que se borran; una librería sin specs falla en `test`.
 - Detener `nx serve` deja un proceso hijo ocupando el puerto: comprobarlo. Un `npm start` del dueño no se toca; usar otro puerto.
 - `e2e` reutiliza lo que haya en el 4200.
+- La ruta temporal lleva un apóstrofo y rompe las comillas de Bash: escribir los scripts a archivo y pasar la ruta con `cygpath`.
+- Una librería sin specs falla en `test`; una comilla invertida en un comentario de un `template:` rompe el build.
 - `npm run check` puede fallar por tiempos con un servidor de desarrollo corriendo: repetir y, si insiste, investigar.
 - Capturas sin backend: Playwright con `page.route(/\/api\//)` simulado y sesión falsa en `localStorage['nova:sesion']`.
   Esperar a que recompile antes de capturar.

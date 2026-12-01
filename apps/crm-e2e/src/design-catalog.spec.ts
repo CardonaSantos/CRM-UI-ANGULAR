@@ -43,6 +43,21 @@ test.describe('Catálogo de diseño (Fase 1)', () => {
     await expect(page.getByText('Elige un sector')).toBeVisible();
   });
 
+  test('las listas largas muestran su barra y se recorren sin escribir', async ({ page }) => {
+    await page.goto('/_design?tab=formularios');
+    for (const [id, lista] of [
+      ['#fd-larga-select', 'hlm-select-content'],
+      ['#fd-larga-combo', '[data-slot=combobox-list]'],
+    ]) {
+      await page.locator(id).click();
+      const panel = page.locator(lista).last();
+      await expect(panel).toHaveCSS('scrollbar-width', 'thin');
+      expect(await panel.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(page.locator(lista)).toHaveCount(0);
+    }
+  });
+
   test('la confirmación devuelve la decisión del usuario', async ({ page }) => {
     await page.goto('/_design?tab=overlays');
     await page.getByRole('button', { name: 'Eliminar cliente' }).click();

@@ -25,9 +25,9 @@ export interface AppPageAction extends AppMenuItem {
 export class AppPageFilters {}
 
 /**
- * Estructura estándar de una vista: una barra compacta (volver o filtros, y
- * acciones) y el contenido. El título no se ve salvo junto a "volver"; siempre
- * va a la pestaña del navegador. Slots: `[appPageActions]` (contenido libre
+ * Estructura estándar de una vista: una barra compacta (volver y migas, filtros
+ * y acciones) y el contenido. El título se ve solo junto a "volver" cuando no
+ * hay migas a la vista; siempre va a la pestaña del navegador. Slots: `[appPageActions]` (contenido libre
  * extra), `[appPageFilters]` y el contenido por defecto.
  */
 @Component({
@@ -52,6 +52,9 @@ export class AppPage {
 
   protected readonly filters = contentChild(AppPageFilters);
   protected readonly filtersOpen = signal(false);
+  protected readonly hasTrail = computed(() => !!this.backLink() || this.breadcrumbs().length > 0);
+  protected readonly showCrumbs = computed(() => this.breadcrumbs().length > 0 && !this.bp.isMobile());
+  protected readonly inlineFilters = computed(() => !!this.filters() && !this.bp.isMobile());
 
   private readonly visibleActions = computed(() => this.actions().filter((a) => !a.hidden));
   protected readonly inlineActions = computed(() => {

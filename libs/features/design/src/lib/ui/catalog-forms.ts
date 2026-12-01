@@ -26,7 +26,7 @@ import {
   AppTextarea,
   AppToast,
 } from '@nova/app';
-import { CLIENTES_DEMO, PLAN_OPTIONS, SECTOR_OPTIONS } from './catalog-data';
+import { CLIENTES_DEMO, DEPARTAMENTO_OPTIONS, PLAN_OPTIONS, SECTOR_OPTIONS } from './catalog-data';
 
 interface FormDemo {
   nombre: string;
@@ -91,6 +91,7 @@ export class CatalogForms {
     { value: 'empresarial', label: 'Empresarial', description: 'Negocio o empresa' },
   ];
   protected readonly sectores = SECTOR_OPTIONS;
+  protected readonly departamentos = DEPARTAMENTO_OPTIONS;
   protected readonly planes = PLAN_OPTIONS;
 
   // Búsqueda "en servidor" simulada para el combobox.

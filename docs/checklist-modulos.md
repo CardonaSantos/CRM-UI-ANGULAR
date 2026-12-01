@@ -36,7 +36,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | # | Módulo | Estado | Feature | Servidor (`src/modules/`) | Kit nuevo |
 |---|---|---|---|---|---|
 | 1 | Dashboard e inicio del técnico | ✅ | `dashboard` | `dashboard` | K19–K24, K14 |
-| 2 | Sectores | ⬜ | `sectores` | `ubicacion` | K25 |
+| 2 | Sectores | ✅ | `sectores` | `ubicacion` | K25 |
 | 3 | Categorías de soporte | ⬜ | `soporte-categorias` | `ticket-soporte` | — |
 | 4 | Servicios | ⬜ | `servicios` | `servicio` | — |
 | 5 | Zonas de facturación | ⬜ | `facturacion-zona` | `zona-facturacion` | — |
@@ -133,10 +133,22 @@ Campos que llegan y no se pintan (pedirlos si hacen falta)
 
 ## 2. Sectores
 
-`/sectores` · catálogo simple (diálogo, `app-crud-page`). Primer CRUD: valida el patrón completo.
-Antes: **K25** (retorno y migas en una sola barra; [relevo](relevo.md) §4).
-- `GET /sector`, `POST /sector`, `GET /sector/:sectorId`, `PATCH /sector/:sectorId`, `DELETE /sector/:sectorId`
-- `GET /sector/opciones-filtro`, `GET /ubicacion/departamentos`, `GET /ubicacion/municipios`
+`/sectores` · catálogo simple (diálogo, `app-crud-page`), en `libs/features/sectores`. Departamentos y municipios en `libs/core/catalogs`.
+- `GET /sector`, `POST /sector`, `PATCH /sector/:sectorId`, `DELETE /sector/:sectorId`
+- `GET /ubicacion/departamentos`, `GET /ubicacion/municipios?departamentoId=`
+- Sin uso: `GET /sector/:sectorId` (la fila trae lo mismo) y `GET /sector/opciones-filtro` (la pedirá clientes, en `core/catalogs`).
+
+Decidido (1-dic-2026)
+- "Volver" en una lista del menú: página anterior, o inicio. Migas `Inicio / Sectores`.
+- Permisos: `sectores.ver` para ver y gestionar (el servidor lo deja a cualquier sesión).
+- Clic en la fila edita; orden inicial por nombre; sin exportar.
+- La cifra de clientes enlaza a `/clientes?sectorId=` (módulo 8).
+
+- [x] K25 retorno, migas, filtros y acciones en una barra
+- [x] `app-crud-page`: retorno, filtros, filas clicables y acción en el vacío
+- [x] Motivo en opción de menú deshabilitada (`hint`) y cifra enlazada (`numberColumn` con `link`)
+- [x] `data-access`, pantalla, diálogo y pruebas
+- [ ] Probar contra el servidor con datos de prueba (solo se probó con datos simulados)
 
 ## 3. Categorías de soporte
 

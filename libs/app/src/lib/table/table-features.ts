@@ -25,6 +25,12 @@ import type { AppMenuItem } from '../primitives/app-dropdown-menu';
 
 export type AppCellKind = 'text' | 'number' | 'money' | 'date' | 'datetime' | 'status' | 'actions';
 
+/** Destino de una celda enlazada. */
+export interface AppCellLink {
+  path: string;
+  queryParams?: Record<string, string | number>;
+}
+
 export interface AppStatusStyle {
   label?: string;
   tone: AppTone;
@@ -45,6 +51,8 @@ export interface AppColumnMeta {
   status?: Record<string, AppStatusStyle>;
   /** `actions`: acciones de la fila (se filtran por `hidden`). */
   actions?: (row: never) => readonly AppMenuItem[];
+  /** `number`: a dónde lleva la cifra; `null` la deja como texto. */
+  link?: (row: never) => AppCellLink | null;
   /** Excluir de la exportación o dar el valor exportado. */
   exportable?: boolean;
   exportValue?: (row: never) => unknown;
@@ -99,9 +107,15 @@ export function moneyColumn<T extends RowData>(id: string, header: string, value
   return { ...base(id, header, (r: T) => (value(r) === null || value(r) === undefined ? null : Number(value(r))), { kind: 'money', align: 'end' }, o), sortFn: 'basic' } as AppColumnDef<T>;
 }
 
-/** Número con separadores, alineado a la derecha. */
-export function numberColumn<T extends RowData>(id: string, header: string, value: (row: T) => number | null | undefined, o?: ColumnOptions) {
-  return { ...base(id, header, value, { kind: 'number', align: 'end' }, o), sortFn: 'basic' } as AppColumnDef<T>;
+/** Número con separadores, alineado a la derecha. Con `link` la cifra abre su detalle. */
+export function numberColumn<T extends RowData>(
+  id: string,
+  header: string,
+  value: (row: T) => number | null | undefined,
+  o?: ColumnOptions & { link?: (row: T) => AppCellLink | null },
+) {
+  const meta: AppColumnMeta = { kind: 'number', align: 'end', link: o?.link as AppColumnMeta['link'] };
+  return { ...base(id, header, value, meta, o), sortFn: 'basic' } as AppColumnDef<T>;
 }
 
 /** Fecha dd/MM/yyyy (o con hora si `withTime`). Ordena por fecha real. */

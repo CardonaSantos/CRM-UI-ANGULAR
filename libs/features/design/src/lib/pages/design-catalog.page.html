@@ -1,5 +1,7 @@
 <app-page
   title="Catálogo de diseño"
+  backLink="/"
+  [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Catálogo de diseño' }]"
   [actions]="actions"
 >
   <app-tabs [tabs]="tabs" [value]="tab.value()" (valueChange)="tab.set($event)" ariaLabel="Secciones del catálogo">

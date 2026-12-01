@@ -11,6 +11,8 @@ export interface AppMenuItem {
   tone?: 'default' | 'danger';
   disabled?: boolean;
   hidden?: boolean;
+  /** Texto corto bajo la opción: por qué está deshabilitada. */
+  hint?: string;
   separatorBefore?: boolean;
   run: () => void;
 }
@@ -72,7 +74,14 @@ const VARIANT = {
             @if (item.icon) {
               <ng-icon [name]="item.icon" />
             }
-            {{ item.label }}
+            @if (item.hint) {
+              <span class="flex flex-col items-start">
+                {{ item.label }}
+                <span class="text-muted-foreground text-xs">{{ item.hint }}</span>
+              </span>
+            } @else {
+              {{ item.label }}
+            }
           </button>
         }
       </hlm-dropdown-menu>

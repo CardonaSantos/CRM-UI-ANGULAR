@@ -4,6 +4,15 @@
    `inline` hace que la utilidad lea la variable en tiempo de ejecución, así
    el modo oscuro y el acento cambian sin recompilar.
 ============================================================================ */
+/*
+ * Listas desplegables (select y combobox): la barra se ve siempre que haya más
+ * opciones, para recorrerlas sin escribir. Delgada para no quitar ancho.
+ */
+@utility app-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--app-muted-foreground) / 0.45) transparent;
+}
+
 @theme inline {
   /* Estados */
   --color-success: hsl(var(--app-success));

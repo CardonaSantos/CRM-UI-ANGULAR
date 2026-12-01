@@ -1,50 +1,57 @@
 <ng-template #filtersTpl><ng-content select="[appPageFilters]" /></ng-template>
 
-@if (breadcrumbs().length) {
-  <nav hlmBreadcrumb ariaLabel="Ruta de navegación" class="hidden sm:block">
-    <ol hlmBreadcrumbList>
-      @for (crumb of breadcrumbs(); track $index) {
-        <li hlmBreadcrumbItem>
-          @if (crumb.link && !$last) {
-            <a hlmBreadcrumbLink [link]="crumb.link">{{ crumb.label }}</a>
-          } @else {
-            <span hlmBreadcrumbPage>{{ crumb.label }}</span>
-          }
-        </li>
-        @if (!$last) {
-          <li hlmBreadcrumbSeparator></li>
-        }
-      }
-    </ol>
-  </nav>
-}
-
 <!-- Sin "volver" la sección ya se ve en el menú: el título queda solo para lectores de pantalla. -->
 @if (!backLink()) {
   <h1 class="sr-only" data-app-page-title>{{ title() }}</h1>
 }
 
-<!-- Una sola barra: volver o filtros a la izquierda, acciones a la derecha. Vacía no ocupa espacio. -->
-<header class="flex flex-wrap items-end justify-end gap-2 empty:hidden md:gap-3" [class.!items-center]="backLink()">
-  @if (backLink(); as fallback) {
-    <div class="mr-auto flex min-w-0 flex-1 items-center gap-2">
-      <app-icon-button icon="lucideArrowLeft" label="Volver" (click)="history.back(fallback)" />
-      <div class="min-w-0">
-        <h1 class="font-heading truncate text-base font-semibold" data-app-page-title>{{ title() }}</h1>
-        @if (description()) {
-          <p class="text-muted-foreground truncate text-xs">{{ description() }}</p>
-        }
-      </div>
+<!-- Una sola barra: volver y migas, filtros y acciones. Vacía no ocupa espacio. -->
+<header class="flex flex-wrap items-end justify-end gap-2 empty:hidden md:gap-3" [class.!items-center]="hasTrail()">
+  @if (hasTrail()) {
+    <div class="flex min-w-0 items-center gap-2" [class]="inlineFilters() ? '' : 'mr-auto flex-1'">
+      @if (backLink(); as fallback) {
+        <app-icon-button icon="lucideArrowLeft" label="Volver" (click)="history.back(fallback)" />
+      }
+      <!-- En móvil no caben las migas: queda el nombre de la página junto a "volver". -->
+      @if (showCrumbs()) {
+        <nav hlmBreadcrumb ariaLabel="Ruta de navegación" class="min-w-0">
+          <ol hlmBreadcrumbList>
+            @for (crumb of breadcrumbs(); track $index) {
+              <li hlmBreadcrumbItem>
+                @if ($last) {
+                  <span hlmBreadcrumbPage>{{ crumb.label }}</span>
+                } @else if (crumb.link) {
+                  <a hlmBreadcrumbLink [link]="crumb.link">{{ crumb.label }}</a>
+                } @else {
+                  <span>{{ crumb.label }}</span>
+                }
+              </li>
+              @if (!$last) {
+                <li hlmBreadcrumbSeparator></li>
+              }
+            }
+          </ol>
+        </nav>
+      }
+      @if (backLink()) {
+        <div class="min-w-0">
+          <h1 class="font-heading truncate text-base font-semibold" [class.sr-only]="showCrumbs()" data-app-page-title>
+            {{ title() }}
+          </h1>
+          @if (description()) {
+            <p class="text-muted-foreground truncate text-xs">{{ description() }}</p>
+          }
+        </div>
+      }
     </div>
-  } @else {
-    @if (description()) {
-      <p class="text-muted-foreground w-full text-sm">{{ description() }}</p>
-    }
-    @if (filters() && !bp.isMobile()) {
-      <section aria-label="Filtros" class="mr-auto flex min-w-0 flex-1 flex-wrap items-end gap-3">
-        <ng-container *ngTemplateOutlet="filtersTpl" />
-      </section>
-    }
+  }
+  @if (!backLink() && description()) {
+    <p class="text-muted-foreground w-full text-sm">{{ description() }}</p>
+  }
+  @if (inlineFilters()) {
+    <section aria-label="Filtros" class="mr-auto flex min-w-0 flex-1 flex-wrap items-end gap-3">
+      <ng-container *ngTemplateOutlet="filtersTpl" />
+    </section>
   }
 
   <ng-content select="[appPageActions]" />
@@ -68,19 +75,13 @@
   }
 </header>
 
-@if (filters()) {
-  @if (bp.isMobile()) {
-    <app-drawer title="Filtros" side="bottom" [(open)]="filtersOpen">
-      <div class="flex flex-col gap-4 p-4">
-        <ng-container *ngTemplateOutlet="filtersTpl" />
-        <app-button [block]="true" (click)="filtersOpen.set(false)">Ver resultados</app-button>
-      </div>
-    </app-drawer>
-  } @else if (backLink()) {
-    <section aria-label="Filtros" class="flex flex-wrap items-end gap-3">
+@if (filters() && bp.isMobile()) {
+  <app-drawer title="Filtros" side="bottom" [(open)]="filtersOpen">
+    <div class="flex flex-col gap-4 p-4">
       <ng-container *ngTemplateOutlet="filtersTpl" />
-    </section>
-  }
+      <app-button [block]="true" (click)="filtersOpen.set(false)">Ver resultados</app-button>
+    </div>
+  </app-drawer>
 }
 
 <ng-content />

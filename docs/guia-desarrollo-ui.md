@@ -124,7 +124,7 @@ Ojo: en `VALIDACION`, muchos mensajes por campo llegan **en inglés** (los de cl
 | K16 | `app-map` y selector de ubicación | clientes, instalaciones, tracking | `@angular/google-maps` + llave |
 | K17 | Servicio de PDF o vista de impresión | boleta, factura, contrato | `pdfmake` o ninguna |
 | K18 | `app-rich-editor` | plantillas de contrato | `ngx-tiptap` |
-| K25 | Retorno y migas en una sola barra (`app-page`, `app-crud-page`) | todo lo que no sea inicio (desde sectores) | no |
+| K25 ✅ 1-dic | Retorno y migas en una sola barra (`app-page`, `app-crud-page`) | todo lo que no sea inicio (desde sectores) | no |
 
 Cada pieza nueva: entrada en `/_design` y prueba. `app-data-table.ts` ya pasa las 250 líneas: no engordarlo con K5.
 

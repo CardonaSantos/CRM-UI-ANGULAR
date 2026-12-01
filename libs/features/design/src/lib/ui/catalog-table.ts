@@ -14,6 +14,7 @@ import {
   appColumns,
   dateColumn,
   moneyColumn,
+  numberColumn,
   statusColumn,
 } from '@nova/app';
 import { CLIENTES_DEMO, type ClienteDemo, ESTADO_CLIENTE } from './catalog-data';
@@ -78,11 +79,15 @@ export class CatalogTable {
     this.col.accessor('plan', { header: 'Plan' }),
     statusColumn<ClienteDemo>('estado', 'Estado', (c) => c.estado, ESTADO_CLIENTE),
     moneyColumn<ClienteDemo>('saldo', 'Saldo', (c) => c.saldo),
+    numberColumn<ClienteDemo>('tickets', 'Tickets', (c) => c.id % 4, {
+      link: (c) => (c.id % 4 ? { path: '/tickets', queryParams: { clienteId: c.id } } : null),
+    }),
     dateColumn<ClienteDemo>('ultimoPago', 'Último pago', (c) => c.ultimoPago, { priority: 3 }),
     actionsColumn<ClienteDemo>((c) => [
       { label: 'Ver perfil', icon: 'lucideEye', run: () => this.toast.info(`Perfil de ${c.nombre}`) },
       { label: 'Registrar pago', icon: 'lucideBanknote', hidden: c.saldo === 0, run: () => this.toast.success('Pago registrado') },
       { label: 'Suspender', icon: 'lucideBan', tone: 'danger', separatorBefore: true, run: () => this.suspend(c) },
+      { label: 'Eliminar', icon: 'lucideTrash2', tone: 'danger', disabled: true, hint: 'Tiene facturas', run: () => undefined },
     ]),
   ];
 

@@ -1,10 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Directive, TemplateRef, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { type Cell, FlexRender } from '@tanstack/angular-table';
 import { EMPTY_VALUE, formatDate, formatDateTime, formatMoney, formatNumber } from '../core/format';
 import { AppBadge } from '../feedback/app-badge';
 import { AppDropdownMenu, type AppMenuItem } from '../primitives/app-dropdown-menu';
-import type { AppColumnMeta, AppTableFeatures } from './table-features';
+import type { AppCellLink, AppColumnMeta, AppTableFeatures } from './table-features';
 
 export interface AppCellContext<T> {
   $implicit: T;
@@ -32,7 +33,7 @@ type AnyCell = Cell<AppTableFeatures, any, unknown>;
 /** Pinta una celda según su `meta.kind` (moneda, fecha, estado, acciones…). */
 @Component({
   selector: 'app-table-cell',
-  imports: [FlexRender, NgTemplateOutlet, AppBadge, AppDropdownMenu],
+  imports: [FlexRender, NgTemplateOutlet, RouterLink, AppBadge, AppDropdownMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
@@ -44,7 +45,17 @@ type AnyCell = Cell<AppTableFeatures, any, unknown>;
           <span class="tabular-nums">{{ money() }}</span>
         }
         @case ('number') {
-          <span class="tabular-nums">{{ number() }}</span>
+          @if (link(); as target) {
+            <a
+              class="text-primary font-medium tabular-nums underline-offset-4 hover:underline"
+              [routerLink]="target.path"
+              [queryParams]="target.queryParams"
+              (click)="$event.stopPropagation()"
+              >{{ number() }}</a
+            >
+          } @else {
+            <span class="tabular-nums">{{ number() }}</span>
+          }
         }
         @case ('date') {
           <span class="tabular-nums">{{ date() }}</span>
@@ -78,6 +89,10 @@ export class AppTableCell {
   protected readonly value = computed(() => this.cell().getValue());
   protected readonly money = computed(() => formatMoney(this.value() as number | null));
   protected readonly number = computed(() => formatNumber(this.value() as number | null));
+  protected readonly link = computed<AppCellLink | null>(() => {
+    const fn = this.meta()?.link as ((row: unknown) => AppCellLink | null) | undefined;
+    return fn ? fn(this.cell().row.original) : null;
+  });
   protected readonly date = computed(() => formatDate(this.value() as Date | null));
   protected readonly dateTime = computed(() => formatDateTime(this.value() as Date | null));
   protected readonly status = computed(() => {

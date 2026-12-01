@@ -30,7 +30,8 @@
 | `title` de `app-page` es obligatorio igual: va a la pestaña del navegador y a lectores de pantalla | ✔ |
 | Una sola barra compacta: filtros a la izquierda, acciones a la derecha | ○ |
 | **Pantallas de inicio** (`/inicio`, `/tecnico/inicio`): sin botón de retorno ni migas | ✔ 1-dic |
-| **Todas las demás:** botón de retorno **y** migas, en la misma barra; no se gasta una fila aparte (K25) | ✔ 1-dic |
+| **Todas las demás:** botón de retorno **y** migas, en la misma barra; no se gasta una fila aparte. En móvil quedan "←" y el nombre de la página | ✔ 1-dic |
+| En una lista del menú, "volver" va a la página anterior o al inicio; migas `Inicio / <sección>` (un grupo del menú va sin enlace) | ✔ 1-dic |
 | En detalle y formulario, la última miga o el texto junto a "←" nombra el registro, porque el menú no dice cuál es | ○ |
 | Sin `description`; sin encabezados de adorno ni textos de bienvenida | ○ |
 | Una ruta nueva del menú se agrega en `NAV`: de ahí salen el resaltado y el nombre en móvil | ✔ |
@@ -57,7 +58,7 @@
 | Mientras guarda o ejecuta | `[loading]` (spinner dentro y bloqueado): evita el doble clic. Nunca un segundo spinner |
 | Formulario incompleto | **no** se deshabilita: al pulsar se muestran los errores en cada campo |
 | El rol no puede | se **oculta** |
-| El estado del registro lo impide | se deshabilita **y** se dice por qué al lado (`app-alert` o texto); un botón deshabilitado no muestra tooltip |
+| El estado del registro lo impide | se deshabilita **y** se dice por qué al lado (`app-alert` o texto); en un menú "⋯", con `hint` bajo la opción | 
 | El servidor manda `acciones`, `puedeEditar`, `eliminable` | se pinta solo lo que permite; si `eliminable: false`, ofrecer desactivar |
 | Al terminar bien | toast de éxito y: cerrar el drawer o diálogo, o ir al detalle |
 | Al fallar | el formulario queda como estaba; el toast ya salió solo |
@@ -122,6 +123,7 @@ Siempre `app-empty-state` (directo, o por `app-data-state` o la tabla). Nunca un
 | Cambios de estado | el dato se actualiza solo (invalidar queries), sin recargar |
 | Animación | corta y con propósito (transiciones del kit); respetar "reducir movimiento" (`motion-safe:`) |
 | Táctil | nada importante solo en hover: en móvil no existe |
+| Listas desplegables | con más opciones de las que caben, barra de desplazamiento visible (`app-scrollbar`): se recorren sin escribir |
 
 Los hovers y transiciones viven en el kit. Una feature no escribe efectos propios: si falta, se agrega al kit.
 
@@ -275,5 +277,4 @@ const ok = await this.confirm.askPassword({
 
 Se construye con el primer módulo que lo pida (ver [checklist](checklist-modulos.md)):
 
-- **K25** Retorno y migas en la misma barra de `app-page`: hoy las migas van en una fila aparte (oculta en móvil) y `app-crud-page` no tiene `backLink`.
 - Si falla una actualización de `app-data-table` y ya había datos, todavía los reemplaza por el error (`app-data-state` ya los conserva).

@@ -70,6 +70,12 @@
           [(value)]="clienteId"
         />
       </app-field>
+      <app-field label="Lista larga (app-select)" for="fd-larga-select" hint="Se recorre con la barra, sin escribir">
+        <app-select inputId="fd-larga-select" [options]="departamentos" />
+      </app-field>
+      <app-field label="Lista larga (app-combobox)" for="fd-larga-combo">
+        <app-combobox inputId="fd-larga-combo" placeholder="Departamento" [options]="departamentos" />
+      </app-field>
     </app-grid>
   </app-section>
 

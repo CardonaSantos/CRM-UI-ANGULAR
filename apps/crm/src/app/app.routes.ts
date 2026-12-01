@@ -22,6 +22,12 @@ export const appRoutes: Route[] = [
       // `/inicio` y `/tecnico/inicio`, cada una con su permiso.
       { path: '', loadChildren: () => import('@nova/features/dashboard').then((m) => m.DASHBOARD_ROUTES) },
       {
+        path: 'sectores',
+        canMatch: [permissionGuard],
+        data: { permission: P.SECTORES_VER },
+        loadChildren: () => import('@nova/features/sectores').then((m) => m.SECTORES_ROUTES),
+      },
+      {
         path: '_design',
         canMatch: [permissionGuard],
         data: { permission: P.PRUEBAS_VER },

@@ -49,6 +49,12 @@
       "@nova/core/tickets": [
         "./libs/core/tickets/src/index.ts"
       ],
+      "@nova/core/catalogs": [
+        "./libs/core/catalogs/src/index.ts"
+      ],
+      "@nova/features/sectores": [
+        "./libs/features/sectores/src/index.ts"
+      ],
       "@nova/features/dashboard": [
         "./libs/features/dashboard/src/index.ts"
       ],
