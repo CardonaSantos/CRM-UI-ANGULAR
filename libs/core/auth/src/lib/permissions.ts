@@ -68,6 +68,8 @@ export const CRM_PERMISSION = {
 
   // Empresa
   EMPRESA_VER: 'empresa.ver',
+  /** Guardar los datos de la empresa: solo el super administrador. */
+  EMPRESA_EDITAR: 'empresa.editar',
 
   // Perfil
   PERFIL_VER: 'perfil.ver',

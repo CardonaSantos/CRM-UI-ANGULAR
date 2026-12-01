@@ -1,5 +1,6 @@
 import {
   lucideBot,
+  lucideBuilding2,
   lucideCable,
   lucideChevronDown,
   lucideCircleMinus,
@@ -28,6 +29,7 @@ import {
 /** Iconos del shell y de NAV. Si se agrega un icono a NAV, se registra aquí (lo verifica nav.spec.ts). */
 export const NAV_ICONS = {
   lucideBot,
+  lucideBuilding2,
   lucideCable,
   lucideChevronDown,
   lucideCircleMinus,

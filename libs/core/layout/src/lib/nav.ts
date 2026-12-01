@@ -120,6 +120,7 @@ export const NAV: NavItem[] = [
   { label: 'Facturas eliminadas', icon: 'lucideTrash2', path: '/facturas-eliminadas', permission: P.REGISTROS_ELIMINADOS_VER },
   { label: 'Reportes', icon: 'lucideSheet', path: '/reportes', permission: P.REPORTES_VER },
   { label: 'Usuarios', icon: 'lucideUsers', path: '/usuarios', permission: P.USUARIOS_VER },
+  { label: 'Empresa', icon: 'lucideBuilding2', path: '/empresa', permission: P.EMPRESA_VER },
   { label: 'Perfil', icon: 'lucideUser', path: '/perfil', permission: P.PERFIL_VER },
   { label: 'Catálogo de diseño', icon: 'lucidePalette', path: '/_design', permission: P.PRUEBAS_VER },
 ];

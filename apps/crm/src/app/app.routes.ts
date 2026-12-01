@@ -52,6 +52,12 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('@nova/features/usuarios').then((m) => m.USUARIOS_ROUTES),
       },
       {
+        path: 'empresa',
+        canMatch: [permissionGuard],
+        data: { permission: P.EMPRESA_VER },
+        loadChildren: () => import('@nova/features/empresa').then((m) => m.EMPRESA_ROUTES),
+      },
+      {
         path: 'perfil',
         canMatch: [permissionGuard],
         data: { permission: P.PERFIL_VER },

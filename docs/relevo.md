@@ -36,7 +36,7 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | **Módulo 4, Servicios** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 5, Zonas de facturación** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 6, Usuarios y perfil** | ✅ 1-dic, revisado por el dueño (con `app-image-crop-dialog`: toda imagen se encuadra antes de subir). Falta probarlo contra el servidor real |
-| **Módulo 7, Empresa** | ⏳ en curso: se presenta, se espera visto bueno y se construye |
+| **Módulo 7, Empresa** | ✅ 1-dic, **pendiente de revisión del dueño**. Falta probarlo contra el servidor real |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. Sin push desde `c5db9d1`.
 Servidor revisado: `refactorizaciones-hexagonales` en `f8d9840` (1-dic). `a772a66` (`zona-facturacion #6`) y los dos commits de contraseñas (`#7` y `cobranza #4`, `f8d9840`) están subidos a esa rama y a `checkpoints-refactorizaciones`. `main` no se toca.

@@ -52,6 +52,9 @@
       "@nova/core/catalogs": [
         "./libs/core/catalogs/src/index.ts"
       ],
+      "@nova/features/empresa": [
+        "./libs/features/empresa/src/index.ts"
+      ],
       "@nova/features/usuarios": [
         "./libs/features/usuarios/src/index.ts"
       ],

@@ -41,7 +41,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 4 | Servicios | ✅ | `servicios` | `servicio` | — |
 | 5 | Zonas de facturación | ✅ | `facturacion-zona` | `zona-facturacion` | — |
 | 6 | Usuarios y perfil | ✅ | `usuarios` | `usuario`, `src/auth` | `app-image-upload`, `app-image-crop-dialog` |
-| 7 | Empresa | ⬜ | `empresa` | `empresa` | — |
+| 7 | Empresa | ✅ | `empresa` | `empresa` | — |
 | 8 | Clientes | ⬜ | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
 | 9 | Tickets | ⬜ | `tickets` | `ticket-soporte*` | K11, K12, K14 |
 | 10 | Metas y métricas de soporte | ⬜ | `soporte-metas` | `ticket-soporte-metrica` | — |
@@ -254,6 +254,10 @@ Del servidor
 
 `/empresa` · guardar solo `SUPER_ADMIN`.
 - `GET /empresa`, `GET /empresa/resumen`, `PATCH /empresa`
+- [x] Página única `/empresa` (sin lista, alta ni detalle): datos, tres logos con vista previa, solo lo cambiado, `null` para quitar un dato, 409 `EMPRESA_NOMBRE_EN_USO` en el campo
+- [x] Permiso `empresa.editar` (solo `SUPER_ADMIN`); `ADMIN`, coordinador y oficina la ven en solo lectura. Entrada «Empresa» en el menú
+- Decisión: los logos son **direcciones web** (el servidor no sube archivos aquí), con vista previa. No se usa `/empresa/resumen`: el encabezado sigue fijo en «NOVA CRM» (queda por decidir con el avatar de la barra)
+- [ ] Probar contra el servidor con datos de prueba (solo se probó con datos simulados)
 
 ## 8. Clientes
 
