@@ -19,6 +19,8 @@
 | Ver el detalle de un registro | página `/<modulo>/:id` | `app-page` + `app-detail-layout` |
 
 - Un catálogo con 4 campos o más ya no es simple: va en página.
+- ✔ 1-dic: si el detalle no aportaría nada, no se crea: el clic en la fila abre la edición.
+- ✔ 1-dic: si la acción pide contraseña **y** un dato (precio nuevo), va en un solo diálogo del módulo, con el api en `passwordConfirmation()`.
 - Sin diálogos dentro de diálogos. Única excepción: la confirmación de "salir sin guardar".
 - Nunca `window.confirm`, `alert` ni `prompt`. No se edita dentro de la tabla.
 
@@ -140,7 +142,7 @@ Los hovers y transiciones viven en el kit. Una feature no escribe efectos propio
 | Dashboard | `app-page` + pestañas + `app-stat-card` + `app-card` con `app-chart`. Reglas: [guía de dashboards](guia-dashboards.md) |
 
 - `backLink` es la lista: "volver" usa el historial y cae ahí solo si se entró directo.
-- Clic en la fila abre el detalle.
+- Clic en la fila abre el detalle; si no hay página de detalle, la edición.
 
 ## 9. Estados con color ✔
 
@@ -247,6 +249,9 @@ protected onSubmit(event: Event): void {
   });
 }
 ```
+
+Al **editar**, guardar aparte los datos con los que se llenó el formulario: de ahí sale "solo lo cambiado", y una
+recarga no pisa lo escrito (`if (this.f().dirty()) return;` antes de `reset`). Receta: `servicios/pages/plan-edit.page.ts`.
 
 ### Formulario en drawer
 

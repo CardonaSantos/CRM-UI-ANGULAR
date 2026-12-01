@@ -159,8 +159,8 @@ Sectores, etiquetas, soluciones y tipos de servicio se crean y editan en diálog
 | Pantalla (ruta UI) | Rutas del servidor | Cuidados |
 |---|---|---|
 | `/sectores` | `GET/POST /sector`, `GET/PATCH/DELETE /sector/:id`, `/sector/opciones-filtro`, `/ubicacion/departamentos`, `/ubicacion/municipios` | municipio depende de departamento; con clientes no cambia de municipio; nombres de municipio repetibles |
-| `/servicios/internet` | `/servicio-internet` (+ `/:id`, `/:id/precio`, `/opciones-filtro`) | precio **fuera** del formulario: diálogo con clientes afectados y contraseña; al asignar, solo `ACTIVO` + el actual |
-| `/servicios/adicionales` | `/servicio`, `/tipo-servicio` | sin `estado` al crear |
+| `/servicios/internet` | `/servicio-internet` (+ `/:id`, `/:id/precio`, `/opciones-filtro`) | precio **fuera** del formulario: diálogo con clientes afectados y contraseña; al asignar, solo `ACTIVO` + el actual; eliminar solo si `eliminable` |
+| `/servicios/adicionales` | `/servicio`, `/tipo-servicio` | sin `estado` al crear; los tipos solo se crean y listan |
 | `/facturacion-zona` | `/facturacion-zona` (+ `/:id`, `/:id/corte`, `/opciones-filtro`) | formulario sin `diaCorte`; el corte es otra pantalla: sube un escalón a la vez, pide contraseña, un mes en solo lista (`corte.modoDesde`) |
 | `/soporte/categorias` | `/ticket-etiqueta`, `/ticket-solucion` | selector en la barra; en soluciones el campo es `nombre`; eliminar solo oculta y crear el mismo nombre recupera |
 | `/empresa` | `GET/PATCH /empresa`, `/empresa/resumen` | sin id ni crear; guardar solo `SUPER_ADMIN`; logos son URL |

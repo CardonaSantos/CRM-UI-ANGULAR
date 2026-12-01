@@ -6,7 +6,7 @@
 ## Mensaje para abrir el siguiente chat
 
 ```
-Lee docs/relevo.md y las guías que indica. Vamos con el módulo 4 (Servicios) de
+Lee docs/relevo.md y las guías que indica. Vamos con el módulo 5 (Zonas de facturación) de
 docs/checklist-modulos.md, trabajando igual que en el chat anterior: primero revisa el
 módulo en ../SERVER_CRM_NOVA (solo lectura), dime rutas, pantallas, piezas del kit que
 faltan y decisiones, y espera mi visto bueno antes de escribir código.
@@ -33,7 +33,8 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | **Módulo 1, dashboard e inicio del técnico** | ✅ 1-dic, aprobado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 2, Sectores** (con K25) | ✅ 1-dic, revisado por el dueño (con la barra en las listas desplegables). Falta probarlo contra el servidor real |
 | **Módulo 3, Categorías de soporte** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
-| **Módulo 4, Servicios** | ⬜ sigue |
+| **Módulo 4, Servicios** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
+| **Módulo 5, Zonas de facturación** | ⬜ sigue |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. Sin push desde `c5db9d1`.
 Servidor revisado: `refactorizaciones-hexagonales` en `7b1316f` (`checkpoints-refactorizaciones` va 117 commits detrás).
@@ -93,6 +94,14 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Dos listas en una sección: `app-page` + `app-segmented appPageTabs` + un panel por vista (`ui/*-panel.ts`).
   El panel expone `abrir()` para la acción de la cabecera.
 - Error del servidor sin `campos` que pertenece a un input: devolverlo desde `submit()` con su `fieldTree`.
+
+### Del módulo 4 (primer alta y edición en página: el patrón para lo grande)
+
+- Rutas `<seccion>`, `<seccion>/nuevo`, `<seccion>/:id/editar` con `unsavedChangesGuard`; la página expone `unsaved`.
+- Alta: `markSaved`, toast y `navigateByUrl(lista, { replaceUrl: true })`. Edición: `history.back(lista)`, que conserva filtros.
+- Edición: ver la receta en patrones §10 (no pisar lo escrito).
+- Formulario primero en el DOM y lo secundario después (`app-grid` + `appSpan`): `app-split` pone el lateral arriba en móvil.
+- `whenStable()` no termina en un spec con una petición abierta: ceder el turno con `setTimeout`.
 
 ## 5. Pendientes conocidos
 

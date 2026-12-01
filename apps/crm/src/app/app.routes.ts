@@ -34,6 +34,12 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('@nova/features/soporte-categorias').then((m) => m.SOPORTE_CATEGORIAS_ROUTES),
       },
       {
+        path: 'servicios',
+        canMatch: [permissionGuard],
+        data: { permission: P.SERVICIOS_VER },
+        loadChildren: () => import('@nova/features/servicios').then((m) => m.SERVICIOS_ROUTES),
+      },
+      {
         path: '_design',
         canMatch: [permissionGuard],
         data: { permission: P.PRUEBAS_VER },

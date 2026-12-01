@@ -38,7 +38,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 1 | Dashboard e inicio del técnico | ✅ | `dashboard` | `dashboard` | K19–K24, K14 |
 | 2 | Sectores | ✅ | `sectores` | `ubicacion` | K25 |
 | 3 | Categorías de soporte | ✅ | `soporte-categorias` | `ticket-soporte` | `app-segmented`, `appPageTabs` |
-| 4 | Servicios | ⬜ | `servicios` | `servicio` | — |
+| 4 | Servicios | ✅ | `servicios` | `servicio` | — |
 | 5 | Zonas de facturación | ⬜ | `facturacion-zona` | `zona-facturacion` | — |
 | 6 | Usuarios y perfil | ⬜ | `usuarios` | `usuario`, `src/auth` | K11 |
 | 7 | Empresa | ⬜ | `empresa` | `empresa` | — |
@@ -173,10 +173,28 @@ Del servidor
 
 ## 4. Servicios
 
-`/servicios/internet` y `/servicios/adicionales` · planes y adicionales en página; tipos de servicio en diálogo. Precio del plan: aparte, con contraseña.
+`/servicios/internet` y `/servicios/adicionales` (cada una con `nuevo` y `:id/editar`), en `libs/features/servicios`.
 - `GET /servicio-internet`, `POST /servicio-internet`, `GET /servicio-internet/opciones-filtro`, `GET /servicio-internet/:planId`, `PATCH /servicio-internet/:planId`, `PATCH /servicio-internet/:planId/precio`, `DELETE /servicio-internet/:planId`
 - `GET /servicio`, `POST /servicio`, `GET /servicio/opciones-filtro`, `GET /servicio/:servicioId`, `PATCH /servicio/:servicioId`, `DELETE /servicio/:servicioId`
 - `GET /tipo-servicio`, `POST /tipo-servicio`
+- Sin uso: las dos `opciones-filtro` (las pedirá clientes, en `core/catalogs`).
+
+Decidido (1-dic-2026)
+- Clic en la fila abre la edición: no hay página de detalle. El uso del plan va en la edición.
+- Precio del plan: un solo diálogo con precio actual, precio nuevo, clientes afectados y contraseña.
+- Tipos de servicio: "Nuevo tipo" junto al campo del formulario, sin pantalla propia.
+- Permisos: `servicios.ver` para ver y gestionar, también el precio (el servidor lo deja a cualquier sesión). Oficina no lo tiene.
+- Orden inicial por nombre; sin exportar.
+
+Del servidor
+- Eliminar solo si nunca se usó (`eliminable`); si no, desactivar.
+- El precio de un plan solo cambia por su ruta y pide contraseña; el de un adicional se edita normal.
+- Los tipos solo se crean y listan.
+- Los nombres no se repiten entre los no eliminados; `*_NOMBRE_DUPLICADO` llega sin `campos`.
+- La lista de clientes no filtra por plan ni por servicio: la cifra va sin enlace.
+
+- [x] `data-access`, listas, altas, ediciones, diálogos y pruebas
+- [ ] Probar contra el servidor con datos de prueba (solo se probó con datos simulados), incluida la contraseña equivocada al cambiar un precio
 
 ## 5. Zonas de facturación
 
