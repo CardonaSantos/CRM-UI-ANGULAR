@@ -37,7 +37,7 @@ describe('appRoutes', () => {
   /** Navega como `rol` (o sin sesión) y devuelve la URL final. */
   async function landOn(url: string, rol?: string): Promise<string> {
     const auth = TestBed.inject(AuthStore);
-    if (rol) auth.setSession(tokenFor(rol));
+    if (rol) auth.setSession({ access_token: tokenFor(rol), refresh_token: 'r1', expires_in: 1200 });
     else auth.restore();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);

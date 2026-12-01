@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, model } fr
 import { HlmDialogImports } from '@nova/ui/dialog';
 import { HlmSheetImports } from '@nova/ui/sheet';
 import { Breakpoints } from '../core/breakpoints';
+import { AppConfirm } from './app-confirm';
+import { onOverlayState, requestClose } from './guard-close';
 
 export type AppDialogSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -33,7 +35,7 @@ const SIZE: Record<AppDialogSize, string> = {
     <ng-template #footer><ng-content select="[appDialogFooter]" /></ng-template>
 
     @if (bp.isMobile()) {
-      <hlm-sheet side="bottom" [state]="state()" (stateChanged)="open.set($event === 'open')">
+      <hlm-sheet #sheet="hlmSheet" side="bottom" [state]="state()" (stateChanged)="onState($event, sheet)">
         <hlm-sheet-content *hlmSheetPortal="let ctx" closeLabel="Cerrar" class="max-h-[92dvh] gap-0 rounded-t-xl p-0">
           <hlm-sheet-header class="border-b"><ng-container *ngTemplateOutlet="header" /></hlm-sheet-header>
           <div class="min-h-0 flex-1 overflow-y-auto p-4"><ng-container *ngTemplateOutlet="body" /></div>
@@ -43,7 +45,7 @@ const SIZE: Record<AppDialogSize, string> = {
         </hlm-sheet-content>
       </hlm-sheet>
     } @else {
-      <hlm-dialog [state]="state()" (stateChanged)="open.set($event === 'open')">
+      <hlm-dialog #dialog="hlmDialog" [state]="state()" (stateChanged)="onState($event, dialog)">
         <hlm-dialog-content *hlmDialogPortal="let ctx" closeLabel="Cerrar" [class]="contentClass()">
           <div class="flex flex-col gap-1.5 pe-8"><ng-container *ngTemplateOutlet="header" /></div>
           <div class="-mx-4 max-h-[70vh] overflow-y-auto px-4"><ng-container *ngTemplateOutlet="body" /></div>
@@ -60,6 +62,18 @@ export class AppDialog {
   readonly title = input.required<string>();
   readonly description = input<string>();
   readonly size = input<AppDialogSize>('md');
+  /** Con `true`, cerrar (X, Escape, fondo o `requestClose()`) pide confirmación. */
+  readonly unsaved = input(false);
+  private readonly confirm = inject(AppConfirm);
+
+  /** Para el botón "Cancelar" de un formulario: `(click)="dlg.requestClose()"`. */
+  requestClose(): void {
+    void requestClose(this, this.confirm);
+  }
+
+  protected onState(state: 'open' | 'closed', overlay: { open(): void }): void {
+    onOverlayState(state, this, overlay, this.confirm);
+  }
 
   protected readonly state = computed(() => (this.open() ? 'open' : 'closed'));
   protected readonly contentClass = computed(() => `gap-4 ${SIZE[this.size()]}`);

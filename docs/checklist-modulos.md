@@ -1,0 +1,305 @@
+# CRM NOVA UI — Checklist de módulos
+
+> Qué falta construir, en qué orden y qué rutas del servidor consume cada módulo.
+> Sacada de `SERVER_CRM_NOVA` `7b1316f` (`refactorizaciones-hexagonales`). Estado: ⬜ pendiente · ⏳ en curso · ✅ hecho.
+> Detalle de pantallas y cuidados: [guía de desarrollo](guia-desarrollo-ui.md) §6. Forma de los datos: [`api/`](api/README.md).
+
+## Cómo arrancar un módulo en un chat nuevo
+
+Estado y forma de trabajo: [`relevo.md`](relevo.md). Pegar:
+
+```
+Lee docs/relevo.md. Vamos con el módulo <N. nombre> de docs/checklist-modulos.md.
+Sigue CLAUDE.md, docs/guia-desarrollo-ui.md y docs/guia-patrones-ui.md.
+Antes de escribir código revisa ese módulo en ../SERVER_CRM_NOVA (solo lectura) y dime
+qué rutas vas a consumir, qué pantallas salen y qué falta en el kit. Espera mi visto bueno.
+No hagas commits.
+```
+
+## Pasos de cada módulo
+
+- [ ] **Servidor:** `git log` del servidor; si cambió desde `7b1316f`, correr `node tools/scripts/gen-contrato-api.mjs` y revisar el diff de `docs/api/`.
+- [ ] Leer controlador, DTO, casos de uso y presenter del módulo, sus filas en `docs/cambios-contrato-ui.md` y sus eventos en `docs/eventos-tiempo-real.md`.
+- [ ] Mirar en `../POS-UI` solo **qué hacía** la pantalla.
+- [ ] Presentar: rutas, pantallas, piezas del kit que faltan y decisiones. Esperar visto bueno.
+- [ ] Piezas del kit primero (entrada en `/_design` y test).
+- [ ] Alinear permisos con el `Acceso` del servidor (guía §4) y las rutas en `NAV` y `app.routes.ts`.
+- [ ] `data-access` (models, api, queries) → pantallas → tests.
+- [ ] Definición de "hecho" (guía §7): URL, volver, formularios, roles, 360 px, claro y oscuro, carga, vacío y error.
+- [ ] `npm run check` y `npm run e2e`.
+- [ ] Marcar aquí el estado, anotar lo aprendido y actualizar [`relevo.md`](relevo.md). El dueño revisa antes del commit.
+
+Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamentos): un feature no importa otro, así que van en `libs/core/catalogs` (se crea con el primero que lo necesite).
+
+## Resumen
+
+| # | Módulo | Estado | Feature | Servidor (`src/modules/`) | Kit nuevo |
+|---|---|---|---|---|---|
+| 1 | Dashboard e inicio del técnico | ✅ | `dashboard` | `dashboard` | K19–K24, K14 |
+| 2 | Sectores | ⬜ | `sectores` | `ubicacion` | K25 |
+| 3 | Categorías de soporte | ⬜ | `soporte-categorias` | `ticket-soporte` | — |
+| 4 | Servicios | ⬜ | `servicios` | `servicio` | — |
+| 5 | Zonas de facturación | ⬜ | `facturacion-zona` | `zona-facturacion` | — |
+| 6 | Usuarios y perfil | ⬜ | `usuarios` | `usuario`, `src/auth` | K11 |
+| 7 | Empresa | ⬜ | `empresa` | `empresa` | — |
+| 8 | Clientes | ⬜ | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
+| 9 | Tickets | ⬜ | `tickets` | `ticket-soporte*` | K11, K12, K14 |
+| 10 | Metas y métricas de soporte | ⬜ | `soporte-metas` | `ticket-soporte-metrica` | — |
+| 11 | Facturación | ⬜ | `facturacion` | `facturacion` | K17 |
+| 12 | Rutas de cobro | ⬜ | `rutas-cobro` | `ruta-cobro` | — |
+| 13 | Cobranza | ⬜ | `cobranza` | `cobranza` | — |
+| 14 | Instalaciones | ⬜ | `instalaciones` | `cliente-instalacion` | K10, K13 |
+| 15 | Desinstalaciones | ⬜ | `desinstalaciones` | `cliente-desinstalacion` | K10 |
+| 16 | PPPoE | ⬜ | `pppoe` | `pppoe-*` | K13 |
+| 17 | Routers MikroTik | ⬜ | `routers` | `src/mikro-tik` | K13 |
+| 18 | Plantillas de contrato | ⬜ | `contratos` | `contrato-cliente` | K18 |
+| 19 | WhatsApp: campañas y plantillas | ⬜ | `whatsapp` | `mensajeria-cliente` | — |
+| 20 | Jornadas y ubicación | ⬜ | `tracking` | `real-time-location` | K14, K16 |
+| 21 | Notificaciones | ⬜ | `notificaciones` | `notificacion` | K12, K14, K15 |
+| 22 | Tareas programadas | ⬜ | `tareas` | `tareas-programadas` | — |
+| 23 | Reportes | ⬜ | `reportes` | `excel-reports`, `reports`, `src/generate-reports` | — |
+| 24 | Créditos | ⬜ | `creditos` | `src/credito` (sin refactorizar) | K17 |
+
+Descripción de las piezas K: guía §3 y patrones §11.
+
+---
+
+## 1. Dashboard e inicio del técnico
+
+Rutas UI: `/inicio` (todos menos técnico) y `/tecnico/inicio`, en `libs/features/dashboard`.
+Permisos `DASHBOARD_VER` y `DASHBOARD_TECNICO_VER`: ya coinciden con el servidor.
+Contrato: [`dashboard.md`](api/dashboard.md). Antes de elegir gráficas y colores, cargar la skill `dataviz`.
+Diseño: [guía de dashboards](guia-dashboards.md).
+
+Decidido (30-nov-2026)
+- Tickets del resumen: tipos, api, queries y etiquetas en `libs/core/tickets` (los reutiliza el módulo 9).
+- Gráficas con paleta propia y validada, independiente del color de acento.
+- El mapa de técnicos va en el módulo 20.
+- Las cifras de cobranza enlazan a `/clientes?estadoCobranza=`; en el módulo 8 revisar si la lista excluye desinstalados como el dashboard.
+
+**`/inicio?tab=`** (reparto de pestañas propuesto)
+
+| Pestaña | Bloque | Ruta |
+|---|---|---|
+| `resumen` | KPIs de clientes y facturación del mes | `GET /dashboard/resumen` |
+| | Rutas de cobro activas y mayores morosos | `GET /dashboard/cobros` |
+| | Tickets activos | `GET /ticket-metrica/resumen` (`ahora`) |
+| | Tickets en proceso y en revisión | `GET /ticket-soporte` (`bandeja=EN_PROCESO` y `EN_REVISION`) |
+| `finanzas` | Facturado vs. cobrado | `GET /dashboard/facturacion-mensual` |
+| | Cobrado por método | `GET /dashboard/cobrado-por-metodo` |
+| | Antigüedad de deuda | `GET /dashboard/deuda-antiguedad` |
+| `clientes` | Por plan y activos sin facturar | `GET /dashboard/clientes-por-plan` |
+| | Por zona, sector o municipio | `GET /dashboard/clientes-por-ubicacion` |
+| | Evolución de cartera | `GET /dashboard/evolucion-cartera` |
+| `operacion` | Instalaciones del mes | `GET /dashboard/instalaciones-mes` |
+| | Historial de instalaciones | `GET /dashboard/instalaciones-historicas` |
+| | Actividad de tickets | `GET /dashboard/tickets-actividad` |
+
+**`/tecnico/inicio`** (móvil primero): `GET /dashboard/panel-tecnico`.
+
+Cuidados
+- `/dashboard/*` responde 403 al técnico, salvo `panel-tecnico`.
+- No sumar `activeClients` y morosos: un cliente activo puede estar moroso.
+- `evolucion-cartera`: solo meses cerrados; sin foto llega todo `null` (hueco, `connectNulls: false`). Puede estar vacía.
+- `cobrado` (dinero recibido en el mes) no es lo mismo que `pagado` (de las facturas del periodo): etiquetar distinto.
+- `tickets-actividad`: `desde`/`hasta` en `YYYY-MM-DD`; error `DASHBOARD_RANGO_INVALIDO`.
+- Filtros (`meses`, `preset`, `agrupar`) y pestaña en la URL.
+- Cada bloque carga, falla y queda vacío por separado (patrones §4–5); pestañas y gráficas diferidas.
+- En vivo (cuando exista K14): `facturacion:cambiada`, `ruta-cobro:cambiada`, `ticket-soporte:estado-cambiado`.
+- `echarts-setup.ts` registra barras, líneas y `dataset` (sin pastel ni medidor).
+
+- [x] K19 tarjeta KPI clicable
+- [x] K20 conservar datos si falla una actualización
+- [x] K21 lista corta con enlace
+- [x] K22 paleta de gráficas
+- [x] K23 ancho por columnas en `app-grid`
+- [x] K24 grupo de cifras en una tarjeta
+- [x] Formatos: duración en minutos y mes `YYYY-MM`
+- [x] K14 tiempo real (`@nova/core/realtime`). Si el servidor rechaza el handshake, Socket.IO no reintenta solo (su documento dice que sí): lo hace `RealtimeService`
+- [x] `data-access` del dashboard
+- [x] Pestañas resumen · finanzas · clientes · operación
+- [x] Inicio del técnico
+- [x] Reemplazar `WelcomePage`
+- [x] Resumen con barra de proporción y dos gráficas de tendencia (pedido del dueño, 1-dic)
+- [ ] Probar contra el servidor con datos de prueba y por rol (solo se probó con datos simulados), incluido el tiempo real
+
+Campos que llegan y no se pintan (pedirlos si hacen falta)
+- `deuda-antiguedad`: facturas y clientes de cada tramo.
+- `clientes-por-ubicacion`: deuda de cada grupo (solo la total).
+- `facturacion-mensual` y `cobrado-por-metodo`: pagos y facturas de cada fila (solo totales).
+- `evolucion-cartera`: totales, al día, pago pendiente, en instalación y conteos de clientes con deuda.
+- `tickets-actividad`: prioridades de cada punto y cifras del periodo anterior (solo la variación).
+- `ticket-metrica/resumen`: detalle por técnico (módulo 10).
+
+## 2. Sectores
+
+`/sectores` · catálogo simple (diálogo, `app-crud-page`). Primer CRUD: valida el patrón completo.
+Antes: **K25** (retorno y migas en una sola barra; [relevo](relevo.md) §4).
+- `GET /sector`, `POST /sector`, `GET /sector/:sectorId`, `PATCH /sector/:sectorId`, `DELETE /sector/:sectorId`
+- `GET /sector/opciones-filtro`, `GET /ubicacion/departamentos`, `GET /ubicacion/municipios`
+
+## 3. Categorías de soporte
+
+`/soporte/categorias?tab=etiquetas|soluciones` · diálogo.
+- `GET /ticket-etiqueta`, `POST /ticket-etiqueta`, `PATCH /ticket-etiqueta/:etiquetaId`, `DELETE /ticket-etiqueta/:etiquetaId`
+- `GET /ticket-solucion`, `POST /ticket-solucion`, `PATCH /ticket-solucion/:solucionId`, `DELETE /ticket-solucion/:solucionId`
+
+## 4. Servicios
+
+`/servicios/internet` y `/servicios/adicionales` · planes y adicionales en página; tipos de servicio en diálogo. Precio del plan: aparte, con contraseña.
+- `GET /servicio-internet`, `POST /servicio-internet`, `GET /servicio-internet/opciones-filtro`, `GET /servicio-internet/:planId`, `PATCH /servicio-internet/:planId`, `PATCH /servicio-internet/:planId/precio`, `DELETE /servicio-internet/:planId`
+- `GET /servicio`, `POST /servicio`, `GET /servicio/opciones-filtro`, `GET /servicio/:servicioId`, `PATCH /servicio/:servicioId`, `DELETE /servicio/:servicioId`
+- `GET /tipo-servicio`, `POST /tipo-servicio`
+
+## 5. Zonas de facturación
+
+`/facturacion-zona` · alta y edición en página; el día de corte es una pantalla aparte con contraseña.
+- `GET /facturacion-zona`, `POST /facturacion-zona`, `GET /facturacion-zona/opciones-filtro`, `PATCH /facturacion-zona/:zonaId`, `PATCH /facturacion-zona/:zonaId/corte`, `DELETE /facturacion-zona/:zonaId`
+
+## 6. Usuarios y perfil
+
+`/usuarios` y `/perfil?tab=datos|apariencia|sesiones`.
+- `GET /usuarios`, `POST /usuarios`, `GET /usuarios/opciones`, `GET /usuarios/:usuarioId`, `PATCH /usuarios/:usuarioId`, `DELETE /usuarios/:usuarioId`
+- `PATCH /usuarios/:usuarioId/contrasena`, `POST /usuarios/:usuarioId/activar`, `POST /usuarios/:usuarioId/desactivar`, `POST /usuarios/:usuarioId/restaurar`
+- `GET /usuarios/yo`, `PATCH /usuarios/yo`, `PATCH /usuarios/yo/contrasena`, `PUT /usuarios/yo/:imagen`, `DELETE /usuarios/yo/:imagen`
+- `GET /auth/sesiones`, `DELETE /auth/sesiones/:id`, `POST /auth/sesiones/cerrar-otras`
+
+Ya hechas en la sesión: `POST /auth/login-user`, `POST /auth/refresh`, `POST /auth/logout`. Sin uso previsto: `GET /auth/profile`, `POST /auth/reautenticar`.
+
+## 7. Empresa
+
+`/empresa` · guardar solo `SUPER_ADMIN`.
+- `GET /empresa`, `GET /empresa/resumen`, `PATCH /empresa`
+
+## 8. Clientes
+
+`/clientes`, `/clientes/nuevo`, `/clientes/:id?tab=`, `/clientes/:id/editar`. Conviene partirlo: lista → alta y edición → ficha.
+- `GET /internet-customer/customer-to-table`, `GET /internet-customer/get-customer-details/:id`, `GET /internet-customer/get-customer-to-edit/:id`
+- `POST /internet-customer/create-new-customer`, `PATCH /internet-customer/update-customer/:id`, `DELETE /internet-customer/delete-one-customer/:id`
+- `GET /internet-customer/:id/historial-estado`, `GET /internet-customer/:id/comunicaciones`
+- `POST /internet-customer/:id/exclusion-corte`, `DELETE /internet-customer/:id/exclusion-corte`, `PATCH /customer-network-config/update-ip-mk` (**toca el router**)
+- `POST /contrato-cliente`, `POST /media/batch`, `POST /media/delete`
+
+## 9. Tickets
+
+`/tickets`, `/tickets/tecnico`, `/tickets/:id?tab=`, `/tickets/:id/boleta`. Crear en drawer.
+- `GET /ticket-soporte`, `POST /ticket-soporte`, `GET /ticket-soporte/contadores`, `GET /ticket-soporte/opciones-filtro`
+- `GET /ticket-soporte/:ticketId`, `PATCH /ticket-soporte/:ticketId`, `GET /ticket-soporte/:ticketId/actividad`, `GET /ticket-soporte/:ticketId/boleta`
+- `POST /ticket-soporte/:ticketId/iniciar`, `POST /ticket-soporte/:ticketId/enviar-revision`, `POST /ticket-soporte/:ticketId/devolver`, `POST /ticket-soporte/:ticketId/resolver`, `POST /ticket-soporte/:ticketId/cancelar`, `POST /ticket-soporte/:ticketId/reabrir`
+- `POST /ticket-soporte/:ticketId/comentarios`, `PATCH /ticket-soporte/:ticketId/comentarios/:comentarioId`, `DELETE /ticket-soporte/:ticketId/comentarios/:comentarioId`, `DELETE /ticket-soporte/:ticketId/comentarios/:comentarioId/imagenes/:imagenId`
+- `GET /internet-customer/get-customers-to-ticket`
+- Conformidad: `POST /ticket-soporte-conformidad/tickets/:ticketId`, `POST /ticket-soporte-conformidad/:conformidadId/firma-tecnico`, `GET /ticket-soporte-conformidad/:conformidadId`, `GET /ticket-soporte-conformidad/tickets/:ticketId/actual`, `GET /ticket-soporte-conformidad/tickets/:ticketId/historial`
+- Historial (la actividad del ticket ya lo trae; usar solo si hace falta una vista de auditoría): `GET /ticket-soporte-historial`, `GET /ticket-soporte-historial/ticket/:ticketId`, `GET /ticket-soporte-historial/:id`
+
+## 10. Metas y métricas de soporte
+
+`/soporte/metas` · metas en página; cancelar, no borrar.
+- `GET /ticket-meta`, `POST /ticket-meta`, `GET /ticket-meta/:metaId`, `PATCH /ticket-meta/:metaId`, `POST /ticket-meta/:metaId/cancelar`
+- `GET /ticket-metrica/resumen`, `GET /ticket-metrica/resueltos-por-dia`
+
+## 11. Facturación
+
+`/facturas`, `/facturas/:id`, `/facturas-eliminadas`. Registrar pago en drawer.
+- `GET /facturacion/facturacion-to-table`, `GET /facturacion/get-facturacion-with-payments/:id`, `GET /facturacion/get-factura-to-edit/:id`, `GET /facturacion/factura-to-pdf/:id`
+- `POST /facturacion/create-new-payment`, `DELETE /facturacion/delete-one-payment/:id`, `PATCH /facturacion/update-factura/:id`, `DELETE /facturacion/delete-one-factura`
+- `POST /facturacion/generate-factura-internet`, `POST /facturacion/generate-factura-internet-multiple` (también desde la ficha del cliente)
+- `GET /factura-eliminacion`
+
+## 12. Rutas de cobro
+
+`/rutas-cobro`, `/rutas-cobro/asignadas` (móvil).
+- `GET /ruta-cobro`, `POST /ruta-cobro`, `GET /ruta-cobro/:rutaId`, `PATCH /ruta-cobro/:rutaId`, `PATCH /ruta-cobro/:rutaId/cerrar`, `DELETE /ruta-cobro/:rutaId`, `GET /ruta-cobro/:rutaId/excel`
+- `GET /ruta-cobro/rutas-cobros-asignadas`, `GET /ruta-cobro/get-one-ruta-cobro/:rutaId`, `POST /facturacion/create-new-payment-for-ruta`, `GET /internet-customer/get-customers-ruta`
+
+## 13. Cobranza
+
+`/cobranza?tab=casos|lotes`. Pantalla nueva: falta permiso y entrada en el menú.
+- `GET /cobranza/casos-mora`, `GET /cobranza/casos-mora/:id`, `POST /cobranza/casos-mora/:id/cancelar`
+- `GET /cobranza/lotes-corte`, `GET /cobranza/lotes-corte/:id`, `POST /cobranza/lotes-corte/:id/aprobar`, `POST /cobranza/lotes-corte/:id/cancelar`
+- `POST /cobranza/lotes-corte/:id/renglones/:renglonId/excluir`, `POST /cobranza/lotes-corte/:id/renglones/:renglonId/reintentar`
+
+## 14. Instalaciones
+
+**Toca routers reales.**
+- `GET /cliente-instalaciones`, `POST /cliente-instalaciones`, `GET /cliente-instalaciones/mis-asignadas`, `GET /cliente-instalaciones/:id`, `PATCH /cliente-instalaciones/:id`, `GET /cliente-instalaciones/:id/tecnica`
+- `PATCH /cliente-instalaciones/reprogramar/:id`, `POST /cliente-instalaciones/iniciar/:id`, `POST /cliente-instalaciones/completar/:id`, `POST /cliente-instalaciones/cancelar/:id`
+- `POST /cliente-instalaciones/:id/evidencias/upload`, `POST /cliente-instalaciones/:instalacionId/pppoe/activar`
+- `POST /cliente-instalaciones/:instalacionId/credenciales-pppoe/revelar`, `POST /cliente-instalaciones/:instalacionId/accesos/:accesoInternetId/prealta-pppoe/reintentar`
+- `GET /cliente-instalaciones/:instalacionId/auditoria-pppoe`, `GET /contrato-cliente/documento`
+
+## 15. Desinstalaciones
+
+- `GET /cliente-desinstalaciones`, `POST /cliente-desinstalaciones`, `GET /cliente-desinstalaciones/contexto-creacion/:clienteId`, `GET /cliente-desinstalaciones/:id`, `PATCH /cliente-desinstalaciones/:id`
+- `PATCH /cliente-desinstalaciones/:id/reprogramar`, `PATCH /cliente-desinstalaciones/:id/costos`, `PATCH /cliente-desinstalaciones/:id/iniciar`, `PATCH /cliente-desinstalaciones/:id/completar`, `PATCH /cliente-desinstalaciones/:id/cancelar`, `PATCH /cliente-desinstalaciones/:id/fallar`
+- `POST /cliente-desinstalaciones/:id/evidencias/upload`, `POST /cliente-desinstalaciones/:id/tecnicos`, `GET /cliente-desinstalaciones/:id/tecnicos`, `DELETE /cliente-desinstalaciones/:id/tecnicos/:tecnicoOperacionId`
+- `POST /cliente-desinstalaciones/:id/autorizaciones`, `GET /cliente-desinstalaciones/autorizaciones/pendientes`, `PATCH /cliente-desinstalaciones/autorizaciones/:id/aprobar`, `PATCH /cliente-desinstalaciones/autorizaciones/:id/rechazar`
+
+## 16. PPPoE
+
+**Toca routers reales.** `/pppoe/cuentas`, `/pppoe/operaciones`, `/pppoe/homologaciones`, `/pppoe/auditoria`.
+- `GET /pppoe-cuentas`, `GET /pppoe-cuentas/:cuentaPppoeId`, `POST /pppoe-cuentas/:cuentaPppoeId/revelar-credenciales`
+- `POST /pppoe-cuentas/prealta`, `POST /pppoe-cuentas/:cuentaPppoeId/provisionar`, `POST /pppoe-cuentas/:cuentaPppoeId/suspender`, `POST /pppoe-cuentas/:cuentaPppoeId/reactivar`, `POST /pppoe-cuentas/:cuentaPppoeId/dar-de-baja`
+- `POST /pppoe-cuentas/adopcion/verificar`, `POST /pppoe-cuentas/adopcion`
+- `GET /pppoe-operaciones`, `GET /pppoe-operaciones/:operacionId`, `POST /pppoe-operaciones/:operacionId/autorizar`, `POST /pppoe-operaciones/:operacionId/reintentar`, `POST /pppoe-operaciones/:operacionId/recuperar`, `POST /pppoe-operaciones/:operacionId/cancelar`
+- `GET /ppoe-perfil-homologacion`, `POST /ppoe-perfil-homologacion`, `GET /ppoe-perfil-homologacion/select`, `GET /ppoe-perfil-homologacion/:id`, `PATCH /ppoe-perfil-homologacion/:id/codigo-perfil`, `PATCH /ppoe-perfil-homologacion/:id/activar`, `PATCH /ppoe-perfil-homologacion/:id/desactivar`
+- `GET /pppoe-auditoria`
+
+## 17. Routers MikroTik
+
+`/red/routers`. Sin refactorizar en el servidor.
+- `GET /mikro-tik`, `POST /mikro-tik`, `GET /mikro-tik/:id`, `PATCH /mikro-tik/:id`, `PATCH /mikro-tik/:id/desactivar`, `PATCH /mikro-tik/:id/reactivar`, `DELETE /mikro-tik/:id`
+
+## 18. Plantillas de contrato
+
+- `GET /contrato-plantilla`, `POST /contrato-plantilla`, `GET /contrato-plantilla/:plantillaId`, `PATCH /contrato-plantilla/:plantillaId`, `DELETE /contrato-plantilla/:plantillaId`
+
+## 19. WhatsApp: campañas y plantillas
+
+**Envía mensajes reales.** Chats, bot y galería no están en este servidor (decisión pendiente, guía §8).
+- `GET /whatsapp-campaigns`, `POST /whatsapp-campaigns/send-massive-message`, `GET /whatsapp-campaigns/:campaniaId`, `GET /whatsapp-campaigns/:campaniaId/envios`, `POST /whatsapp-campaigns/:campaniaId/reanudar`, `GET /internet-customer/whatsapp-campaing`
+- `GET /whatsapp-template`, `POST /whatsapp-template`, `POST /whatsapp-template/utility/image`, `POST /whatsapp-template/media-handle`, `DELETE /whatsapp-template/meta/name/:name`
+
+## 20. Jornadas y ubicación
+
+`/tracking`. La web solo consulta.
+- `GET /real-time-location/tracking/realtime`, `GET /real-time-location/tracking/history`, `GET /real-time-location/tracking/attendance/:asistenciaId`, `GET /real-time-location/tracking/attendance/:asistenciaId/locations`, `GET /real-time/last-locations`
+
+## 21. Notificaciones
+
+Campana en la barra superior y bandeja.
+- `GET /notificaciones`, `GET /notificaciones/contadores`, `POST /notificaciones/leer-todas`, `POST /notificaciones/descartar-todas`, `POST /notificaciones/:notificacionId/leer`, `DELETE /notificaciones/:notificacionId`
+
+## 22. Tareas programadas
+
+**Ejecutar envía y factura de verdad.** Falta entrada en el menú.
+- `GET /tareas-programadas/ejecuciones`, `GET /tareas-programadas/manuales`, `POST /tareas-programadas/:tarea/ejecutar`
+
+## 23. Reportes
+
+El servidor los deja a "cualquier sesión": el permiso lo cuida la UI.
+- `GET /excel-reports/clientes`, `GET /excel-reports/tickets`, `GET /excel-reports/facturacion`, `GET /reports/clientes-internet.xlsx`
+- `POST /generate-reports/historial-pagos`, `POST /generate-reports/exportar-info`, `POST /generate-reports/cobranza`, `POST /generate-reports/tickets/diario`
+
+## 24. Créditos
+
+Sin refactorizar: revisar a fondo antes de empezar (formas y errores distintos al resto).
+- `GET /verify-customer/:id`, `POST /credito`, `GET /credito/find-many`, `GET /credito/:id`, `POST /credito-cuotas`
+- `POST /cuotas-pago/create-pago`, `POST /cuotas-pago/delete-pago`, `POST /cuotas-pago/pay-mora-cuota`
+- `POST /credito-cliente-expediente/:clienteId/archivos`, `GET /credito-cliente-expediente`, `GET /credito-cliente-expediente/:creditoId/expediente`, `DELETE /credito-cliente-expediente/:id`
+- `GET /contrato`, `POST /contrato`, `POST /contrato/:id`, `DELETE /contrato/delete/:id`
+- `GET /plantillas-legales`, `POST /plantillas-legales`, `GET /plantillas-legales/:id`, `GET /plantillas-legales/:creditoId/:plantillaId`, `PATCH /plantillas-legales/:id`, `PATCH /plantillas-legales/:id/activar`, `PATCH /plantillas-legales/:id/desactivar`
+
+---
+
+## Rutas que la web NO consume
+
+| Ruta | Por qué |
+|---|---|
+| `DELETE /credito/delete-all`, `DELETE /contrato/delete/all`, `DELETE /credito-cliente-expediente/delete-all-archivo`, `DELETE /cliente-instalaciones/delete-all` | borran todo: no se exponen nunca |
+| `POST /crm-bot-functions/create-ticket`, `POST /mensajeria-cliente/bot/mensajes` | las llama el bot |
+| `GET /whatsapp-meta/webhook`, `POST /whatsapp-meta/webhook` | las llama Meta |
+| `POST /real-time-location/tracking/start`, `GET /real-time-location/tracking/me`, `POST /real-time-location/tracking/location`, `POST /real-time-location/tracking/:sesionTrackingId/finish` | app Android del técnico |
+| `PUT /push-dispositivos/:instalacionId`, `DELETE /push-dispositivos/:instalacionId` | push de la app Android |
+| `GET /` | comprobación de que el servidor vive |
+
+OLT está retirado: quitarlo del menú. Los módulos `ciclo-facturacion`, `cliente-cobranza`, `mikrotik-*`, `pppoe-acceso-internet`, `pppoe-credentials` y `pppoe-operacion` son internos del servidor (sin controlador).

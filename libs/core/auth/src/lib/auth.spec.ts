@@ -1,16 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree, type Route, type UrlSegment } from '@angular/router';
-import { AuthStore } from './auth.store';
+import { AuthStore, SESSION_STORAGE_KEY } from './auth.store';
 import { Authorization } from './authorization';
 import { authGuard, permissionGuard } from './guards';
 import { CRM_PERMISSION as P } from './permissions';
 import { RolUsuario } from './roles';
 import { ROLE_PERMISSIONS } from './role-permissions';
-import { CRM_TOKEN_STORAGE_KEY } from './session';
-import { fakeJwt, validPayload } from './testing';
+import { fakeJwt, fakeTokens, validPayload } from './testing';
 
 function login(rol: RolUsuario) {
-  TestBed.inject(AuthStore).setSession(fakeJwt(validPayload({ rol })));
+  TestBed.inject(AuthStore).setSession(fakeTokens(validPayload({ rol })));
 }
 
 const runGuard = (guard: typeof authGuard, route: Route = {}, segments: UrlSegment[] = []) =>
@@ -19,27 +18,31 @@ const runGuard = (guard: typeof authGuard, route: Route = {}, segments: UrlSegme
 describe('AuthStore', () => {
   beforeEach(() => localStorage.clear());
 
-  it('restaura la sesión guardada', () => {
-    localStorage.setItem(CRM_TOKEN_STORAGE_KEY, fakeJwt(validPayload()));
+  const save = (accessToken: string) =>
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ accessToken, refreshToken: 'r1', expiresAt: 0 }));
+
+  it('restaura la sesión aunque el access haya vencido (se renueva al usarlo)', () => {
+    save(fakeJwt(validPayload({ exp: Math.floor(Date.now() / 1000) - 60 })));
     const store = TestBed.inject(AuthStore);
     store.restore();
     expect(store.status()).toBe('authenticated');
     expect(store.role()).toBe(RolUsuario.TECNICO);
+    expect(store.isExpiring()).toBe(true);
   });
 
   it('descarta un token inválido guardado', () => {
-    localStorage.setItem(CRM_TOKEN_STORAGE_KEY, 'basura');
+    save('basura');
     const store = TestBed.inject(AuthStore);
     store.restore();
     expect(store.status()).toBe('anonymous');
-    expect(localStorage.getItem(CRM_TOKEN_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
   });
 
   it('logout limpia la sesión', () => {
     login(RolUsuario.ADMIN);
     TestBed.inject(AuthStore).logout();
     expect(TestBed.inject(AuthStore).user()).toBeNull();
-    expect(localStorage.getItem(CRM_TOKEN_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
   });
 });
 

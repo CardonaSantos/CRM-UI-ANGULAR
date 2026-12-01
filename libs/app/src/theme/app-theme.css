@@ -106,6 +106,15 @@
   --app-info-hover: 210 88% 48%;
   --app-info-foreground: 0 0% 100%;
 
+  /* Series de gráficas: orden fijo, validado para daltonismo. No siguen al
+     acento ni se usan como color de estado. */
+  --app-chart-1: 211.8 75.1% 51.2%;
+  --app-chart-2: 20.2 89.9% 57.3%;
+  --app-chart-3: 168.3 100% 36.1%;
+  --app-chart-4: 41.2 100% 47.5%;
+  --app-chart-5: 335.7 76.6% 71.6%;
+  --app-chart-6: 130 100% 27.1%;
+
   /* Shadcn/Tailwind compatibility aliases for legacy fallbacks. */
   --background: var(--app-background);
   --foreground: var(--app-foreground);
@@ -1002,6 +1011,13 @@
   --app-info: 210 88% 63%;
   --app-info-hover: 210 88% 56%;
   --app-info-foreground: 195 18% 7%;
+
+  --app-chart-1: 211.3 83.8% 56.5%;
+  --app-chart-2: 20.3 80.2% 52.4%;
+  --app-chart-3: 168.6 100% 32.9%;
+  --app-chart-4: 40.1 95.3% 42.2%;
+  --app-chart-5: 335 72% 59.4%;
+  --app-chart-6: 129.3 89% 35.7%;
 
   --background: var(--app-background);
   --foreground: var(--app-foreground);

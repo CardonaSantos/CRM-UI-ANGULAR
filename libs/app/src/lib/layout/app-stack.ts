@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, computed, input } from '@angular/core';
 import { cva } from 'class-variance-authority';
 
 export type AppGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -83,5 +83,30 @@ export class AppGrid {
       .filter((bp) => cols[bp])
       .map((bp) => COLS[bp][cols[bp] as GridCols]);
     return ['grid', GAP[this.gap()], ...parts].join(' ');
+  });
+}
+
+const SPANS = {
+  base: { 1: 'col-span-1', 2: 'col-span-2', 3: 'col-span-3', 4: 'col-span-4' },
+  sm: { 1: 'sm:col-span-1', 2: 'sm:col-span-2', 3: 'sm:col-span-3', 4: 'sm:col-span-4' },
+  md: { 1: 'md:col-span-1', 2: 'md:col-span-2', 3: 'md:col-span-3', 4: 'md:col-span-4' },
+  lg: { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4' },
+  xl: { 1: 'xl:col-span-1', 2: 'xl:col-span-2', 3: 'xl:col-span-3', 4: 'xl:col-span-4' },
+} as const;
+
+/**
+ * Columnas que ocupa un hijo de `app-grid`: `[appSpan]="{ md: 2, xl: 4 }"`.
+ * No pedir más columnas de las que la rejilla tiene en ese ancho.
+ */
+@Directive({ selector: '[appSpan]', host: { '[class]': 'classes()' } })
+export class AppSpan {
+  readonly appSpan = input.required<ResponsiveCols>();
+
+  protected readonly classes = computed(() => {
+    const spans = this.appSpan();
+    const parts = (Object.keys(SPANS) as (keyof ResponsiveCols)[])
+      .filter((bp) => spans[bp])
+      .map((bp) => SPANS[bp][spans[bp] as GridCols]);
+    return ['min-w-0', ...parts].join(' ');
   });
 }

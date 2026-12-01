@@ -1,10 +1,8 @@
 <app-page
   title="Catálogo de diseño"
-  description="Componentes del kit @nova/app con tema, escala y densidad en vivo."
-  [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Catálogo de diseño' }]"
   [actions]="actions"
 >
-  <app-tabs [tabs]="tabs" [value]="activeTab()" (valueChange)="selectTab($event)" ariaLabel="Secciones del catálogo">
+  <app-tabs [tabs]="tabs" [value]="tab.value()" (valueChange)="tab.set($event)" ariaLabel="Secciones del catálogo">
     <ng-template appTab="tema">
       <app-split>
         <app-card appSplitAside title="Apariencia" description="Se aplica a toda la app y se guarda en este navegador.">
@@ -19,6 +17,7 @@
     <ng-template appTab="feedback"><nv-catalog-feedback /></ng-template>
     <ng-template appTab="tabla"><nv-catalog-table /></ng-template>
     <ng-template appTab="datos"><nv-catalog-display /></ng-template>
+    <ng-template appTab="dashboard"><nv-catalog-dashboard /></ng-template>
     <ng-template appTab="layout"><nv-catalog-layout /></ng-template>
   </app-tabs>
 

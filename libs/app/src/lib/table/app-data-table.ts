@@ -69,6 +69,8 @@ export class AppDataTable<T extends RowData> {
   readonly totalRows = input<number>();
   readonly sortingMode = input<'client' | 'server'>('client');
   readonly sorting = model<SortingState>([]);
+  /** `false` si la ruta del listado no admite `sortBy`. */
+  readonly sortable = input(true);
   readonly searchable = input(false);
   readonly searchMode = input<'client' | 'server'>('client');
   readonly searchPlaceholder = input('Buscar…');
@@ -120,6 +122,7 @@ export class AppDataTable<T extends RowData> {
     manualPagination: this.paginationMode() !== 'client',
     ...(this.paginationMode() === 'server' ? { rowCount: this.totalRows() ?? this.data().length } : {}),
     manualSorting: this.sortingMode() === 'server',
+    enableSorting: this.sortable(),
     manualFiltering: this.searchMode() === 'server',
     enableRowSelection: this.selectable(),
   }));

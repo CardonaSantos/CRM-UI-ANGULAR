@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { AuthStore } from '@nova/core/auth';
-import { AppButton, AppCard, AppCenteredScreen, AppField, AppInput, AppStack, AppToast } from '@nova/app';
+import { AppButton, AppCard, AppCenteredScreen, AppField, AppInput, AppStack, AppToast, serverFieldErrors } from '@nova/app';
 import { injectLogin } from '../data-access/auth.queries';
 import type { LoginDto } from '../data-access/auth.models';
 
@@ -33,12 +33,14 @@ export class LoginPage {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     void submit(this.f, async () => {
-      const res = await this.login.mutateAsync(this.model()).catch(() => null); // el interceptor ya mostró el error
-      if (!res) return undefined;
-
-      if (!res.access_token || !this.auth.setSession(res.access_token)) {
-        this.toast.error('El servidor no devolvió una sesión válida');
-        return undefined;
+      try {
+        const res = await this.login.mutateAsync(this.model());
+        if (!this.auth.setSession(res)) {
+          this.toast.error('El servidor no devolvió una sesión válida');
+          return undefined;
+        }
+      } catch (error) {
+        return serverFieldErrors(this.f, error); // el toast ya lo muestra el interceptor
       }
 
       this.toast.success('Inicio de sesión exitoso');

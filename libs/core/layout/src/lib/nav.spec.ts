@@ -1,5 +1,5 @@
 import { CRM_PERMISSION, ROLE_PERMISSIONS, RolUsuario } from '@nova/core/auth';
-import { NAV, type NavItem, filterNav, firstNavPath } from './nav';
+import { NAV, type NavItem, activeNavItem, filterNav, firstNavPath } from './nav';
 import { NAV_ICONS } from './nav-icons';
 
 const canFor = (rol: RolUsuario) => (p: string) => (ROLE_PERMISSIONS[rol] as readonly string[]).includes(p);
@@ -21,6 +21,22 @@ describe('NAV', () => {
     const all = paths(NAV);
     expect(new Set(all).size).toBe(all.length);
     for (const p of all) expect(p).toMatch(/^\/[a-z0-9_/-]+$/);
+  });
+});
+
+describe('activeNavItem', () => {
+  const at = (url: string) => activeNavItem(url, NAV)?.path;
+
+  it('ilumina una sola opción: la ruta más larga que contiene la URL', () => {
+    expect(at('/clientes')).toBe('/clientes');
+    expect(at('/clientes/nuevo')).toBe('/clientes/nuevo');
+    expect(at('/clientes/5/editar?tab=red')).toBe('/clientes');
+    expect(at('/tickets/tecnico')).toBe('/tickets/tecnico');
+  });
+
+  it('no confunde rutas que solo empiezan igual', () => {
+    expect(at('/facturas-eliminadas')).toBe('/facturas-eliminadas');
+    expect(at('/no-existe')).toBeUndefined();
   });
 });
 

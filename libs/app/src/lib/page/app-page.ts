@@ -1,12 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Directive, computed, contentChild, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { NgIcon } from '@ng-icons/core';
+import { ChangeDetectionStrategy, Component, Directive, computed, contentChild, effect, inject, input, signal } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { HlmBreadcrumbImports } from '@nova/ui/breadcrumb';
 import { Breakpoints } from '../core/breakpoints';
 import { AppDrawer } from '../overlay/app-drawer';
-import { AppButton, type AppButtonVariant } from '../primitives/app-button';
+import { AppButton, type AppButtonVariant, AppIconButton } from '../primitives/app-button';
 import { AppDropdownMenu, type AppMenuItem } from '../primitives/app-dropdown-menu';
+import { AppNavigationHistory } from './navigation-history';
 
 export interface AppBreadcrumb {
   label: string;
@@ -25,24 +25,26 @@ export interface AppPageAction extends AppMenuItem {
 export class AppPageFilters {}
 
 /**
- * Estructura estándar de una vista (guía §5.2 y §7.2): breadcrumbs, título,
- * acciones, filtros y contenido. Slots: `[appPageActions]` (contenido libre
+ * Estructura estándar de una vista: una barra compacta (volver o filtros, y
+ * acciones) y el contenido. El título no se ve salvo junto a "volver"; siempre
+ * va a la pestaña del navegador. Slots: `[appPageActions]` (contenido libre
  * extra), `[appPageFilters]` y el contenido por defecto.
  */
 @Component({
   selector: 'app-page',
-  imports: [HlmBreadcrumbImports, RouterLink, NgIcon, NgTemplateOutlet, AppButton, AppDropdownMenu, AppDrawer],
+  imports: [HlmBreadcrumbImports, NgTemplateOutlet, AppButton, AppIconButton, AppDropdownMenu, AppDrawer],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.title]': 'null', class: 'mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-4 p-4 md:gap-6 md:p-6' },
+  host: { '[attr.title]': 'null', class: 'mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-4 p-4 md:p-5' },
   templateUrl: './app-page.html',
 })
 export class AppPage {
   protected readonly bp = inject(Breakpoints);
+  protected readonly history = inject(AppNavigationHistory);
 
   readonly title = input.required<string>();
   readonly description = input<string>();
   readonly breadcrumbs = input<readonly AppBreadcrumb[]>([]);
-  /** Muestra "←" hacia esta ruta (detalle, formularios). */
+  /** Muestra "←" (detalle, formularios): vuelve a la página anterior, o a esta ruta si se entró directo. */
   readonly backLink = input<string>();
   readonly actions = input<readonly AppPageAction[]>([]);
   /** Filtros activos: se muestra como contador en el botón móvil. */
@@ -65,4 +67,9 @@ export class AppPage {
   protected readonly filtersLabel = computed(() =>
     this.activeFilters() ? `Filtros (${this.activeFilters()})` : 'Filtros',
   );
+
+  constructor() {
+    const documentTitle = inject(Title);
+    effect(() => documentTitle.setTitle(`${this.title()} · NOVA CRM`));
+  }
 }

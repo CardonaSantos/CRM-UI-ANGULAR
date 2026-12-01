@@ -19,6 +19,7 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table';
+import { toDate } from '../core/format';
 import type { AppTone } from '../core/tone';
 import type { AppMenuItem } from '../primitives/app-dropdown-menu';
 
@@ -110,10 +111,7 @@ export function dateColumn<T extends RowData>(
   value: (row: T) => Date | string | null | undefined,
   o?: ColumnOptions & { withTime?: boolean },
 ) {
-  const toTime = (r: T) => {
-    const v = value(r);
-    return v ? new Date(v) : null;
-  };
+  const toTime = (r: T) => toDate(value(r));
   return { ...base(id, header, toTime, { kind: o?.withTime ? 'datetime' : 'date' }, o), sortFn: 'datetime' } as AppColumnDef<T>;
 }
 

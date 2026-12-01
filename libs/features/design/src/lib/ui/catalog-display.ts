@@ -48,7 +48,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
             <app-skeleton shape="block" />
           }
           @defer (on viewport) {
-            <app-chart ariaLabel="Clientes por estado" [options]="dona" />
+            <app-chart ariaLabel="Clientes por estado" [options]="porEstado" />
           } @placeholder {
             <app-skeleton shape="block" />
           }
@@ -109,7 +109,7 @@ export class CatalogDisplay {
   protected readonly barras: AppChartOptions = {
     tooltip: { trigger: 'axis' },
     legend: { bottom: 0 },
-    grid: { left: 8, right: 8, top: 16, bottom: 40, containLabel: true },
+    grid: { left: 8, right: 8, top: 16, bottom: 56 },
     xAxis: { type: 'category', data: MESES },
     yAxis: { type: 'value' },
     series: [
@@ -118,22 +118,11 @@ export class CatalogDisplay {
     ],
   };
 
-  protected readonly dona: AppChartOptions = {
-    tooltip: { trigger: 'item' },
-    legend: { bottom: 0 },
-    series: [
-      {
-        type: 'pie',
-        radius: ['45%', '70%'],
-        center: ['50%', '45%'],
-        label: { show: false },
-        data: [
-          { name: 'Activos', value: 3412 },
-          { name: 'Pendientes', value: 210 },
-          { name: 'Morosos', value: 245 },
-          { name: 'Suspendidos', value: 98 },
-        ],
-      },
-    ],
+  protected readonly porEstado: AppChartOptions = {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 8, right: 8, top: 8, bottom: 8 },
+    xAxis: { type: 'value' },
+    yAxis: { type: 'category', inverse: true, data: ['Activos', 'Morosos', 'Pendientes', 'Suspendidos'] },
+    series: [{ name: 'Clientes', type: 'bar', barMaxWidth: 24, data: [3412, 245, 210, 98] }],
   };
 }

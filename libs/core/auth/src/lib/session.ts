@@ -28,9 +28,6 @@ interface CrmJwtPayload {
   exp?: number;
 }
 
-/** Misma clave que la UI React, para no cambiar el contrato con el backend. */
-export const CRM_TOKEN_STORAGE_KEY = 'tokenAuthCRM';
-
 function decodeJwtPayload(token: string): CrmJwtPayload | null {
   const part = token.split('.')[1];
   if (!part) return null;
@@ -44,7 +41,7 @@ function decodeJwtPayload(token: string): CrmJwtPayload | null {
   }
 }
 
-/** Devuelve la sesión si el token es válido, no expiró y el usuario está activo. */
+/** Devuelve la sesión si el token es válido, no expiró a `now` y el usuario está activo. */
 export function decodeSession(token: string, now = Date.now()): SessionUser | null {
   const payload = decodeJwtPayload(token);
   if (!payload) return null;

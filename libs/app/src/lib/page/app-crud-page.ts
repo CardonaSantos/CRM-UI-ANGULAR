@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, contentChildren, input, model, output } from '@angular/core';
-import type { PaginationState, RowData } from '@tanstack/angular-table';
+import type { PaginationState, RowData, SortingState } from '@tanstack/angular-table';
 import type { AppQueryLike } from '../feedback/app-data-state';
 import { AppDataTable } from '../table/app-data-table';
 import { AppCellDef } from '../table/app-table-cell';
@@ -29,6 +29,9 @@ import { type AppBreadcrumb, AppPage, type AppPageAction } from './app-page';
         [(search)]="search"
         [paginationMode]="serverSide() ? 'server' : 'client'"
         [(pagination)]="pagination"
+        [sortingMode]="serverSide() ? 'server' : 'client'"
+        [sortable]="sortable()"
+        [(sorting)]="sorting"
         [totalRows]="totalRows()"
         [tableId]="tableId()"
         [exportable]="exportable()"
@@ -55,6 +58,8 @@ export class AppCrudPage<T extends RowData> {
   /** Búsqueda y paginación en el backend (listas grandes). */
   readonly serverSide = input(false);
   readonly totalRows = input<number>();
+  readonly sorting = model<SortingState>([]);
+  readonly sortable = input(true);
   readonly search = model('');
   readonly pagination = model<PaginationState>({ pageIndex: 0, pageSize: 10 });
   readonly searchPlaceholder = input('Buscar…');

@@ -3,25 +3,30 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { ThemeService } from '@nova/core/theme';
 import { HlmToaster } from '@nova/ui/sonner';
 
-/** Servicio de notificaciones. Las features no importan sonner directo. */
+/**
+ * Servicio de notificaciones. Las features no importan sonner directo.
+ * `id`: un mismo aviso repetido (varias peticiones que fallan igual) se muestra una vez.
+ */
 @Injectable({ providedIn: 'root' })
 export class AppToast {
-  success(message: string, description?: string): void {
-    toast.success(message, { description });
+  success(message: string, description?: string, id?: string): void {
+    toast.success(message, options(description, id));
   }
 
-  error(message: string, description?: string): void {
-    toast.error(message, { description });
+  error(message: string, description?: string, id?: string): void {
+    toast.error(message, options(description, id));
   }
 
-  info(message: string, description?: string): void {
-    toast.info(message, { description });
+  info(message: string, description?: string, id?: string): void {
+    toast.info(message, options(description, id));
   }
 
-  warning(message: string, description?: string): void {
-    toast.warning(message, { description });
+  warning(message: string, description?: string, id?: string): void {
+    toast.warning(message, options(description, id));
   }
 }
+
+const options = (description?: string, id?: string) => (id ? { description, id } : { description });
 
 /** Contenedor de toasts. Se monta una sola vez en el componente raíz. */
 @Component({

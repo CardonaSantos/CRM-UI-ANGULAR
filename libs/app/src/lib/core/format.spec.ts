@@ -21,6 +21,11 @@ describe('formato del CRM', () => {
     expect(toDate('')).toBeNull();
   });
 
+  it('un día YYYY-MM-DD no se corre al día anterior', () => {
+    expect(formatDate('2026-11-30')).toBe('30/11/2026');
+    expect(formatDate('2026-01-01')).toBe('01/01/2026');
+  });
+
   it('iniciales para avatares', () => {
     expect(initials('Ana María López')).toBe('AL');
     expect(initials('carlos')).toBe('CA');

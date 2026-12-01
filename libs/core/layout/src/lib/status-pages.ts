@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthStore } from '@nova/core/auth';
 import { AppButton, AppCard, AppPage } from '@nova/app';
 
 /** Sin permiso para la ruta pedida (lo redirige `permissionGuard`). */
@@ -32,21 +31,3 @@ export class ForbiddenPage {
   `,
 })
 export class PendingPage {}
-
-/** Inicio provisional de la Fase 0 (el dashboard real llega en fases siguientes). */
-@Component({
-  selector: 'nv-welcome-page',
-  imports: [AppPage, AppCard],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-page [title]="'Hola, ' + (auth.user()?.nombre ?? '')" description="NOVA CRM — nueva interfaz en Angular.">
-      <app-card
-        title="Fase 0 lista"
-        description="El menú lateral muestra solo los módulos que permite tu rol. Las vistas se irán migrando por fases."
-      />
-    </app-page>
-  `,
-})
-export class WelcomePage {
-  protected readonly auth = inject(AuthStore);
-}

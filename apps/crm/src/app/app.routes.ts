@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import type { Route } from '@angular/router';
 import { Authorization, CRM_PERMISSION as P, anonymousGuard, authGuard, permissionGuard } from '@nova/core/auth';
-import { ForbiddenPage, NAV, PendingPage, ShellLayout, WelcomePage, filterNav, firstNavPath } from '@nova/core/layout';
+import { ForbiddenPage, NAV, PendingPage, ShellLayout, filterNav, firstNavPath } from '@nova/core/layout';
 
 /** "/" lleva a la primera sección que el rol puede ver (técnicos → su inicio). */
 const homeRedirect = () => firstNavPath(filterNav(NAV, inject(Authorization).can)) ?? '/perfil';
@@ -9,6 +9,7 @@ const homeRedirect = () => firstNavPath(filterNav(NAV, inject(Authorization).can
 export const appRoutes: Route[] = [
   {
     path: 'login',
+    title: 'NOVA CRM',
     canMatch: [anonymousGuard],
     loadComponent: () => import('@nova/features/auth').then((m) => m.LoginPage),
   },
@@ -18,18 +19,8 @@ export const appRoutes: Route[] = [
     canMatch: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: homeRedirect },
-      {
-        path: 'inicio',
-        canMatch: [permissionGuard],
-        data: { permission: P.DASHBOARD_VER },
-        component: WelcomePage,
-      },
-      {
-        path: 'tecnico/inicio',
-        canMatch: [permissionGuard],
-        data: { permission: P.DASHBOARD_TECNICO_VER },
-        component: WelcomePage,
-      },
+      // `/inicio` y `/tecnico/inicio`, cada una con su permiso.
+      { path: '', loadChildren: () => import('@nova/features/dashboard').then((m) => m.DASHBOARD_ROUTES) },
       {
         path: '_design',
         canMatch: [permissionGuard],

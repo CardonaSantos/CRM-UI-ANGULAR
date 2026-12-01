@@ -6,6 +6,11 @@ export * from './lib/core/tone';
 export * from './lib/core/format';
 export * from './lib/core/breakpoints';
 
+// Estado en la URL
+export * from './lib/url/url-params';
+export * from './lib/url/url-state';
+export * from './lib/url/url-list';
+
 // Layout
 export * from './lib/layout/app-stack';
 export * from './lib/layout/app-split';
@@ -16,6 +21,7 @@ export * from './lib/layout/app-centered-screen';
 export * from './lib/page/app-page';
 export * from './lib/page/app-section';
 export * from './lib/page/app-crud-page';
+export * from './lib/page/navigation-history';
 
 // Acciones
 export * from './lib/primitives/app-button';
@@ -29,6 +35,7 @@ export * from './lib/surfaces/app-tabs';
 export * from './lib/overlay/app-drawer';
 export * from './lib/overlay/app-dialog';
 export * from './lib/overlay/app-confirm';
+export type { AppPromptOptions, AppReasonOptions } from './lib/overlay/app-prompt';
 export * from './lib/overlay/app-popover';
 export * from './lib/overlay/app-tooltip';
 
@@ -53,6 +60,9 @@ export * from './lib/form/app-date-picker';
 export * from './lib/form/app-special-inputs';
 export * from './lib/form/app-file-upload';
 export * from './lib/form/app-form-actions';
+export * from './lib/form/server-errors';
+export * from './lib/form/app-number-input';
+export * from './lib/form/unsaved-changes';
 
 // Tabla
 export * from './lib/table/table-features';
@@ -67,6 +77,8 @@ export type { PaginationState, SortingState, RowSelectionState } from '@tanstack
 
 // Dominio visual
 export * from './lib/display/app-stat-card';
+export * from './lib/display/app-stat-group';
+export * from './lib/display/app-item-list';
 export * from './lib/display/app-display';
 export * from './lib/chart/app-chart';
 

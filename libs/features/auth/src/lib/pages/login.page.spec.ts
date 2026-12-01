@@ -65,10 +65,22 @@ describe('LoginPage', () => {
     const ctrl = TestBed.inject(HttpTestingController);
     const req = await vi.waitFor(() => ctrl.expectOne('/api/auth/login-user'));
     expect(req.request.body).toEqual({ correo: 'ana@nova.gt', contrasena: 'secreto' });
-    req.flush({ access_token: TOKEN });
+    req.flush({ access_token: TOKEN, refresh_token: 'r1', token_type: 'Bearer', expires_in: 1200 });
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/'));
 
     expect(TestBed.inject(AuthStore).user()?.nombre).toBe('Ana');
     expect(toast.success).toHaveBeenCalled();
+  });
+
+  it('lleva a su input el error de validación del servidor', async () => {
+    const fixture = await fillAndSubmit('ana@nova.gt', 'corta');
+    const ctrl = TestBed.inject(HttpTestingController);
+    const req = await vi.waitFor(() => ctrl.expectOne('/api/auth/login-user'));
+    const mensaje = 'La contraseña debe tener al menos 8 caracteres';
+    req.flush(
+      { codigo: 'VALIDACION', message: 'Hay datos inválidos.', campos: [{ campo: 'contrasena', mensajes: [mensaje] }] },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await vi.waitFor(() => expect(fixture.nativeElement.textContent).toContain(mensaje));
   });
 });

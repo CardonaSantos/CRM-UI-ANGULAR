@@ -135,6 +135,18 @@ export function filterNav(items: readonly NavItem[], can: (p: CrmPermission) => 
   });
 }
 
+/** Opción del menú que corresponde a la URL: la ruta más larga que la contiene. */
+export function activeNavItem(url: string, items: readonly NavItem[]): NavItem | null {
+  const path = url.split(/[?#]/)[0];
+  let best: NavItem | null = null;
+  for (const item of items) {
+    const candidate = item.children ? activeNavItem(url, item.children) : item;
+    if (!candidate?.path || !(path === candidate.path || path.startsWith(`${candidate.path}/`))) continue;
+    if (!best?.path || candidate.path.length > best.path.length) best = candidate;
+  }
+  return best;
+}
+
 /** Primera ruta navegable para el usuario (destino de "/" después del login). */
 export function firstNavPath(items: readonly NavItem[]): string | null {
   for (const item of items) {

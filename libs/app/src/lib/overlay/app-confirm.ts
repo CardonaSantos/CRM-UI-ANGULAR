@@ -4,6 +4,7 @@ import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { HlmDialogService } from '@nova/ui/dialog';
 import { firstValueFrom } from 'rxjs';
 import { AppButton } from '../primitives/app-button';
+import { type AppPromptContext, type AppPromptOptions, AppPromptView, type AppReasonOptions } from './app-prompt';
 
 export interface AppConfirmOptions {
   title: string;
@@ -16,6 +17,14 @@ export interface AppConfirmOptions {
 }
 
 /**
+ * Id propio: spartan numera por separado los diálogos del template y los del
+ * servicio, y ambos usan `brn-dialog-N`; sin esto, confirmar encima de un
+ * diálogo o drawer lanza "Dialog already exists".
+ */
+let openCount = 0;
+const nextId = () => `app-confirm-${++openCount}`;
+
+/**
  * Confirmación con promesa. Uso:
  * `if (await this.confirm.ask({ title: '¿Eliminar cliente?', tone: 'danger' })) …`
  */
@@ -25,12 +34,33 @@ export class AppConfirm {
 
   async ask(options: AppConfirmOptions): Promise<boolean> {
     const ref = this.dialogs.open<boolean>(AppConfirmView, {
+      id: nextId(),
       context: options,
       showCloseButton: false,
       role: 'alertdialog',
       contentClass: 'sm:max-w-md',
     });
     return (await firstValueFrom(ref.closed$)) === true;
+  }
+
+  /** Pide un motivo (cancelar, eliminar, excluir). null si se arrepiente. */
+  askReason(options: AppReasonOptions): Promise<string | null> {
+    return this.prompt({ ...options, kind: 'reason' });
+  }
+
+  /** Pide la contraseña de una acción sensible. null si se arrepiente. */
+  askPassword(options: AppPromptOptions): Promise<string | null> {
+    return this.prompt({ ...options, kind: 'password' });
+  }
+
+  private async prompt(context: AppPromptContext): Promise<string | null> {
+    const ref = this.dialogs.open<string>(AppPromptView, {
+      id: nextId(),
+      context,
+      showCloseButton: false,
+      contentClass: 'sm:max-w-md',
+    });
+    return (await firstValueFrom(ref.closed$)) ?? null;
   }
 }
 

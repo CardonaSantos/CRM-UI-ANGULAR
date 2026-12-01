@@ -17,7 +17,8 @@ function fakeToken(): string {
 
 test.describe('Catálogo de diseño (Fase 1)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript((token) => localStorage.setItem('tokenAuthCRM', token), fakeToken());
+    const session = { accessToken: fakeToken(), refreshToken: 'e2e', expiresAt: Date.now() + 3_600_000 };
+    await page.addInitScript((value) => localStorage.setItem('nova:sesion', value), JSON.stringify(session));
   });
 
   test('la tabla es tabla en escritorio y cards en móvil; busca y pagina', async ({ page, isMobile }) => {

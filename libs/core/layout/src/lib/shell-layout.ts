@@ -3,9 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import { AuthStore, ROL_USUARIO_LABEL } from '@nova/core/auth';
+import { SessionService } from '@nova/core/http';
 import { ThemeService } from '@nova/core/theme';
 import { AppDrawer, AppIconButton } from '@nova/app';
 import { filter } from 'rxjs';
+import { injectActiveNav } from './active-nav';
 import { NAV_ICONS } from './nav-icons';
 import { SidebarNav } from './sidebar-nav';
 
@@ -21,9 +23,12 @@ export class ShellLayout {
   protected readonly auth = inject(AuthStore);
   protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly session = inject(SessionService);
 
   protected readonly roleLabel = ROL_USUARIO_LABEL;
   protected readonly menuOpen = signal(false);
+  /** En móvil el menú está oculto: la barra superior dice dónde estás. */
+  protected readonly section = injectActiveNav();
 
   constructor() {
     this.router.events
@@ -39,7 +44,6 @@ export class ShellLayout {
   }
 
   protected logout(): void {
-    this.auth.logout();
-    void this.router.navigate(['/login']);
+    void this.session.logout();
   }
 }

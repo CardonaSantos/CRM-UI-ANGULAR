@@ -1,56 +1,108 @@
-import { HttpErrorResponse, type HttpInterceptorFn, HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, type HttpEvent, type HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject, isDevMode } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthStore } from '@nova/core/auth';
 import { AppToast } from '@nova/app';
-import { catchError, tap, throwError } from 'rxjs';
+import { AuthStore } from '@nova/core/auth';
+import { describeError, toApiError } from '@nova/shared/util';
+import { type Observable, catchError, from, of, switchMap, tap, throwError } from 'rxjs';
 import { API_BASE_URL } from './api-base-url';
-import { SKIP_ERROR_TOAST } from './http-context';
+import { PASSWORD_CONFIRMATION, PUBLIC_REQUEST, SKIP_ERROR_TOAST } from './http-context';
+import { SessionService, sessionExpiredError } from './session.service';
 
-const isApiRequest = (url: string, base: string) => url.startsWith(base);
+const isUnauthorized = (error: unknown) => error instanceof HttpErrorResponse && error.status === 401;
+const fail = (error: unknown) => throwError(() => error);
 
-/** Agrega `Authorization: Bearer` a las peticiones al backend. Si responde 401, cierra la sesión. */
+/**
+ * Agrega el Bearer a las peticiones al backend y mantiene viva la sesión:
+ * renueva antes de que venza y, ante un 401, renueva y reintenta una vez.
+ * (Un 401 lo da el guard antes de ejecutar nada, así que reintentar es seguro.)
+ */
 export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
-  const auth = inject(AuthStore);
-  const router = inject(Router);
-  const base = inject(API_BASE_URL);
+  const store = inject(AuthStore);
+  if (!req.url.startsWith(inject(API_BASE_URL)) || req.context.get(PUBLIC_REQUEST) || !store.token()) {
+    return next(req);
+  }
 
-  if (!isApiRequest(req.url, base)) return next(req);
+  const session = inject(SessionService);
+  const send = () => next(req.clone({ setHeaders: { Authorization: `Bearer ${store.token()}` } }));
+  const ready$: Observable<unknown> = store.isExpiring()
+    ? from(session.refresh()).pipe(catchError((e: unknown) => fail(isUnauthorized(e) ? sessionExpiredError() : e)))
+    : of(null);
 
-  const token = auth.token();
-  const authReq = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  return ready$.pipe(
+    switchMap(() => {
+      const sentToken = store.token();
+      return send().pipe(
+        catchError((error: unknown): Observable<HttpEvent<unknown>> => {
+          if (!isUnauthorized(error) || req.context.get(PASSWORD_CONFIRMATION)) return fail(error);
 
-  return next(authReq).pipe(
-    catchError((error: unknown) => {
-      if (error instanceof HttpErrorResponse && error.status === 401 && token) {
-        auth.logout();
-        void router.navigate(['/login'], { queryParams: { redirect: router.url } });
-      }
-      return throwError(() => error);
+          // Si otra petición ya renovó, basta reintentar con el token nuevo.
+          const renewed$: Observable<unknown> =
+            store.token() && store.token() !== sentToken ? of(null) : from(session.refresh());
+
+          return renewed$.pipe(
+            catchError((e: unknown) => fail(isUnauthorized(e) ? error : e)),
+            switchMap(() =>
+              send().pipe(
+                catchError((retryError: unknown) => {
+                  if (isUnauthorized(retryError)) session.end();
+                  return fail(retryError);
+                }),
+              ),
+            ),
+          );
+        }),
+      );
     }),
   );
 };
 
-/** Mensaje legible de un error de NestJS (`{ statusCode, message, error }`). */
-export function apiErrorMessage(error: unknown, fallback = 'Ocurrió un error inesperado'): string {
-  if (!(error instanceof HttpErrorResponse)) return fallback;
-  if (error.status === 0) return 'No se pudo conectar con el servidor';
-  const message: unknown = error.error?.message;
-  if (Array.isArray(message)) return message.join('\n');
-  if (typeof message === 'string' && message.trim()) return message;
-  return fallback;
-}
-
-/** Muestra un toast con el mensaje del backend. Se desactiva con `SKIP_ERROR_TOAST`. */
+/**
+ * Toast único de errores: muestra el `message` del servidor, con el tono según
+ * `describeError`. Se desactiva con `SKIP_ERROR_TOAST`.
+ */
 export const errorToastInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(AppToast);
   return next(req).pipe(
     catchError((error: unknown) => {
-      if (!req.context.get(SKIP_ERROR_TOAST)) toast.error(apiErrorMessage(error));
-      return throwError(() => error);
+      if (!req.context.get(SKIP_ERROR_TOAST)) {
+        const apiError = toApiError(error);
+        const view = describeError(apiError);
+        toast[view.level](view.title, view.description, `${apiError.codigo}:${apiError.message}`);
+      }
+      return fail(error);
     }),
   );
 };
+
+/** En descargas (`responseType: 'blob'`) el error llega como Blob: se vuelve a leer como JSON. */
+export const blobErrorInterceptor: HttpInterceptorFn = (req, next) =>
+  next(req).pipe(
+    catchError((error: unknown) => {
+      if (!(error instanceof HttpErrorResponse) || !(error.error instanceof Blob)) return fail(error);
+      const { status, statusText, headers, url } = error;
+      return from(readJson(error.error)).pipe(
+        switchMap((body) =>
+          fail(new HttpErrorResponse({ error: body, status, statusText, headers, url: url ?? undefined })),
+        ),
+      );
+    }),
+  );
+
+/** `FileReader` y no `blob.text()`, que jsdom no implementa. Un cuerpo ilegible queda en null. */
+function readJson(blob: Blob): Promise<unknown> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        resolve(JSON.parse(String(reader.result)));
+      } catch {
+        resolve(null);
+      }
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsText(blob);
+  });
+}
 
 /**
  * Logging seguro (mismo criterio que `axiosClientCrm.ts` de producción):

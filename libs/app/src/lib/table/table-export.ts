@@ -1,3 +1,4 @@
+import { downloadBlob, toDayString } from '@nova/shared/util';
 import { formatDate, formatDateTime } from '../core/format';
 import type { AppColumnMeta } from './table-features';
 
@@ -54,12 +55,7 @@ export function toCsv(columns: readonly AnyColumn[], items: readonly unknown[]):
 }
 
 export function downloadText(filename: string, content: string, type = 'text/csv;charset=utf-8'): void {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  downloadBlob(new Blob([content], { type }), filename);
 }
 
 /** Exporta las columnas exportables a CSV. Devuelve false si falló. */
@@ -70,7 +66,7 @@ export async function exportCsv(
 ): Promise<boolean> {
   try {
     const rows = await items();
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = toDayString(new Date());
     downloadText(`${fileName}-${stamp}.csv`, toCsv(columns.filter(isExportable), rows));
     return true;
   } catch {

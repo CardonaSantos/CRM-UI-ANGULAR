@@ -42,6 +42,14 @@ describe('app-page', () => {
     expect(fixture.nativeElement.querySelector('nav[aria-label]')?.textContent).toContain('Inicio');
   });
 
+  it('sin "volver" el título no se ve, pero va a la pestaña del navegador', async () => {
+    setup(false);
+    const fixture = TestBed.createComponent(PageHost);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('h1').classList).toContain('sr-only');
+    expect(document.title).toBe('Clientes · NOVA CRM');
+  });
+
   it('en móvil deja la acción principal y manda el resto al menú "⋯"', async () => {
     setup(true);
     const fixture = TestBed.createComponent(PageHost);
@@ -96,7 +104,7 @@ class DataStateHost {
   query = {
     isPending: computed(() => this.state() === 'loading'),
     isError: computed(() => this.state() === 'error'),
-    error: () => ({ error: { message: ['Campo inválido', 'Otro error'] } }),
+    error: () => ({ status: 409, error: { codigo: 'CONFLICTO', message: 'El registro ya existe.' } }),
     data: computed(() => (this.state() === 'ready' ? [1, 2] : this.state() === 'empty' ? [] : undefined)),
     refetch: () => this.refetched++,
   };
@@ -105,7 +113,7 @@ class DataStateHost {
 describe('app-data-state', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideIcons(KIT_ICONS)] }));
 
-  it('pasa por carga, error (mensaje de NestJS + reintentar), vacío y listo', async () => {
+  it('pasa por carga, error (message del servidor + reintentar), vacío y listo', async () => {
     const fixture = TestBed.createComponent(DataStateHost);
     const host = fixture.componentInstance;
     const el: HTMLElement = fixture.nativeElement;
@@ -114,7 +122,7 @@ describe('app-data-state', () => {
 
     host.state.set('error');
     await fixture.whenStable();
-    expect(el.textContent).toContain('Campo inválido, Otro error');
+    expect(el.textContent).toContain('El registro ya existe.');
     ([...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Reintentar')) as HTMLButtonElement).click();
     expect(host.refetched).toBe(1);
 

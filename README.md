@@ -50,7 +50,7 @@ El catálogo vivo está en `/_design` (pestañas por categoría, `?tab=tabla`). 
 | Categoría | Componentes |
 |---|---|
 | Layout | `app-stack`, `app-inline`, `app-grid`, `app-split`, `app-container`, `app-separator`, `app-button-group` |
-| Página | `app-page` (breadcrumbs, acciones → menú "⋯" en móvil, filtros → drawer), `app-crud-page`, `app-section`, `app-detail-layout` |
+| Página | `app-page` (barra compacta sin título visible, acciones → menú "⋯" en móvil, filtros → drawer), `app-crud-page`, `app-section`, `app-detail-layout` |
 | Acciones | `app-button`, `app-icon-button`, `app-dropdown-menu`, `appTooltip` |
 | Superficies | `app-card`, `app-tabs`, `app-accordion` |
 | Overlays | `app-dialog` (hoja inferior en móvil), `AppConfirm.ask()`, `app-drawer`, `app-popover` |

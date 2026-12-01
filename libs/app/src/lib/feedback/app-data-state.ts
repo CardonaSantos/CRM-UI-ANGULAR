@@ -10,6 +10,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { describeError, toApiError } from '@nova/shared/util';
 import { AppButton } from '../primitives/app-button';
 import { AppAlert } from './app-alert';
 import { AppEmptyState } from './app-empty-state';
@@ -49,11 +50,10 @@ export function isEmptyData(data: unknown): boolean {
   return false;
 }
 
-/** Mensaje legible de un error HTTP de NestJS. */
+/** Texto de un error para alertas en línea: el `message` del servidor y su detalle. */
 export function errorMessage(error: unknown): string {
-  const e = error as { error?: { message?: string | string[] }; message?: string } | null;
-  const msg = e?.error?.message ?? e?.message;
-  return Array.isArray(msg) ? msg.join(', ') : (msg ?? 'Ocurrió un error inesperado.');
+  const { title, description } = describeError(toApiError(error));
+  return description ? `${title} ${description}` : title;
 }
 
 /**
@@ -66,6 +66,14 @@ export function errorMessage(error: unknown): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block w-full', '[attr.aria-busy]': "status() === 'loading' || null" },
   template: `
+    @if (stale()) {
+      <app-alert class="mb-3" tone="warning" title="No se pudo actualizar">
+        Se muestran los últimos datos cargados.
+        <app-button appAlertActions variant="outline" size="sm" leftIcon="lucideRotateCcw" (click)="onRetry()">
+          Reintentar
+        </app-button>
+      </app-alert>
+    }
     @switch (status()) {
       @case ('loading') {
         <app-skeleton [shape]="loadingShape()" [lines]="loadingLines()" />
@@ -121,10 +129,16 @@ export class AppDataState {
     return q ? (q.isError() ? (q.error() ?? true) : null) : this.error();
   });
 
+  /** Falló una actualización pero hay datos anteriores: se muestran con un aviso. */
+  protected readonly stale = computed(() => {
+    const q = this.query();
+    return !!q && q.isError() && q.data() !== undefined;
+  });
+
   readonly status = computed<'loading' | 'error' | 'empty' | 'ready'>(() => {
     const q = this.query();
     if (q ? q.isPending() : this.loading()) return 'loading';
-    if (this.errorValue()) return 'error';
+    if (this.errorValue() && !this.stale()) return 'error';
     const empty = this.empty() ?? (q ? isEmptyData(q.data()) : false);
     return empty ? 'empty' : 'ready';
   });

@@ -24,4 +24,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Tailwind v4 no pone la mano en los botones; sin ella no se nota qué es clicable. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
 }

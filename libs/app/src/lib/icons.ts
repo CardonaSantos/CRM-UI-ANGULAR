@@ -1,4 +1,4 @@
-import { type EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import { type EnvironmentProviders, inject, makeEnvironmentProviders, provideEnvironmentInitializer } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
 import {
   lucideArrowDown,
@@ -33,6 +33,7 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 import { provideSpartanHlm } from '@nova/ui/utils';
+import { AppNavigationHistory } from './page/navigation-history';
 
 /** Iconos que usa el propio kit (las features registran los suyos). */
 export const KIT_ICONS = {
@@ -78,5 +79,7 @@ export function provideAppKit(): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideSpartanHlm(),
     provideIcons(KIT_ICONS),
+    // Debe existir desde la primera navegación para saber a dónde "volver".
+    provideEnvironmentInitializer(() => inject(AppNavigationHistory)),
   ]);
 }

@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
 import {
   lucideArrowRight,
@@ -30,8 +29,10 @@ import {
   AppTab,
   type AppTabItem,
   AppTabs,
+  injectUrlTab,
 } from '@nova/app';
 import { CatalogActions } from '../ui/catalog-actions';
+import { CatalogDashboard } from '../ui/catalog-dashboard';
 import { CatalogDisplay } from '../ui/catalog-display';
 import { CatalogFeedback } from '../ui/catalog-feedback';
 import { CatalogForms } from '../ui/catalog-forms';
@@ -47,6 +48,7 @@ const TABS: AppTabItem[] = [
   { id: 'feedback', label: 'Feedback' },
   { id: 'tabla', label: 'Tabla' },
   { id: 'datos', label: 'Datos y gráficas' },
+  { id: 'dashboard', label: 'Dashboard' },
   { id: 'layout', label: 'Layout' },
 ];
 
@@ -59,7 +61,7 @@ const TABS: AppTabItem[] = [
   selector: 'nv-design-catalog-page',
   imports: [
     AppPage, AppTabs, AppTab, AppSplit, AppCard, AppDrawer, AppAppearancePanel, CatalogActions, CatalogForms,
-    CatalogOverlays, CatalogFeedback, CatalogTable, CatalogDisplay, CatalogLayout,
+    CatalogOverlays, CatalogFeedback, CatalogTable, CatalogDisplay, CatalogDashboard, CatalogLayout,
   ],
   providers: [
     provideIcons({
@@ -72,21 +74,11 @@ const TABS: AppTabItem[] = [
   templateUrl: './design-catalog.page.html',
 })
 export class DesignCatalogPage {
-  private readonly router = inject(Router);
-
-  /** Query param `?tab=` (withComponentInputBinding). */
-  readonly tab = input<string>();
-  protected readonly activeTab = linkedSignal(() => this.tab() ?? 'tema');
+  protected readonly tab = injectUrlTab(TABS.map((t) => t.id));
   protected readonly tabs = TABS;
   protected readonly appearanceOpen = signal(false);
 
   protected readonly actions: AppPageAction[] = [
     { label: 'Apariencia', icon: 'lucidePalette', primary: true, variant: 'outline', run: () => this.appearanceOpen.set(true) },
   ];
-
-  protected selectTab(id: string | undefined): void {
-    if (!id) return;
-    this.activeTab.set(id);
-    void this.router.navigate([], { queryParams: { tab: id }, replaceUrl: true });
-  }
 }

@@ -40,8 +40,17 @@
       "@nova/shared/util": [
         "./libs/shared/util/src/index.ts"
       ],
+      "@nova/core/realtime": [
+        "./libs/core/realtime/src/index.ts"
+      ],
       "@nova/shared/models": [
         "./libs/shared/models/src/index.ts"
+      ],
+      "@nova/core/tickets": [
+        "./libs/core/tickets/src/index.ts"
+      ],
+      "@nova/features/dashboard": [
+        "./libs/features/dashboard/src/index.ts"
       ],
       "@nova/features/auth": [
         "./libs/features/auth/src/index.ts"

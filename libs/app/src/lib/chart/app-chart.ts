@@ -39,7 +39,7 @@ function themeFromTokens(doc: Document) {
     splitLine: { lineStyle: { color: border, type: 'dashed' } },
   };
   return {
-    color: ['primary', 'info', 'warning', 'danger', 'success', 'muted-foreground'].map((t) => token(doc, t)),
+    color: [1, 2, 3, 4, 5, 6].map((n) => token(doc, `chart-${n}`)),
     backgroundColor: 'transparent',
     textStyle: { fontFamily: font, color: fg, fontSize },
     legend: { textStyle: { color: muted } },
@@ -48,6 +48,8 @@ function themeFromTokens(doc: Document) {
       borderColor: border,
       textStyle: { color: token(doc, 'popover-foreground'), fontSize },
     },
+    // Separación entre segmentos apilados y barras vecinas, del color de la tarjeta.
+    bar: { itemStyle: { borderColor: token(doc, 'card-bg'), borderWidth: 1 } },
     categoryAxis: axis,
     valueAxis: axis,
     timeAxis: axis,

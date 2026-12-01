@@ -1,0 +1,105 @@
+# CRM NOVA UI — Relevo entre chats
+
+> Dónde va el trabajo y cómo se trabaja. **Léelo al empezar un chat y actualízalo al cerrar cada módulo o antes de cambiar de chat.**
+> Última actualización: 1-dic-2026.
+
+## Mensaje para abrir el siguiente chat
+
+```
+Lee docs/relevo.md y las guías que indica. Vamos con el módulo 2 (Sectores) de
+docs/checklist-modulos.md, trabajando igual que en el chat anterior: primero revisa el
+módulo en ../SERVER_CRM_NOVA (solo lectura), dime rutas, pantallas, piezas del kit que
+faltan y decisiones, y espera mi visto bueno antes de escribir código.
+```
+
+## 1. Qué leer, en orden
+
+| # | Archivo | Para qué |
+|---|---|---|
+| 1 | `CLAUDE.md` | límites, carpetas, nomenclatura, Angular, datos y errores (se carga solo) |
+| 2 | este | estado y forma de trabajo |
+| 3 | `docs/checklist-modulos.md` | módulo, rutas del servidor y pasos |
+| 4 | `docs/guia-patrones-ui.md` | página, drawer, diálogo, botones, carga, vacío, navegación |
+| 5 | `docs/guia-desarrollo-ui.md` | contrato, sesión, errores y detalle por módulo (§6) |
+| 6 | `docs/api/<modulo>.md` | forma de cada ruta |
+| 7 | `docs/guia-dashboards.md` | solo para indicadores, gráficas o tiempo real |
+
+## 2. Estado
+
+| Qué | Estado |
+|---|---|
+| Fase 0 y Fase 1 (shell y kit con catálogo `/_design`) | ✅ |
+| Fase K (K1–K9: sesión, errores, URL, cambios sin guardar…) | ✅ 30-nov |
+| **Módulo 1, dashboard e inicio del técnico** | ✅ 1-dic, aprobado por el dueño. Falta probarlo contra el servidor real |
+| **Módulo 2, Sectores** | ⬜ sigue. No se ha revisado ni escrito nada |
+
+Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. Sin push desde `c5db9d1`.
+Servidor revisado: `refactorizaciones-hexagonales` en `7b1316f`.
+
+### Lo que quedó construido
+
+- **`libs/features/dashboard`:** `/inicio?tab=resumen|finanzas|clientes|operacion` y `/tecnico/inicio`.
+  Filtros `meses`, `agrupar`, `preset`, `desde`, `hasta` en la URL.
+- **`libs/core/tickets`:** modelos, api, queries y mapas de etiqueta y tono. **El módulo 9 los reutiliza.**
+- **`libs/core/realtime`:** `RealtimeService` e `injectInvalidateOn` (el evento solo invalida).
+- **`libs/shared/models`:** `Referencia`, `PrioridadTicket`, `EstadoTicket`, `EstadoCobranzaCliente`, `Paginated`, `ListQuery`.
+- **Kit nuevo:** `app-stat-group` (con `[bar]`), `app-item-list`, `[appSpan]`, `app-card [link]`,
+  `app-stat-card [link]`, paleta `--app-chart-1…6`, datos anteriores en `app-data-state`,
+  `formatStat`, `formatDuration`, `formatPeriodKey`, `formatDateRange`, `formatCompactNumber`.
+- Dependencia nueva, aprobada: `socket.io-client`.
+
+## 3. Cómo se trabaja
+
+### Ritmo y pausas
+
+1. **Revisar** el módulo en el servidor (controlador, DTO, presenter, cambios de contrato, eventos).
+2. **Presentar** rutas, pantallas, piezas del kit que faltan, DTOs (qué se reutiliza) y decisiones. **Parar y esperar.**
+3. Si hay una duda de diseño sin convención escrita: investigar, proponer en la guía y **esperar aprobación** antes de construir.
+4. Construir: piezas del kit (entrada en `/_design` y test) → `data-access` → pantallas → tests.
+5. **Verificar:** `npm run check`, `npm run e2e` y **mirar capturas** en escritorio, oscuro y 360 px.
+6. Informar y **parar**. El dueño revisa antes de seguir.
+
+- Si el dueño pregunta "¿qué sugieres?": responder con recomendación, boceto y costo, **sin construir** hasta que diga.
+- Respuestas en español, cortas y claras, diciendo lo que no se probó o quedó fuera.
+
+### Permisos
+
+- Commits y push: **solo si el dueño lo pide en ese momento.** `checkpoints` se mueve solo cuando lo pide.
+- Dependencias: preguntar. Servidor: solo lectura, sin leer su `.env` ni levantarlo contra datos reales.
+
+### Criterios que pidió el dueño
+
+- **DTOs sin duplicar**, con nombres idóneos; si uno es idéntico a otro, se reutiliza. Reutilizar solo si coinciden forma **y** significado.
+- **El servidor dice qué se pinta** (formas, gráficas, `acciones`, sockets); la UI decide cómo, idiomáticamente.
+- Pantallas legibles, seccionadas, sin desperdiciar espacio y que no se vean planas.
+- **Navegación** (1-dic): las pantallas de inicio no llevan retorno ni migas; las demás sí, sin gastar alto. Ver patrones §2.
+
+## 4. Lo primero del módulo 2
+
+- **K25 (kit):** retorno y migas en la **misma barra**. Hoy `app-page` pinta las migas en una fila aparte
+  (oculta en móvil) y `app-crud-page` no tiene `backLink`. Incluirlo en el plan, con boceto de escritorio y móvil.
+- **Confirmar con el dueño:** en una lista que se abre desde el menú (como `/sectores`), ¿qué hace "volver" y qué migas lleva?
+- `/sectores` es el **primer CRUD**: fija el patrón de `data-access`, `app-crud-page`, errores y `eliminable` para los siguientes.
+
+## 5. Pendientes conocidos
+
+- Probar el dashboard y el tiempo real contra el backend local de pruebas y por rol (solo con datos simulados).
+- Campos del servidor que el dashboard no pinta: anotados en el checklist, módulo 1.
+- Clientes por ubicación: con decenas de sectores la gráfica crece demasiado; quizá tabla.
+- Enlaces del dashboard a módulos sin migrar caen en la página "pendiente".
+- Módulo 8: comprobar que `/clientes?estadoCobranza=` excluye desinstalados como el dashboard.
+- `app-data-table` todavía reemplaza los datos por el error si falla una actualización; mide más de 250 líneas.
+- Bundle inicial ≈930 kB: sobre el aviso de 800 kB (error en 1.2 MB).
+- `eventos-tiempo-real.md` del servidor dice que Socket.IO reintenta tras rechazar el handshake; no lo hace (corregir allá).
+
+## 6. Trampas de este equipo
+
+- Comandos Bash largos con heredoc fallan sin aplicar nada: escribir el script con la herramienta de archivos y ejecutarlo.
+- El generador de Nx reformatea `eslint.config.mjs` y `tsconfig.base.json`: copiarlos antes, restaurar y agregar solo el alias.
+  Además crea un componente de ejemplo y README que se borran; una librería sin specs falla en `test`.
+- Detener `nx serve` deja un proceso hijo ocupando el puerto: comprobarlo. Un `npm start` del dueño no se toca; usar otro puerto.
+- `e2e` reutiliza lo que haya en el 4200.
+- `npm run check` puede fallar por tiempos con un servidor de desarrollo corriendo: repetir y, si insiste, investigar.
+- Capturas sin backend: Playwright con `page.route(/\/api\//)` simulado y sesión falsa en `localStorage['nova:sesion']`.
+  Esperar a que recompile antes de capturar.
+- ECharts 6: no usar `grid.containLabel`; con leyenda abajo, `grid.bottom: 56`.

@@ -3,7 +3,7 @@
  * archivo se importa de forma diferida desde `app-chart`, así ECharts queda
  * en un chunk aparte y no pesa en el bundle inicial.
  */
-import { BarChart, GaugeChart, LineChart, PieChart } from 'echarts/charts';
+import { BarChart, LineChart } from 'echarts/charts';
 import {
   DatasetComponent,
   GridComponent,
@@ -18,8 +18,6 @@ import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([
   BarChart,
   LineChart,
-  PieChart,
-  GaugeChart,
   DatasetComponent,
   GridComponent,
   LegendComponent,

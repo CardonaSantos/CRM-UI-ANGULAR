@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import { HlmSheetImports } from '@nova/ui/sheet';
+import { AppConfirm } from './app-confirm';
+import { onOverlayState, requestClose } from './guard-close';
 
 /**
  * Panel lateral (off-canvas). Controlado: `[(open)]="menuOpen"`.
@@ -11,8 +13,8 @@ import { HlmSheetImports } from '@nova/ui/sheet';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.title]': 'null', class: 'contents' },
   template: `
-    <hlm-sheet [side]="side()" [state]="open() ? 'open' : 'closed'" (stateChanged)="open.set($event === 'open')">
-      <hlm-sheet-content *hlmSheetPortal="let ctx" closeLabel="Cerrar" class="gap-0 p-0">
+    <hlm-sheet #sheet="hlmSheet" [side]="side()" [state]="open() ? 'open' : 'closed'" (stateChanged)="onState($event, sheet)">
+      <hlm-sheet-content *hlmSheetPortal="let ctx" closeLabel="Cerrar" [class]="panelClass()">
         <hlm-sheet-header class="border-b">
           <h2 hlmSheetTitle>{{ title() }}</h2>
         </hlm-sheet-header>
@@ -27,4 +29,21 @@ export class AppDrawer {
   readonly side = input<'left' | 'right' | 'top' | 'bottom'>('left');
   /** Padding interno (formularios, detalle). El menú del shell va sin padding. */
   readonly padded = input(false);
+  /** `form`: formularios laterales; en móvil ocupa todo el ancho. */
+  readonly size = input<'menu' | 'form'>('menu');
+  protected readonly panelClass = computed(() =>
+    this.size() === 'form' ? 'gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl' : 'gap-0 p-0',
+  );
+  /** Con `true`, cerrar (X, Escape, fondo o `requestClose()`) pide confirmación. */
+  readonly unsaved = input(false);
+  private readonly confirm = inject(AppConfirm);
+
+  /** Para el botón "Cancelar" de un formulario: `(click)="dlg.requestClose()"`. */
+  requestClose(): void {
+    void requestClose(this, this.confirm);
+  }
+
+  protected onState(state: 'open' | 'closed', overlay: { open(): void }): void {
+    onOverlayState(state, this, overlay, this.confirm);
+  }
 }
