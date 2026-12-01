@@ -35,8 +35,8 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | **Módulo 3, Categorías de soporte** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 4, Servicios** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 5, Zonas de facturación** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
-| **Módulo 6, Usuarios y perfil** | ✅ 1-dic, **pendiente de revisión del dueño**. Falta probarlo contra el servidor real |
-| **Módulo 7, Empresa** | ⬜ sigue |
+| **Módulo 6, Usuarios y perfil** | ✅ 1-dic, revisado por el dueño (con `app-image-crop-dialog`: toda imagen se encuadra antes de subir). Falta probarlo contra el servidor real |
+| **Módulo 7, Empresa** | ⏳ en curso: se presenta, se espera visto bueno y se construye |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. Sin push desde `c5db9d1`.
 Servidor revisado: `refactorizaciones-hexagonales` en `f8d9840` (1-dic). `a772a66` (`zona-facturacion #6`) y los dos commits de contraseñas (`#7` y `cobranza #4`, `f8d9840`) están subidos a esa rama y a `checkpoints-refactorizaciones`. `main` no se toca.
@@ -117,7 +117,7 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Una librería con dos rutas del shell (`USUARIOS_ROUTES`, `PERFIL_ROUTES`): el `index.ts` exporta ambas.
 - Acciones de una entidad que comparten lista y ficha: `injectUsuarioAcciones()` devuelve el menú ("⋯") y las señales de sus diálogos; `nv-usuario-dialogos` los pinta.
 - Formulario de contraseña reutilizable (`ui/contrasena-form.ts`): no sabe de rutas, recibe `guardar`; sirve en diálogo y en página.
-- Un `<input type="file">` no va en una feature: se usa el kit (`app-file-upload` para listas, `app-image-upload` para foto o portada).
+- Un `<input type="file">` no va en una feature: se usa el kit (`app-file-upload` para listas, `app-image-upload` para foto o portada, que ya encuadra con `app-image-crop-dialog`; ese diálogo sirve solo para cualquier imagen).
 - Dentro de `appDataReady` la variable es `any`: indexar un `Record` con ella no compila; usar un método tipado.
 - `AppStatusStyle.label` es opcional: para armar opciones, `label ?? valor`.
 

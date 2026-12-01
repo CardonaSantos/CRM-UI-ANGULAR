@@ -40,7 +40,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 3 | Categorías de soporte | ✅ | `soporte-categorias` | `ticket-soporte` | `app-segmented`, `appPageTabs` |
 | 4 | Servicios | ✅ | `servicios` | `servicio` | — |
 | 5 | Zonas de facturación | ✅ | `facturacion-zona` | `zona-facturacion` | — |
-| 6 | Usuarios y perfil | ✅ | `usuarios` | `usuario`, `src/auth` | `app-image-upload` |
+| 6 | Usuarios y perfil | ✅ | `usuarios` | `usuario`, `src/auth` | `app-image-upload`, `app-image-crop-dialog` |
 | 7 | Empresa | ⬜ | `empresa` | `empresa` | — |
 | 8 | Clientes | ⬜ | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
 | 9 | Tickets | ⬜ | `tickets` | `ticket-soporte*` | K11, K12, K14 |
@@ -238,6 +238,7 @@ Decisiones
 - Eliminar, desactivar y restaurar piden confirmación; restaurar con `USUARIO_CORREO_EN_USO` abre un diálogo para elegir otro correo.
 - No se ofrece lo que el servidor rechaza: la propia cuenta no se desactiva, elimina ni cambia de rol, y no se le cambia la contraseña desde la lista (`USUARIO_ACCION_SOBRE_SI_MISMO`). `USUARIO_ULTIMO_SUPER_ADMIN` solo llega por toast.
 - Perfil: foto y portada se suben o quitan al momento con `app-image-upload` (nuevo en el kit, con prueba y entrada en `/_design`), fuera de "Guardar cambios".
+- Toda imagen se encuadra antes de subirse: `app-image-crop-dialog` (diálogo en escritorio, hoja inferior en móvil; arrastrar, zoom, rueda y teclado; sin dependencias, con canvas) devuelve un WebP recortado (512 px la foto, 1600×400 la portada). Cancelar no cambia lo que había. `app-image-upload` lo usa por omisión (`[crop]="false"` para no recortar).
 - Sesiones: el navegador se lee del `userAgent`; la sesión actual no se cierra desde aquí (para eso está "Cerrar sesión").
 
 Del servidor

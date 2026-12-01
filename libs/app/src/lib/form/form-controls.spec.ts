@@ -110,10 +110,11 @@ describe('app-search-input', () => {
 
 @Component({
   imports: [AppImageUpload],
-  template: `<app-image-upload label="foto" name="Ana Pérez" [src]="src" (picked)="elegido = $event" (removed)="quitado = true" />`,
+  template: `<app-image-upload label="foto" name="Ana Pérez" [src]="src" [crop]="crop" (picked)="elegido = $event" (removed)="quitado = true" />`,
 })
 class ImageHost {
   src: string | null = null;
+  crop = false;
   elegido: File | null = null;
   quitado = false;
 }
@@ -146,6 +147,15 @@ describe('app-image-upload', () => {
     const buena = new File(['x'], 'yo.png', { type: 'image/png' });
     elegir(fixture, buena);
     expect(fixture.componentInstance.elegido).toBe(buena);
+  });
+
+  it('con recorte, elegir una imagen no la emite: primero se encuadra', async () => {
+    const fixture = TestBed.createComponent(ImageHost);
+    fixture.componentInstance.crop = true;
+    await fixture.whenStable();
+    elegir(fixture, new File(['x'], 'yo.png', { type: 'image/png' }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.elegido).toBeNull();
   });
 
   it('con imagen ofrece "Cambiar" y "Quitar"', async () => {

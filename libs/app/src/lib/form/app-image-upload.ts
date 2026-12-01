@@ -1,17 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { initials } from '../core/format';
 import { AppToast } from '../feedback/app-toast';
 import { AppButton } from '../primitives/app-button';
+import { AppImageCropDialog } from './app-image-crop-dialog';
 
 /**
  * Una imagen que se cambia o se quita al momento: foto de perfil (`avatar`, redonda, con las
  * iniciales si no hay) o portada (`banner`, ancha). No guarda nada: avisa con `(picked)` y
  * `(removed)` y la página sube o borra; mientras tanto, `[loading]`. Valida tipo y tamaño aquí
- * para no esperar al servidor.
+ * para no esperar al servidor. Con `crop` (lo normal) la imagen elegida se encuadra primero en
+ * `app-image-crop-dialog`: `(picked)` emite el archivo ya recortado, y cancelar no cambia nada.
  */
 @Component({
   selector: 'app-image-upload',
-  imports: [AppButton],
+  imports: [AppButton, AppImageCropDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex min-w-0 flex-col gap-3' },
   template: `
@@ -50,6 +52,17 @@ import { AppButton } from '../primitives/app-button';
       />
     </div>
     <p class="text-muted-foreground text-xs">{{ hint() }}</p>
+    @if (crop()) {
+      <app-image-crop-dialog
+        [file]="elegido()"
+        [aspect]="proporcion()"
+        [shape]="shape() === 'avatar' ? 'round' : 'rect'"
+        [outputWidth]="anchoSalida()"
+        [maxSizeMb]="maxSizeMb()"
+        [(open)]="recortando"
+        (cropped)="picked.emit($event)"
+      />
+    }
   `,
 })
 export class AppImageUpload {
@@ -66,10 +79,20 @@ export class AppImageUpload {
   readonly maxSizeMb = input(5);
   readonly loading = input(false);
   readonly disabled = input(false);
+  /** Encuadrar antes de emitir. Sin esto, `(picked)` emite el archivo tal como se eligió. */
+  readonly crop = input(true);
+  /** Ancho / alto del recorte; por omisión 1 en un avatar y 4 en una portada. */
+  readonly aspect = input<number>();
+  /** Ancho en píxeles del archivo recortado; por omisión 512 en un avatar y 1600 en una portada. */
+  readonly outputWidth = input<number>();
 
   readonly picked = output<File>();
   readonly removed = output<void>();
 
+  protected readonly proporcion = computed(() => this.aspect() ?? (this.shape() === 'avatar' ? 1 : 4));
+  protected readonly anchoSalida = computed(() => this.outputWidth() ?? (this.shape() === 'avatar' ? 512 : 1600));
+  protected readonly elegido = signal<File | null>(null);
+  protected readonly recortando = signal(false);
   protected readonly letters = computed(() => initials(this.name()));
   protected readonly alt = computed(() => `${this.label()} de ${this.name()}`.trim());
   protected readonly hint = computed(() => {
@@ -90,6 +113,9 @@ export class AppImageUpload {
       this.toast.error(`"${file.name}" no es un tipo permitido`);
     } else if (file.size > this.maxSizeMb() * 1024 * 1024) {
       this.toast.error(`"${file.name}" pesa más de ${this.maxSizeMb()} MB`);
+    } else if (this.crop()) {
+      this.elegido.set(file);
+      this.recortando.set(true);
     } else {
       this.picked.emit(file);
     }
