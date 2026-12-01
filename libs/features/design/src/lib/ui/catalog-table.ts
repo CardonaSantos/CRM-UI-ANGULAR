@@ -28,7 +28,7 @@ import { CLIENTES_DEMO, type ClienteDemo, ESTADO_CLIENTE } from './catalog-data'
     <app-stack gap="lg">
       <app-section
         title="app-data-table"
-        description="Búsqueda, orden, paginación, selección con acciones masivas, columnas visibles, densidad y exportación. En móvil se muestra como cards."
+        description="Búsqueda, orden, paginación, selección con acciones masivas, columnas visibles (una columna puede empezar oculta: aquí, «Saldo a favor»), densidad y exportación. En móvil se muestra como cards."
       >
         <app-button-group ariaLabel="Estado de la tabla">
           <app-button size="sm" [variant]="loading() ? 'primary' : 'outline'" (click)="loading.set(!loading())">Cargando</app-button>
@@ -82,6 +82,7 @@ export class CatalogTable {
     numberColumn<ClienteDemo>('tickets', 'Tickets', (c) => c.id % 4, {
       link: (c) => (c.id % 4 ? { path: '/tickets', queryParams: { clienteId: c.id } } : null),
     }),
+    moneyColumn<ClienteDemo>('favor', 'Saldo a favor', (c) => c.saldo / 10, { hidden: true, priority: 3 }),
     dateColumn<ClienteDemo>('ultimoPago', 'Último pago', (c) => c.ultimoPago, { priority: 3 }),
     actionsColumn<ClienteDemo>((c) => [
       { label: 'Ver perfil', icon: 'lucideEye', run: () => this.toast.info(`Perfil de ${c.nombre}`) },

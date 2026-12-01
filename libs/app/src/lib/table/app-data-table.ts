@@ -28,7 +28,7 @@ import { type AnyAppTable, AppTablePagination } from './app-table-pagination';
 import { APP_TABLE_FEATURES, type AppColumnDef, type AppColumnMeta, type AppTableFeatures } from './table-features';
 import { exportCsv } from './table-export';
 import { loadTablePrefs, saveTablePrefs } from './table-prefs';
-import { ALIGN, type AnyRow, DENSITY, apply } from './table-utils';
+import { ALIGN, type AnyRow, DENSITY, apply, defaultColumnVisibility } from './table-utils';
 
 /**
  * Única forma de mostrar datos tabulares en el CRM (guía §10).
@@ -131,10 +131,10 @@ export class AppDataTable<T extends RowData> {
     // Preferencias por tabla: se leen al conocer el id y se guardan al cambiar.
     effect(() => {
       const id = this.tableId();
-      if (!id) return;
-      const prefs = loadTablePrefs(id);
+      const columns = this.columns();
+      const prefs = id ? loadTablePrefs(id) : {};
       untracked(() => {
-        if (prefs.columnVisibility) this.columnVisibility.set(prefs.columnVisibility);
+        this.columnVisibility.set(prefs.columnVisibility ?? defaultColumnVisibility(columns as never));
         if (prefs.density && !this.density()) this.densityValue.set(prefs.density);
       });
     });

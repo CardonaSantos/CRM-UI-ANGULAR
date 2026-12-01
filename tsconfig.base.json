@@ -55,6 +55,7 @@
       "@nova/features/empresa": [
         "./libs/features/empresa/src/index.ts"
       ],
+      "@nova/features/clientes": ["./libs/features/clientes/src/index.ts"],
       "@nova/features/usuarios": [
         "./libs/features/usuarios/src/index.ts"
       ],

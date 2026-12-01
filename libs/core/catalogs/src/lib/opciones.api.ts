@@ -1,0 +1,34 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { API_BASE_URL } from '@nova/core/http';
+import { toHttpParams } from '@nova/shared/util';
+import type { PlanOpcion, RouterOpcion, SectorOpcion, UsuarioOpcion, ZonaOpcion } from './opciones.models';
+
+@Injectable({ providedIn: 'root' })
+export class OpcionesApi {
+  private readonly http = inject(HttpClient);
+  private readonly base = inject(API_BASE_URL);
+
+  zonas() {
+    return this.http.get<ZonaOpcion[]>(`${this.base}/facturacion-zona/opciones-filtro`);
+  }
+
+  sectores(municipioId: number | null) {
+    return this.http.get<SectorOpcion[]>(`${this.base}/sector/opciones-filtro`, {
+      params: toHttpParams({ municipioId }),
+    });
+  }
+
+  planes() {
+    return this.http.get<PlanOpcion[]>(`${this.base}/servicio-internet/opciones-filtro`);
+  }
+
+  usuarios() {
+    return this.http.get<UsuarioOpcion[]>(`${this.base}/usuarios/opciones`);
+  }
+
+  /** El servidor devuelve cada router completo; aquí solo interesa elegirlo. */
+  routers() {
+    return this.http.get<RouterOpcion[]>(`${this.base}/mikro-tik`);
+  }
+}

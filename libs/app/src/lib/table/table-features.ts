@@ -45,6 +45,8 @@ export interface AppColumnMeta {
    * (por defecto), 3 = solo en escritorio.
    */
   priority?: 1 | 2 | 3;
+  /** Oculta hasta que el usuario la active en «Columnas» (lo que elija se recuerda por tabla). */
+  hiddenByDefault?: boolean;
   /** Ancho CSS de la columna (`'8rem'`). */
   width?: string;
   /** `status`: valor → etiqueta y tono del badge. */
@@ -87,6 +89,8 @@ export function appColumns<T extends RowData>() {
 }
 
 interface ColumnOptions {
+  /** Oculta por defecto: el usuario la activa en «Columnas». */
+  hidden?: boolean;
   priority?: 1 | 2 | 3;
   width?: string;
   sortable?: boolean;
@@ -98,7 +102,7 @@ function base<T extends RowData>(id: string, header: string, accessor: (row: T) 
     header,
     accessorFn: accessor,
     enableSorting: o.sortable ?? true,
-    meta: { priority: o.priority, width: o.width, ...meta },
+    meta: { priority: o.priority, width: o.width, hiddenByDefault: o.hidden, ...meta },
   } as AppColumnDef<T>;
 }
 

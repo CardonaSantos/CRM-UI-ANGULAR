@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `f8d9840 refactorizacion cobranza #4 — aprobar y reintentar comprueban la contraseña`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `59e5acc refactorizacion cliente #1 — la tabla trae saldo, zona con días, asesor, router, PPPoE y exclusión del corte, con filtros nuevos`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).

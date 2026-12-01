@@ -28,11 +28,17 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
     - `sectorId?`: `number` — IsInt, Min(1)
     - `estado?`: `string` — IsIn(ESTADOS_CLIENTE_FILTRABLES)
     - `estadoCobranza?`: `'AL_DIA' | 'PAGO_PENDIENTE' | 'ATRASADO' | 'MOROSO'` — IsEnum(EstadoCobranzaCliente)
+    - `servicioInternetId?`: `number` — IsInt, Min(1)
+    - `routerId?`: `number` — IsInt, Min(1)
+    - `asesorId?`: `number` — IsInt, Min(1)
+    - `conSaldo?`: `boolean` — ComoBooleano, IsBoolean
+    - `excluidoCorte?`: `boolean` — ComoBooleano, IsBoolean
+    - `pppoe?`: `'CON_CUENTA' | 'SIN_CUENTA'` — IsIn(CUENTA_PPPOE_FILTRO)
     - `page?`: `number` — IsInt, Min(1)
     - `limit?`: `number` — IsInt, Min(1), Max(LIMITE_MAXIMO)
     - `search?`: `string` — Recortar, IsString, MaxLength(255)
     - `sortDir?`: `'asc' | 'desc'` — IsIn(['asc', 'desc'])
-- Responde: `{ data: ({ id: number; nombreCompleto: string; estadoCliente: string; estadoCobranza: string; telefono: null | string; dpi: null | string; direccion: null | string; creadoEn: string; actualizadoEn: string; departamento: null | { id: number; nombre: string }; municipio: null | { id: number; nombre: string }; sector: null | { id: number; nombre: string }; facturacionZona: null | { id: number; nombre: string }; direccionIp: null | string; servicioInternet: null | { id: number; nombre: string; velocidad: null | string; precio: number; estado: string }; clasificacionCredito: { puntualidadPct: number; promedioAtraso: number; medianaAtraso: number; rachaActual: number; score: number; clasificacion: string } })[]; meta: { total: number; page: number; limit: number; totalPages: number }; resumen: { activos: number; pagoPendiente: number; atrasados: number; morosos: number } }`
+- Responde: `{ data: ({ id: number; nombreCompleto: string; estadoCliente: string; estadoCobranza: string; telefono: null | string; dpi: null | string; direccion: null | string; creadoEn: string; actualizadoEn: string; departamento: null | { id: number; nombre: string }; municipio: null | { id: number; nombre: string }; sector: null | { id: number; nombre: string }; facturacionZona: null | { id: number; nombre: string; diaPago: number; diaGeneracionFactura: number; diaCorte: null | number; corte: { modo: string; facturasVencidas: null | number; diasGracia: null | number } }; direccionIp: null | string; asesor: null | { id: number; nombre: string }; router: null | { id: number; nombre: string }; excluidoDelCorte: boolean; cuentaPppoe: null | { usuario: string; estado: string }; saldoPendiente: number; facturasPendientes: number; servicioInternet: null | { id: number; nombre: string; velocidad: null | string; precio: number; estado: string }; clasificacionCredito: { puntualidadPct: number; promedioAtraso: number; medianaAtraso: number; rachaActual: number; score: number; clasificacion: string } })[]; meta: { total: number; page: number; limit: number; totalPages: number }; resumen: { activos: number; pagoPendiente: number; atrasados: number; morosos: number } }`
 
 ### GET /internet-customer/get-customers-ruta
 

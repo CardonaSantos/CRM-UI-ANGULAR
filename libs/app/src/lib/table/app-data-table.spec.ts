@@ -29,6 +29,7 @@ const COLUMNS = [
     ACTIVO: { label: 'Activo', tone: 'success' },
     MOROSO: { label: 'Moroso', tone: 'warning' },
   }),
+  moneyColumn<Fila>('extra', 'Extra', (f) => f.saldo, { hidden: true }),
   actionsColumn<Fila>(() => [{ label: 'Editar', run: () => undefined }]),
 ];
 
@@ -136,6 +137,14 @@ describe('app-data-table', () => {
     fixture.componentInstance.data.set([]);
     await fixture.whenStable();
     expect(el.textContent).toContain('Nada por aquí');
+  });
+
+  it('una columna con `hidden` empieza oculta', async () => {
+    const { fixture, el } = setup();
+    await fixture.whenStable();
+    const encabezados = [...el.querySelectorAll('th')].map((th) => th.textContent?.trim());
+    expect(encabezados).toContain('Saldo');
+    expect(encabezados).not.toContain('Extra');
   });
 
   it('en móvil muestra cards con la columna prioritaria como título', async () => {
