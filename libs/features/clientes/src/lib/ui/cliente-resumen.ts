@@ -24,6 +24,7 @@ import type { ResumenCartera } from '../data-access/clientes.models';
   template: `
     <app-grid [cols]="{ base: 2, md: 4 }">
       <app-stat-card
+        [compact]="true"
         title="Activos"
         icon="lucideUserCheck"
         tone="success"
@@ -33,6 +34,7 @@ import type { ResumenCartera } from '../data-access/clientes.models';
         [value]="resumen()?.activos ?? null"
       />
       <app-stat-card
+        [compact]="true"
         title="Pago pendiente"
         icon="lucideClock"
         tone="warning"
@@ -42,6 +44,7 @@ import type { ResumenCartera } from '../data-access/clientes.models';
         [value]="resumen()?.pagoPendiente ?? null"
       />
       <app-stat-card
+        [compact]="true"
         title="Atrasados"
         icon="lucideTriangleAlert"
         tone="warning"
@@ -51,6 +54,7 @@ import type { ResumenCartera } from '../data-access/clientes.models';
         [value]="resumen()?.atrasados ?? null"
       />
       <app-stat-card
+        [compact]="true"
         title="Morosos"
         icon="lucideCircleAlert"
         tone="danger"

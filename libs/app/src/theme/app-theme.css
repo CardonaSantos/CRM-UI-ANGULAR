@@ -889,7 +889,7 @@
   ======================================================================== */
   --app-table-bg: 0 0% 100%;
   --app-table-foreground: var(--app-foreground);
-  --app-table-border: var(--app-border);
+  --app-table-border: 180 12% 79%;
 
   --app-table-header-bg: 190 20% 97%;
   --app-table-header-foreground: 190 8% 34%;
@@ -1361,7 +1361,7 @@
   ======================================================================== */
   --app-table-bg: 195 15% 11%;
   --app-table-foreground: var(--app-foreground);
-  --app-table-border: var(--app-border);
+  --app-table-border: 190 12% 30%;
 
   --app-table-header-bg: 195 14% 13%;
   --app-table-header-foreground: 175 9% 74%;

@@ -16,22 +16,41 @@ import { TONE_SOFT, type AppTone } from '../core/tone';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.title]': 'null',
-    class: '@container relative block min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-xs',
-    '[class]': "link() ? 'transition hover:border-primary hover:shadow-md' : ''",
+    class: '@container relative block min-w-0 rounded-xl border bg-card text-card-foreground shadow-xs',
+    '[class]': "(compact() ? 'p-3 ' : 'p-4 ') + (link() ? 'transition hover:border-primary hover:shadow-md' : '')",
   },
   template: `
-    <div class="flex items-start justify-between gap-3">
-      <p class="text-muted-foreground text-sm font-medium">{{ title() }}</p>
-      @if (icon()) {
-        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg" [class]="iconClass()">
-          <ng-icon [name]="icon()!" size="1.125rem" aria-hidden="true" />
-        </span>
-      }
-    </div>
-    @if (loading()) {
-      <hlm-skeleton class="bg-skeleton mt-2 h-8 w-2/3" />
+    @if (compact()) {
+      <!-- Compacta: icono a la izquierda; título y cifra juntos. Para filas de cifras sobre una lista. -->
+      <div class="flex items-center gap-3">
+        @if (icon()) {
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-lg" [class]="iconClass()">
+            <ng-icon [name]="icon()!" size="1rem" aria-hidden="true" />
+          </span>
+        }
+        <div class="min-w-0">
+          <p class="text-muted-foreground truncate text-xs font-medium">{{ title() }}</p>
+          @if (loading()) {
+            <hlm-skeleton class="bg-skeleton mt-1 h-6 w-16" />
+          } @else {
+            <p class="font-heading text-xl leading-tight font-semibold tabular-nums">{{ display() }}</p>
+          }
+        </div>
+      </div>
     } @else {
-      <p class="font-heading mt-1 text-2xl font-semibold tabular-nums @xs:text-3xl">{{ display() }}</p>
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-muted-foreground text-sm font-medium">{{ title() }}</p>
+        @if (icon()) {
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-lg" [class]="iconClass()">
+            <ng-icon [name]="icon()!" size="1.125rem" aria-hidden="true" />
+          </span>
+        }
+      </div>
+      @if (loading()) {
+        <hlm-skeleton class="bg-skeleton mt-2 h-8 w-2/3" />
+      } @else {
+        <p class="font-heading mt-1 text-2xl font-semibold tabular-nums @xs:text-3xl">{{ display() }}</p>
+      }
     }
     @if (delta() !== undefined || hint()) {
       <p class="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -67,6 +86,8 @@ export class AppStatCard {
   /** Texto bajo el valor: "vs. mes anterior". */
   readonly hint = input<string>();
   readonly loading = input(false);
+  /** Más baja: icono al lado y cifra más chica. Para las cifras que van sobre una lista. */
+  readonly compact = input(false);
   /** Destino al pulsar (la lista filtrada). */
   readonly link = input<string>();
   readonly queryParams = input<Record<string, string>>();

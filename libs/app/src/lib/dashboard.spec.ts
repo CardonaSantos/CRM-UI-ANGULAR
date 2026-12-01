@@ -38,6 +38,7 @@ describe('formatos de dashboard', () => {
   imports: [AppStatCard, AppStatGroup, AppItemList, AppGrid, AppSpan],
   template: `
     <app-grid [cols]="{ base: 1, xl: 4 }">
+      <app-stat-card id="chica" [compact]="true" title="Activos" [value]="4" />
       <app-stat-card [appSpan]="{ xl: 2 }" title="Morosos" [value]="12" link="/clientes" [queryParams]="{ estadoCobranza: 'MOROSO' }" />
       <app-stat-group [items]="stats" />
       <app-item-list ariaLabel="Mayores morosos" [items]="rows" />
@@ -60,7 +61,10 @@ describe('piezas de dashboard', () => {
     const hrefs = [...el.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(['/clientes?estadoCobranza=MOROSO', '/clientes?estadoCobranza=AL_DIA', '/clientes/1']);
     expect(el.querySelector('app-stat-group')?.textContent).toContain('—');
-    expect(el.querySelector('app-stat-card')?.classList).toContain('xl:col-span-2');
+    expect(el.querySelectorAll('app-stat-card')[1]?.classList).toContain('xl:col-span-2');
+    // La compacta usa menos relleno que la normal.
+    expect(el.querySelector('#chica')?.classList).toContain('p-3');
+    expect(el.querySelectorAll('app-stat-card')[1]?.classList).toContain('p-4');
   });
 });
 

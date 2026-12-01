@@ -56,6 +56,7 @@
   --color-alert-danger-foreground: hsl(var(--app-alert-foreground-danger));
 
   /* Tabla y skeleton */
+  --color-table-border: hsl(var(--app-table-border));
   --color-table-header: hsl(var(--app-table-header-bg));
   --color-table-header-foreground: hsl(var(--app-table-header-foreground));
   --color-table-selected: hsl(var(--app-table-row-selected-bg));

@@ -38,6 +38,13 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
           <app-stat-card title="Tickets abiertos" [value]="27" icon="lucideTicket" tone="warning" [delta]="-12" [invertDelta]="true" hint="bajar es bueno" />
           <app-stat-card title="Morosidad" [value]="6.3" format="percent" icon="lucideTriangleAlert" tone="danger" [loading]="true" />
         </app-grid>
+        <p class="text-muted-foreground mt-4 mb-2 text-xs">Con compact: icono al lado, más baja. Para cifras sobre una lista.</p>
+        <app-grid [cols]="{ base: 2, md: 4 }">
+          <app-stat-card [compact]="true" title="Activos" [value]="412" icon="lucideUsers" tone="success" />
+          <app-stat-card [compact]="true" title="Pago pendiente" [value]="38" icon="lucideTicket" tone="warning" />
+          <app-stat-card [compact]="true" title="Atrasados" [value]="17" icon="lucideTriangleAlert" tone="warning" />
+          <app-stat-card [compact]="true" title="Morosos" [value]="9" icon="lucideTriangleAlert" tone="danger" [loading]="true" />
+        </app-grid>
       </app-section>
 
       <app-section title="app-chart (ECharts)" description="Colores y tipografía desde los tokens; cambia con el acento y el modo oscuro">
