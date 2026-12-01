@@ -6,7 +6,7 @@
 ## Mensaje para abrir el siguiente chat
 
 ```
-Lee docs/relevo.md y las guías que indica. Vamos con el módulo 3 (Categorías de soporte) de
+Lee docs/relevo.md y las guías que indica. Vamos con el módulo 4 (Servicios) de
 docs/checklist-modulos.md, trabajando igual que en el chat anterior: primero revisa el
 módulo en ../SERVER_CRM_NOVA (solo lectura), dime rutas, pantallas, piezas del kit que
 faltan y decisiones, y espera mi visto bueno antes de escribir código.
@@ -32,7 +32,8 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | Fase K (K1–K9: sesión, errores, URL, cambios sin guardar…) | ✅ 30-nov |
 | **Módulo 1, dashboard e inicio del técnico** | ✅ 1-dic, aprobado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 2, Sectores** (con K25) | ✅ 1-dic, revisado por el dueño (con la barra en las listas desplegables). Falta probarlo contra el servidor real |
-| **Módulo 3, Categorías de soporte** | ⏳ en curso |
+| **Módulo 3, Categorías de soporte** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
+| **Módulo 4, Servicios** | ⬜ sigue |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. Sin push desde `c5db9d1`.
 Servidor revisado: `refactorizaciones-hexagonales` en `7b1316f` (`checkpoints-refactorizaciones` va 117 commits detrás).
@@ -85,6 +86,13 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Kit: `app-crud-page` con `backLink`, `appPageFilters`, `clickableRows` y `appEmptyActions`;
   `AppMenuItem.hint`; `numberColumn` con `link`.
 - Librería nueva: copiar los archivos de configuración de otra y agregar solo el alias (sin el generador de Nx).
+  Un `nx serve` ya abierto no ve el alias nuevo: hay que reiniciarlo.
+
+### Del módulo 3
+
+- Dos listas en una sección: `app-page` + `app-segmented appPageTabs` + un panel por vista (`ui/*-panel.ts`).
+  El panel expone `abrir()` para la acción de la cabecera.
+- Error del servidor sin `campos` que pertenece a un input: devolverlo desde `submit()` con su `fieldTree`.
 
 ## 5. Pendientes conocidos
 

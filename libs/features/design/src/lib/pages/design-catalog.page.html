@@ -4,6 +4,8 @@
   [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Catálogo de diseño' }]"
   [actions]="actions"
 >
+  <app-segmented appPageTabs ariaLabel="Ejemplo de vistas en la barra" [options]="vistas" [(value)]="vista" />
+
   <app-tabs [tabs]="tabs" [value]="tab.value()" (valueChange)="tab.set($event)" ariaLabel="Secciones del catálogo">
     <ng-template appTab="tema">
       <app-split>

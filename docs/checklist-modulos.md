@@ -37,7 +37,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 |---|---|---|---|---|---|
 | 1 | Dashboard e inicio del técnico | ✅ | `dashboard` | `dashboard` | K19–K24, K14 |
 | 2 | Sectores | ✅ | `sectores` | `ubicacion` | K25 |
-| 3 | Categorías de soporte | ⬜ | `soporte-categorias` | `ticket-soporte` | — |
+| 3 | Categorías de soporte | ✅ | `soporte-categorias` | `ticket-soporte` | `app-segmented`, `appPageTabs` |
 | 4 | Servicios | ⬜ | `servicios` | `servicio` | — |
 | 5 | Zonas de facturación | ⬜ | `facturacion-zona` | `zona-facturacion` | — |
 | 6 | Usuarios y perfil | ⬜ | `usuarios` | `usuario`, `src/auth` | K11 |
@@ -152,9 +152,24 @@ Decidido (1-dic-2026)
 
 ## 3. Categorías de soporte
 
-`/soporte/categorias?tab=etiquetas|soluciones` · diálogo.
+`/soporte/categorias?tab=etiquetas|soluciones` · dos catálogos en diálogo, en `libs/features/soporte-categorias`.
 - `GET /ticket-etiqueta`, `POST /ticket-etiqueta`, `PATCH /ticket-etiqueta/:etiquetaId`, `DELETE /ticket-etiqueta/:etiquetaId`
 - `GET /ticket-solucion`, `POST /ticket-solucion`, `PATCH /ticket-solucion/:solucionId`, `DELETE /ticket-solucion/:solucionId`
+
+Decidido (1-dic-2026)
+- Etiquetas / Soluciones: selector en la misma barra que las migas (en móvil, línea propia).
+- Permisos: `soporte.categorias.ver` para ver y gestionar (el servidor lo deja a cualquier sesión "hasta que el dueño defina los permisos").
+- Clic en la fila edita; orden inicial por nombre; sin exportar.
+- La cifra de tickets de una etiqueta enlaza a `/tickets?etiquetaIds=&bandeja=TODOS` (módulo 9). La de soluciones no: la lista de tickets no filtra por solución.
+
+Del servidor
+- Eliminar solo oculta: siempre se puede y los tickets la conservan.
+- Crear un nombre eliminado la recupera (en soluciones, con la descripción nueva). Renombrar hacia un nombre eliminado responde 409.
+- `*_NOMBRE_DUPLICADO` llega sin `campos`: se marca en "Nombre" desde la UI.
+
+- [x] `app-segmented` y hueco `appPageTabs` en `app-page` (en `/_design` y con prueba)
+- [x] `data-access`, pantalla, diálogos y pruebas
+- [ ] Probar contra el servidor con datos de prueba (solo se probó con datos simulados)
 
 ## 4. Servicios
 

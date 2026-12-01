@@ -162,7 +162,7 @@ Sectores, etiquetas, soluciones y tipos de servicio se crean y editan en diálog
 | `/servicios/internet` | `/servicio-internet` (+ `/:id`, `/:id/precio`, `/opciones-filtro`) | precio **fuera** del formulario: diálogo con clientes afectados y contraseña; al asignar, solo `ACTIVO` + el actual |
 | `/servicios/adicionales` | `/servicio`, `/tipo-servicio` | sin `estado` al crear |
 | `/facturacion-zona` | `/facturacion-zona` (+ `/:id`, `/:id/corte`, `/opciones-filtro`) | formulario sin `diaCorte`; el corte es otra pantalla: sube un escalón a la vez, pide contraseña, un mes en solo lista (`corte.modoDesde`) |
-| `/soporte/categorias` | `/ticket-etiqueta`, `/ticket-solucion` | dos pestañas; en soluciones el campo es `nombre` |
+| `/soporte/categorias` | `/ticket-etiqueta`, `/ticket-solucion` | selector en la barra; en soluciones el campo es `nombre`; eliminar solo oculta y crear el mismo nombre recupera |
 | `/empresa` | `GET/PATCH /empresa`, `/empresa/resumen` | sin id ni crear; guardar solo `SUPER_ADMIN`; logos son URL |
 | `/usuarios` | `/usuarios` (+ `activar`, `desactivar`, `restaurar`, `contrasena`) | no actuar sobre sí mismo; restaurar puede pedir otro correo |
 | `/perfil` | `/usuarios/yo` (+ `contrasena`, `avatar`, `portada`), `/auth/sesiones` | JSON; imágenes aparte (`imagen`, 5 MB); apariencia y sesiones como pestañas |

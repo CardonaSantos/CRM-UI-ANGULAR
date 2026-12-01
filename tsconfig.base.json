@@ -52,6 +52,9 @@
       "@nova/core/catalogs": [
         "./libs/core/catalogs/src/index.ts"
       ],
+      "@nova/features/soporte-categorias": [
+        "./libs/features/soporte-categorias/src/index.ts"
+      ],
       "@nova/features/sectores": [
         "./libs/features/sectores/src/index.ts"
       ],

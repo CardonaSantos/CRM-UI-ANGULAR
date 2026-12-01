@@ -24,11 +24,15 @@ export interface AppPageAction extends AppMenuItem {
 @Directive({ selector: '[appPageFilters]' })
 export class AppPageFilters {}
 
+/** Marca el selector de vista de la barra: `<app-segmented appPageTabs … />`. */
+@Directive({ selector: '[appPageTabs]' })
+export class AppPageTabs {}
+
 /**
- * Estructura estándar de una vista: una barra compacta (volver y migas, filtros
- * y acciones) y el contenido. El título se ve solo junto a "volver" cuando no
+ * Estructura estándar de una vista: una barra compacta (volver y migas, pestañas,
+ * filtros y acciones) y el contenido. El título se ve solo junto a "volver" cuando no
  * hay migas a la vista; siempre va a la pestaña del navegador. Slots: `[appPageActions]` (contenido libre
- * extra), `[appPageFilters]` y el contenido por defecto.
+ * extra), `[appPageTabs]`, `[appPageFilters]` y el contenido por defecto.
  */
 @Component({
   selector: 'app-page',
@@ -51,6 +55,7 @@ export class AppPage {
   readonly activeFilters = input(0);
 
   protected readonly filters = contentChild(AppPageFilters);
+  protected readonly tabs = contentChild(AppPageTabs);
   protected readonly filtersOpen = signal(false);
   protected readonly hasTrail = computed(() => !!this.backLink() || this.breadcrumbs().length > 0);
   protected readonly showCrumbs = computed(() => this.breadcrumbs().length > 0 && !this.bp.isMobile());

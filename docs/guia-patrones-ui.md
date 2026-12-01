@@ -29,6 +29,7 @@
 | **Sin título visible.** La sección se reconoce por el menú iluminado; en móvil, por la barra superior | ✔ |
 | `title` de `app-page` es obligatorio igual: va a la pestaña del navegador y a lectores de pantalla | ✔ |
 | Una sola barra compacta: filtros a la izquierda, acciones a la derecha | ○ |
+| Cambiar entre dos o tres listas de la misma sección: `app-segmented` junto a las migas (`appPageTabs`); en móvil baja a su línea. La ficha de un registro sigue con `app-tabs` | ✔ 1-dic |
 | **Pantallas de inicio** (`/inicio`, `/tecnico/inicio`): sin botón de retorno ni migas | ✔ 1-dic |
 | **Todas las demás:** botón de retorno **y** migas, en la misma barra; no se gasta una fila aparte. En móvil quedan "←" y el nombre de la página | ✔ 1-dic |
 | En una lista del menú, "volver" va a la página anterior o al inicio; migas `Inicio / <sección>` (un grupo del menú va sin enlace) | ✔ 1-dic |
@@ -135,6 +136,7 @@ Los hovers y transiciones viven en el kit. Una feature no escribe efectos propio
 | Detalle | `app-page` con `backLink` + `app-detail-layout` (resumen + pestañas en `?tab=`) |
 | Alta / edición | `app-page` con `backLink` + `app-section` por grupo de campos + `app-form-actions` |
 | Catálogo simple | `app-crud-page` |
+| Dos catálogos en una sección | `app-page` + `app-segmented appPageTabs` (en `?tab=`) + un `app-data-table` por vista |
 | Dashboard | `app-page` + pestañas + `app-stat-card` + `app-card` con `app-chart`. Reglas: [guía de dashboards](guia-dashboards.md) |
 
 - `backLink` es la lista: "volver" usa el historial y cae ahí solo si se entró directo.

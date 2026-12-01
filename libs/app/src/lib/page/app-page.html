@@ -8,7 +8,7 @@
 <!-- Una sola barra: volver y migas, filtros y acciones. Vacía no ocupa espacio. -->
 <header class="flex flex-wrap items-end justify-end gap-2 empty:hidden md:gap-3" [class.!items-center]="hasTrail()">
   @if (hasTrail()) {
-    <div class="flex min-w-0 items-center gap-2" [class]="inlineFilters() ? '' : 'mr-auto flex-1'">
+    <div class="flex min-w-0 items-center gap-2" [class]="inlineFilters() || (tabs() && !bp.isMobile()) ? '' : 'mr-auto flex-1'">
       @if (backLink(); as fallback) {
         <app-icon-button icon="lucideArrowLeft" label="Volver" (click)="history.back(fallback)" />
       }
@@ -47,6 +47,12 @@
   }
   @if (!backLink() && description()) {
     <p class="text-muted-foreground w-full text-sm">{{ description() }}</p>
+  }
+  <!-- Junto a las migas; en móvil bajan a su propia línea. -->
+  @if (tabs()) {
+    <div class="flex min-w-0" [class]="bp.isMobile() ? 'order-last w-full' : inlineFilters() ? '' : 'mr-auto'">
+      <ng-content select="[appPageTabs]" />
+    </div>
   }
   @if (inlineFilters()) {
     <section aria-label="Filtros" class="mr-auto flex min-w-0 flex-1 flex-wrap items-end gap-3">

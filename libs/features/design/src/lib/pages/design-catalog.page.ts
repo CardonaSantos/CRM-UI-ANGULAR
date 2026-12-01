@@ -23,7 +23,7 @@ import {
   AppAppearancePanel,
   AppCard,
   AppDrawer,
-  AppPage,
+  AppPage, AppPageTabs, AppSegmented,
   type AppPageAction,
   AppSplit,
   AppTab,
@@ -62,6 +62,7 @@ const TABS: AppTabItem[] = [
   imports: [
     AppPage, AppTabs, AppTab, AppSplit, AppCard, AppDrawer, AppAppearancePanel, CatalogActions, CatalogForms,
     CatalogOverlays, CatalogFeedback, CatalogTable, CatalogDisplay, CatalogDashboard, CatalogLayout,
+    AppPageTabs, AppSegmented,
   ],
   providers: [
     provideIcons({
@@ -77,6 +78,11 @@ export class DesignCatalogPage {
   protected readonly tab = injectUrlTab(TABS.map((t) => t.id));
   protected readonly tabs = TABS;
   protected readonly appearanceOpen = signal(false);
+  protected readonly vistas = [
+    { value: 'uno', label: 'Etiquetas' },
+    { value: 'dos', label: 'Soluciones' },
+  ];
+  protected readonly vista = signal('uno');
 
   protected readonly actions: AppPageAction[] = [
     { label: 'Apariencia', icon: 'lucidePalette', primary: true, variant: 'outline', run: () => this.appearanceOpen.set(true) },
