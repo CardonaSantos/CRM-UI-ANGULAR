@@ -5,8 +5,11 @@ import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import type { Cliente } from '../data-access/clientes.models';
 import { injectEliminarCliente, injectExcluirDelCorte, injectIncluirEnElCorte } from '../data-access/clientes.queries';
 
+/** Lo mínimo para actuar sobre un cliente: lo tienen la fila de la lista y la ficha. */
+export type ClienteRef = Pick<Cliente, 'id' | 'nombreCompleto' | 'excluidoDelCorte'>;
+
 /**
- * Menú «⋯» de cada fila. Más acciones (ver, factura, contrato, IP) llegan con la ficha. Las que piden un dato usan un diálogo de motivo que sigue abierto si el servidor rechaza.
+ * Menú «⋯» de cada fila y acciones de la ficha. Las que piden un dato usan un diálogo de motivo que sigue abierto si el servidor rechaza.
  */
 export function injectClienteAcciones() {
   const confirm = inject(AppConfirm);
@@ -17,7 +20,7 @@ export function injectClienteAcciones() {
   const incluir = injectIncluirEnElCorte();
   const eliminar = injectEliminarCliente();
 
-  async function alternarCorte(cliente: Cliente): Promise<void> {
+  async function alternarCorte(cliente: ClienteRef): Promise<void> {
     if (cliente.excluidoDelCorte) {
       const ok = await confirm.ask({
         title: `¿Incluir a ${cliente.nombreCompleto} en el corte?`,
@@ -44,7 +47,8 @@ export function injectClienteAcciones() {
     if (motivo) toast.success('Cliente excluido del corte');
   }
 
-  async function borrar(cliente: Cliente): Promise<void> {
+  /** `true` si quedó eliminado. */
+  async function borrar(cliente: ClienteRef): Promise<boolean> {
     const motivo = await confirm.askReason({
       title: `¿Eliminar a ${cliente.nombreCompleto}?`,
       description: 'Deja de aparecer en las listas. Si todavía tiene acceso vigente, el servidor lo rechaza.',
@@ -54,10 +58,14 @@ export function injectClienteAcciones() {
       maxLength: 200,
       action: (texto) => eliminar.mutateAsync({ id: cliente.id, body: texto ? { motivo: texto } : {} }),
     });
-    if (motivo !== null) toast.success('Cliente eliminado');
+    if (motivo === null) return false;
+    toast.success('Cliente eliminado');
+    return true;
   }
 
   return {
+    alternarCorte,
+    borrar,
     menu: (cliente: Cliente): readonly AppMenuItem[] => [
       {
         label: 'Editar',

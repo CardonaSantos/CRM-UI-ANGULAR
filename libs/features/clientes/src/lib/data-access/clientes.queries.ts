@@ -2,11 +2,12 @@ import { inject } from '@angular/core';
 import { QueryClient, injectMutation, injectQuery, keepPreviousData } from '@tanstack/angular-query';
 import { lastValueFrom } from 'rxjs';
 import { ClientesApi } from './clientes.api';
-import type { ClienteBody, ClienteCambios, ClientesQuery, ContactoDatos, EliminarClienteBody } from './clientes.models';
+import type { CambiarIpBody, ClienteBody, ClienteCambios, GenerarFacturasBody, ClientesQuery, ContactoDatos, EliminarClienteBody } from './clientes.models';
 
 export const clientesKeys = {
   todas: ['clientes'] as const,
   lista: (query: ClientesQuery) => ['clientes', 'lista', query] as const,
+  ficha: (id: number) => ['clientes', 'ficha', id] as const,
   edicion: (id: number) => ['clientes', 'edicion', id] as const,
 };
 
@@ -16,6 +17,15 @@ export function injectClientesList(query: () => ClientesQuery) {
     queryKey: clientesKeys.lista(query()),
     queryFn: () => lastValueFrom(api.listar(query())),
     placeholderData: keepPreviousData,
+  }));
+}
+
+export function injectClienteFicha(id: () => number) {
+  const api = inject(ClientesApi);
+  return injectQuery(() => ({
+    queryKey: clientesKeys.ficha(id()),
+    queryFn: () => lastValueFrom(api.ficha(id())),
+    retry: false,
   }));
 }
 
@@ -80,4 +90,12 @@ export function injectQuitarContacto() {
   return injectClienteMutation((api, { id, contactoId }: { id: number; contactoId: number }) =>
     lastValueFrom(api.quitarContacto(id, contactoId)),
   );
+}
+
+export function injectCambiarIp() {
+  return injectClienteMutation((api, body: CambiarIpBody) => lastValueFrom(api.cambiarIp(body)));
+}
+
+export function injectGenerarFacturas() {
+  return injectClienteMutation((api, body: GenerarFacturasBody) => lastValueFrom(api.generarFacturas(body)));
 }

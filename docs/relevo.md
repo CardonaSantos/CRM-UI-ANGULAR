@@ -37,7 +37,7 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | **Módulo 5, Zonas de facturación** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 6, Usuarios y perfil** | ✅ 1-dic, revisado por el dueño (con `app-image-crop-dialog`: toda imagen se encuadra antes de subir). Falta probarlo contra el servidor real |
 | **Módulo 7, Empresa** | ✅ 1-dic, revisado por el dueño (commit `e91a0ec`). Falta probarlo contra el servidor real |
-| **Módulo 8, Clientes** | ⏳ 8a (lista) ✅ revisada y commiteada; **8b (alta y edición con contactos adicionales) ✅ 1-dic, pendiente de revisión del dueño**; falta 8c (ficha). Sin commit |
+| **Módulo 8, Clientes** | ⏳ 8a (lista) ✅ revisada y commiteada; **8b (alta y edición con contactos adicionales) ✅ 1-dic, pendiente de revisión del dueño**; **8c-1 (ficha: resumen, servicio y red, acciones) ✅ 1-dic, pendiente de revisión**; falta 8c-2 (facturas, tickets, archivos, historial, comunicaciones). Sin commit |
 | **Confirmar antes de guardar** | ✔ 1-dic: todo alta y edición pide un diálogo (`confirmCreate` / `confirmSave` del kit) después de validar y antes de enviar; sin cambios no se pregunta. Aplicado a clientes, planes, servicios, usuarios, empresa, zonas y perfil. Los diálogos de catálogo simple (sectores, etiquetas, soluciones, tipos) usan su botón «Guardar» como confirmación |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. UI subido a `origin/main` y `origin/checkpoints` hasta `e91a0ec` (1-dic).

@@ -42,6 +42,8 @@ import { clienteColumns } from '../ui/cliente.columns';
         [search]="list.search()"
         (searchChange)="list.setSearch($event)"
         [sortable]="false"
+        [clickableRows]="true"
+        (rowClick)="abrir($event)"
         [exportable]="false"
         ariaLabel="Clientes"
         [emptyTitle]="filtrando() ? 'Nada coincide con la búsqueda' : 'Todavía no hay clientes'"
@@ -90,6 +92,10 @@ export class ClienteListPage {
   });
   protected readonly clientes = injectClientesList(() => this.consulta());
   protected readonly filtrando = computed(() => this.list.activeFilters() > 0 || !!this.list.search());
+
+  protected abrir(cliente: Cliente): void {
+    void this.router.navigate(['/clientes', cliente.id]);
+  }
 
   protected readonly rowId = (c: Cliente) => String(c.id);
   protected readonly columns = clienteColumns((cliente) => this.menuFila.menu(cliente));

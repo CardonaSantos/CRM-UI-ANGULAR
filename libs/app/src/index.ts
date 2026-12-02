@@ -85,6 +85,7 @@ export * from './lib/display/app-stat-card';
 export * from './lib/display/app-stat-group';
 export * from './lib/display/app-item-list';
 export * from './lib/display/app-display';
+export * from './lib/display/app-secret-value';
 export * from './lib/chart/app-chart';
 
 // Tema

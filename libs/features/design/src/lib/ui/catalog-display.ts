@@ -8,6 +8,7 @@ import {
   AppGrid,
   AppInline,
   AppKeyValue,
+  AppSecretValue,
   AppSection,
   AppSkeleton,
   AppStack,
@@ -26,7 +27,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   selector: 'nv-catalog-display',
   imports: [
     AppSection, AppStack, AppGrid, AppInline, AppStatCard, AppChart, AppTabs, AppTab, AppAccordion, AppAccordionItem,
-    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton,
+    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -68,6 +69,13 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
           <ng-template appTab="historial"><app-timeline [items]="historial" /></ng-template>
           <ng-template appTab="facturas">Las pestañas se crean solo al activarse.</ng-template>
         </app-tabs>
+      </app-section>
+
+      <app-section title="app-secret-value" description="Dato oculto hasta pulsar el ojo, con botón para copiarlo">
+        <app-stack gap="sm">
+          <app-secret-value value="Wifi-Casa-2026" />
+          <app-secret-value [value]="null" />
+        </app-stack>
       </app-section>
 
       <app-section title="app-accordion">

@@ -1,11 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL } from '@nova/core/http';
+import { map } from 'rxjs';
 import { toHttpParams } from '@nova/shared/util';
 import type {
   ClienteBody,
   ClienteCambios,
+  CambiarIpBody,
   ClienteEdicion,
+  ClienteFicha,
+  FacturaGenerada,
+  GenerarFacturasBody,
   ClienteGuardado,
   ClientesPagina,
   ClientesQuery,
@@ -18,7 +23,10 @@ import type {
 @Injectable({ providedIn: 'root' })
 export class ClientesApi {
   private readonly http = inject(HttpClient);
-  private readonly url = `${inject(API_BASE_URL)}/internet-customer`;
+  private readonly base = inject(API_BASE_URL);
+  private readonly url = `${this.base}/internet-customer`;
+  private readonly red = `${this.base}/customer-network-config`;
+  private readonly facturas = `${this.base}/facturacion`;
 
   listar(query: ClientesQuery) {
     return this.http.get<ClientesPagina>(`${this.url}/customer-to-table`, {
@@ -38,6 +46,30 @@ export class ClientesApi {
 
   eliminar(id: number, body: EliminarClienteBody) {
     return this.http.delete<{ clienteId: number; eliminadoEn: string }>(`${this.url}/delete-one-customer/${id}`, { body });
+  }
+
+  ficha(id: number) {
+    return this.http.get<ClienteFicha>(`${this.url}/get-customer-details/${id}`);
+  }
+
+  /** Solo guarda la IP del cliente en la base: no toca el router. */
+  cambiarIp(body: CambiarIpBody) {
+    return this.http.patch<unknown>(`${this.red}/update-ip-mk`, body);
+  }
+
+  /** Siempre una lista: un solo mes responde una factura y un rango, varias. */
+  generarFacturas({ clienteId, anio, mes, mesFin }: GenerarFacturasBody) {
+    if (mesFin === undefined || mesFin === mes) {
+      return this.http
+        .post<FacturaGenerada>(`${this.facturas}/generate-factura-internet`, { clienteId, anio, mes })
+        .pipe(map((factura) => [factura]));
+    }
+    return this.http.post<FacturaGenerada[]>(`${this.facturas}/generate-factura-internet-multiple`, {
+      clienteId,
+      anio,
+      mesInicio: mes,
+      mesFin,
+    });
   }
 
   paraEditar(id: number) {

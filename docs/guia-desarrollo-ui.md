@@ -257,7 +257,7 @@ Detalle: `facturacion`, `ruta-cobro`, `cobranza`.
 - **PPPoE** — cuentas (suspender, reactivar, baja, provisionar, revelar, adopción), operaciones (autorizar, reintentar, **recuperar** ante `OPERACION_PPPOE_REQUIERE_RECUPERACION`), homologaciones (la ruta es `ppoe-perfil-homologacion`, con esa grafía), auditoría. 403 `PROHIBIDO` para técnico en acciones.
 - **Routers** — `/mikro-tik` (no refactorizado: `empresaId` es obligatorio al crear).
 
-Detalle: `cliente-instalacion`, `cliente-desinstalacion`, `pppoe-*`, `mikro-tik`. Estas rutas **tocan routers reales**: no probar en local sin sustitutos.
+Detalle: `cliente-instalacion`, `cliente-desinstalacion`, `pppoe-*`, `mikro-tik`. Estas rutas **tocan routers reales** (no así `update-ip-mk`, que solo guarda la IP del cliente en la base): no probar en local sin sustitutos.
 
 ### 6.7 Comunicación y sistema
 

@@ -284,3 +284,133 @@ export const CLIENTE_MODIFICADO = 'CLIENTE_MODIFICADO';
 export const CLIENTE_ESTADO_PPPOE = 'CLIENTE_ESTADO_DEPENDE_PPPOE';
 /** Ya no existe o está eliminado: no hay nada que corregir en el formulario. */
 export const CLIENTE_DESAPARECIDO: readonly string[] = ['CLIENTE_NO_ENCONTRADO', 'CLIENTE_ELIMINADO'];
+
+/** Una cifra o texto con nombre, como lo manda el servidor en la ficha. */
+interface Nombrado {
+  id: number;
+  nombre: string;
+}
+
+export interface ImagenCliente {
+  id: number;
+  categoria: string;
+  cdnUrl: string;
+  descripcion: string;
+  estado: string;
+  etiqueta: string;
+  titulo: string;
+  customerId: number;
+}
+
+export const ESTADOS_FACTURA = ['PENDIENTE', 'PARCIAL', 'VENCIDA', 'PAGADA', 'ANULADA'] as const;
+export type EstadoFactura = (typeof ESTADOS_FACTURA)[number];
+
+export interface FacturaCliente {
+  id: number;
+  monto: number;
+  fechaEmision: string;
+  fechaPagada: string | null;
+  fechaVencimiento: string | null;
+  pagada: boolean;
+  estado: EstadoFactura;
+  periodo: string | null;
+  creador: { id: number; nombre: string; rol: string } | null;
+  pagos: {
+    fechaPago: string;
+    metodoPago: string;
+    montoPagado: number;
+    cobrador: { id: number; nombreCobrador: string; rol: string } | null;
+  }[];
+}
+
+export interface TicketCliente {
+  id: number;
+  titulo: string | null;
+  descripcion: string | null;
+  estado: string;
+  prioridad: string;
+  fechaApertura: string;
+  fechaCierre: string | null;
+  etiquetas: Nombrado[];
+  creadoPro: Nombrado | null;
+  tecnico: Nombrado | null;
+}
+
+/** La ficha: `GET /internet-customer/get-customer-details/:id`. La IP viene como `IP` (nombre histórico). */
+export interface ClienteFicha {
+  id: number;
+  nombre: string;
+  apellidos: string;
+  telefono: string | null;
+  direccion: string | null;
+  dpi: string | null;
+  observaciones: string | null;
+  contactoReferenciaNombre: string | null;
+  contactoReferenciaTelefono: string | null;
+  contactos: ContactoCliente[];
+  estadoCliente: EstadoCliente;
+  estadoCobranza: EstadoCobranza;
+  estadoServicioMikrotik: string;
+  servicioEstado: boolean;
+  contrasenaWifi: string | null;
+  ssidRouter: string | null;
+  fechaInstalacion: string | null;
+  creadoEn: string;
+  actualizadoEn: string;
+  eliminadoEn: string | null;
+  exclusionCorte: { excluido: boolean; motivo: string | null; excluidoPorId: number | null; excluidoEn: string | null };
+  imagenes: ImagenCliente[];
+  asesor: Nombrado | null;
+  servicio: { id: number; nombre: string; precio: number; velocidad: string | null } | null;
+  municipio: Nombrado | null;
+  departamento: Nombrado | null;
+  sector: Nombrado | null;
+  empresa: Nombrado | null;
+  mikrotik: Nombrado | null;
+  IP: { id: number; direccion: string | null; mascara: string | null; gateway: string | null } | null;
+  ubicacion: { id: number; latitud: number | null; longitud: number | null } | null;
+  facturacionZona: {
+    id: number;
+    nombre: string;
+    enviarRecordatorio: boolean;
+    diaPago: number | null;
+    diaGeneracionFactura: number | null;
+    diaCorte: number | null;
+    corte: { modo: ModoCorte; facturasVencidas: number | null; diasGracia: number | null };
+  } | null;
+  contratoServicioInternet: {
+    id: number;
+    costoInstalacion: number | null;
+    fechaInstalacionProgramada: string | null;
+    fechaPago: string | null;
+  } | null;
+  saldoCliente: { saldoPendiente: number; totalPagos: number; ultimoPago: string | null };
+  ticketSoporte: TicketCliente[];
+  facturaInternet: FacturaCliente[];
+  clienteServicio: { id: number; servicio: { id: number; nombre: string; tipo: string | null; precio: number }; fechaContratacion: string | null }[];
+}
+
+/** `PATCH /customer-network-config/update-ip-mk`: toca el router. */
+export interface CambiarIpBody {
+  clienteId: number;
+  direccionIp: string;
+  gateway: string;
+  mascara: string;
+}
+
+/** Un mes (`mesFin` ausente) o un rango de meses de un mismo año. */
+export interface GenerarFacturasBody {
+  clienteId: number;
+  anio: number;
+  mes: number;
+  mesFin?: number;
+}
+
+export interface FacturaGenerada {
+  id: number;
+  clienteId: number;
+  periodo: string;
+  estadoFacturaInternet: EstadoFactura;
+  montoPago: number;
+  saldoPendiente: number;
+}
