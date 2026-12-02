@@ -26,6 +26,8 @@ export interface AppReasonOptions extends AppPromptOptions {
   /** Los que exija la ruta (ver docs/api). */
   minLength?: number;
   maxLength?: number;
+  /** El motivo puede quedar vacío (la ruta no lo exige): se confirma igual y devuelve `''`. */
+  optional?: boolean;
 }
 
 export type AppPromptContext = AppReasonOptions & { kind: 'reason' | 'password' };
@@ -73,7 +75,9 @@ export class AppPromptView {
 
   protected readonly model = signal({ value: '' });
   protected readonly f = form(this.model, (p) => {
-    required(p.value, { message: this.isPassword ? 'Ingresa tu contraseña' : 'Este dato es obligatorio' });
+    if (this.isPassword || !this.opts.optional) {
+      required(p.value, { message: this.isPassword ? 'Ingresa tu contraseña' : 'Este dato es obligatorio' });
+    }
     if (this.isPassword) return;
     const min = this.opts.minLength;
     if (min) minLength(p.value, min, { message: `Escribe al menos ${min} caracteres` });

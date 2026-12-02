@@ -55,12 +55,13 @@ test('el menú ilumina solo la sección actual y el título no ocupa la página'
   await page.goto('/clientes/nuevo');
   await expect(page).toHaveTitle(/NOVA CRM/);
   if (isMobile) {
-    await expect(page.locator('nv-shell-layout > div header').getByText('Nuevo cliente')).toBeVisible();
+    await expect(page.locator('nv-shell-layout > div header').getByText('Nuevo cliente').first()).toBeVisible();
     return;
   }
   const actual = page.locator('aside [aria-current="page"]');
   await expect(actual).toHaveCount(1);
   await expect(actual).toHaveText('Nuevo cliente');
-  await expect(page.locator('app-page header')).toBeHidden();
+  // El título solo lo leen los lectores de pantalla; las secciones del formulario sí llevan su encabezado.
+  await expect(page.locator('app-page h1[data-app-page-title]')).toHaveClass(/sr-only/);
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCSS('cursor', 'pointer');
 });

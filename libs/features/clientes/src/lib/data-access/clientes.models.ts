@@ -150,3 +150,137 @@ export interface EliminarClienteBody {
   motivo?: string;
   comentario?: string;
 }
+
+/** Contactos adicionales al teléfono principal y a la referencia, que viven en el cliente. */
+export const RELACIONES_CONTACTO = ['FAMILIAR', 'CONYUGE', 'TRABAJO', 'VECINO', 'PAGADOR', 'OTRO'] as const;
+export type RelacionContacto = (typeof RELACIONES_CONTACTO)[number];
+
+export const RELACION_CONTACTO: Record<RelacionContacto, string> = {
+  FAMILIAR: 'Familiar',
+  CONYUGE: 'Cónyuge',
+  TRABAJO: 'Trabajo',
+  VECINO: 'Vecino',
+  PAGADOR: 'Quien paga',
+  OTRO: 'Otro',
+};
+
+/** Máximo por cliente; el servidor responde `CLIENTE_CONTACTOS_LIMITE` al pasarlo. */
+export const MAX_CONTACTOS = 10;
+
+export interface ContactoDatos {
+  nombre: string;
+  telefono: string;
+  relacion: RelacionContacto;
+  whatsapp: boolean;
+  nota: string | null;
+}
+
+export interface ContactoCliente extends ContactoDatos {
+  id: number;
+  clienteId: number;
+  creadoEn: string;
+  actualizadoEn: string;
+}
+
+/** Con qué estado puede nacer un cliente. */
+export const ESTADOS_ALTA = ['ACTIVO', 'PENDIENTE_ACTIVO', 'EN_INSTALACION'] as const;
+export type EstadoAlta = (typeof ESTADOS_ALTA)[number];
+
+/** Alta: lo que no va, no se envía. Sin router: del acceso se encarga PPPoE. */
+export interface ClienteBody {
+  nombre: string;
+  apellidos?: string;
+  estado?: EstadoAlta;
+  ip: string;
+  telefono?: string;
+  direccion?: string;
+  dpi?: string;
+  observaciones?: string;
+  contactoReferenciaNombre?: string;
+  contactoReferenciaTelefono?: string;
+  contactos?: (Omit<ContactoDatos, 'nota'> & { nota?: string })[];
+  contrasenaWifi?: string;
+  ssidRouter?: string;
+  fechaInstalacion?: string;
+  zonaFacturacionId: number;
+  servicioWifiId: number;
+  municipioId: number;
+  departamentoId: number;
+  sectorId?: number;
+  asesorId?: number;
+  servicesIds: number[];
+  coordenadas?: string[];
+}
+
+/** Edición: solo lo que cambió. Texto vacío lo quita; `sectorId` y `fechaInstalacion` admiten `null`. */
+export interface ClienteCambios {
+  nombre?: string;
+  estado?: EstadoCliente;
+  enviarRecordatorio?: boolean;
+  apellidos?: string;
+  dpi?: string;
+  telefono?: string;
+  direccion?: string;
+  observaciones?: string;
+  contactoReferenciaNombre?: string;
+  contactoReferenciaTelefono?: string;
+  contrasenaWifi?: string;
+  ssidRouter?: string;
+  fechaInstalacion?: string | null;
+  asesorId?: number;
+  sectorId?: number | null;
+  municipioId?: number;
+  departamentoId?: number;
+  zonaFacturacionId?: number;
+  servicioWifiId?: number;
+  servicesIds?: number[];
+  coordenadas?: string[];
+}
+
+export interface ClienteGuardado {
+  id: number;
+  nombre: string;
+  apellidos: string | null;
+  estadoCliente: EstadoCliente;
+  estadoCobranza: EstadoCobranza;
+  actualizadoEn: string;
+}
+
+/** Lo que el servidor devuelve para llenar el formulario de edición. */
+export interface ClienteEdicion {
+  id: number;
+  nombre: string;
+  apellidos: string | null;
+  telefono: string | null;
+  direccion: string | null;
+  dpi: string | null;
+  enviarRecordatorio: boolean;
+  observaciones: string | null;
+  contactoReferenciaNombre: string | null;
+  contactoReferenciaTelefono: string | null;
+  contactos: ContactoCliente[];
+  estado: EstadoCliente;
+  estadoCobranza: EstadoCobranza;
+  /** `[latitud, longitud]` o vacío. */
+  coordenadas: string[];
+  ip: string;
+  gateway: string;
+  mascara: string;
+  contrasenaWifi: string | null;
+  ssidRouter: string | null;
+  fechaInstalacion: string | null;
+  departamento: Referencia | null;
+  municipio: Referencia | null;
+  sector: Referencia | null;
+  zonaFacturacion: Referencia | null;
+  servicioWifi: (Referencia & { velocidad: string | null }) | null;
+  servicios: Referencia[];
+  mikrotik: Referencia | null;
+}
+
+/** El cliente cambió mientras se editaba: hay que volver a leerlo. */
+export const CLIENTE_MODIFICADO = 'CLIENTE_MODIFICADO';
+/** El estado lo mueve PPPoE: se marca en el selector de estado. */
+export const CLIENTE_ESTADO_PPPOE = 'CLIENTE_ESTADO_DEPENDE_PPPOE';
+/** Ya no existe o está eliminado: no hay nada que corregir en el formulario. */
+export const CLIENTE_DESAPARECIDO: readonly string[] = ['CLIENTE_NO_ENCONTRADO', 'CLIENTE_ELIMINADO'];

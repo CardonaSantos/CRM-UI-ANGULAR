@@ -1,15 +1,16 @@
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { AppConfirm, AppToast, type AppMenuItem } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import type { Cliente } from '../data-access/clientes.models';
 import { injectEliminarCliente, injectExcluirDelCorte, injectIncluirEnElCorte } from '../data-access/clientes.queries';
 
 /**
- * Menú «⋯» de cada fila. Más acciones (ver, editar, factura, contrato, IP) llegan con la ficha
- * y el formulario. Las que piden un dato usan un diálogo de motivo que sigue abierto si el servidor rechaza.
+ * Menú «⋯» de cada fila. Más acciones (ver, factura, contrato, IP) llegan con la ficha. Las que piden un dato usan un diálogo de motivo que sigue abierto si el servidor rechaza.
  */
 export function injectClienteAcciones() {
   const confirm = inject(AppConfirm);
+  const router = inject(Router);
   const toast = inject(AppToast);
   const puedeEditar = inject(Authorization).can(CRM_PERMISSION.CLIENTES_EDITAR);
   const excluir = injectExcluirDelCorte();
@@ -49,15 +50,21 @@ export function injectClienteAcciones() {
       description: 'Deja de aparecer en las listas. Si todavía tiene acceso vigente, el servidor lo rechaza.',
       confirmLabel: 'Eliminar cliente',
       tone: 'danger',
-      minLength: 5,
+      optional: true,
       maxLength: 200,
-      action: (texto) => eliminar.mutateAsync({ id: cliente.id, body: { motivo: texto } }),
+      action: (texto) => eliminar.mutateAsync({ id: cliente.id, body: texto ? { motivo: texto } : {} }),
     });
-    if (motivo) toast.success('Cliente eliminado');
+    if (motivo !== null) toast.success('Cliente eliminado');
   }
 
   return {
     menu: (cliente: Cliente): readonly AppMenuItem[] => [
+      {
+        label: 'Editar',
+        icon: 'lucidePencil',
+        hidden: !puedeEditar,
+        run: () => void router.navigate(['/clientes', cliente.id, 'editar']),
+      },
       {
         label: cliente.excluidoDelCorte ? 'Incluir en el corte' : 'Excluir del corte',
         icon: 'lucideScissors',

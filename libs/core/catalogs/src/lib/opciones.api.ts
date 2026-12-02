@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL } from '@nova/core/http';
 import { toHttpParams } from '@nova/shared/util';
-import type { PlanOpcion, RouterOpcion, SectorOpcion, UsuarioOpcion, ZonaOpcion } from './opciones.models';
+import type { PlanOpcion, RouterOpcion, SectorOpcion, ServicioOpcion, UsuarioOpcion, ZonaOpcion } from './opciones.models';
 
 @Injectable({ providedIn: 'root' })
 export class OpcionesApi {
@@ -21,6 +21,11 @@ export class OpcionesApi {
 
   planes() {
     return this.http.get<PlanOpcion[]>(`${this.base}/servicio-internet/opciones-filtro`);
+  }
+
+  /** Servicios adicionales que se pueden contratar. */
+  servicios() {
+    return this.http.get<ServicioOpcion[]>(`${this.base}/servicio/opciones-filtro`);
   }
 
   usuarios() {

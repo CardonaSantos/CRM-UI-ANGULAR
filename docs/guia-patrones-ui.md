@@ -11,6 +11,7 @@
 | **Editar un registro** | página propia `/<modulo>/:id/editar`. Nunca en diálogo | `app-page` |
 | **Excepción: catálogos simples** (1–3 campos: etiquetas, soluciones, sectores, tipos de servicio) | crear y editar en **diálogo** | `app-crud-page` |
 | Confirmar una acción | diálogo, siempre | `AppConfirm.ask()` |
+| **Guardar o crear (todo POST, PATCH, PUT, DELETE)** ✔ 1-dic | antes de enviar, diálogo de confirmación con el nombre del registro y un botón que repite la acción («Crear cliente», «Guardar cambios»). Si el formulario no cambió, no se pregunta ni se envía | `AppConfirm.ask()` desde `submit()`, después de validar |
 | Crear un ticket | drawer lateral | `app-drawer size="form"` |
 | Crear algo grande (cliente, instalación, ruta de cobro, plan, zona, usuario) | página `/<modulo>/nuevo` | `app-page` |
 | Crear algo corto sin dejar la lista (registrar pago, resolver ticket) | drawer | `app-drawer size="form"` |

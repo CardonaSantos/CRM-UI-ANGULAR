@@ -8,6 +8,7 @@ export const opcionesKeys = {
   zonas: () => [...opcionesKeys.all, 'zonas'] as const,
   sectores: (municipioId: number | null) => [...opcionesKeys.all, 'sectores', municipioId] as const,
   planes: () => [...opcionesKeys.all, 'planes'] as const,
+  servicios: () => [...opcionesKeys.all, 'servicios'] as const,
   usuarios: () => [...opcionesKeys.all, 'usuarios'] as const,
   routers: () => [...opcionesKeys.all, 'routers'] as const,
 };
@@ -30,6 +31,15 @@ export function injectSectoresOpciones(municipioId: () => number | null) {
   return injectQuery(() => ({
     queryKey: opcionesKeys.sectores(municipioId()),
     queryFn: () => lastValueFrom(api.sectores(municipioId())),
+    staleTime: VIGENCIA,
+  }));
+}
+
+export function injectServiciosOpciones() {
+  const api = inject(OpcionesApi);
+  return injectQuery(() => ({
+    queryKey: opcionesKeys.servicios(),
+    queryFn: () => lastValueFrom(api.servicios()),
     staleTime: VIGENCIA,
   }));
 }

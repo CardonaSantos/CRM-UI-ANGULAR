@@ -2,11 +2,12 @@ import { inject } from '@angular/core';
 import { QueryClient, injectMutation, injectQuery, keepPreviousData } from '@tanstack/angular-query';
 import { lastValueFrom } from 'rxjs';
 import { ClientesApi } from './clientes.api';
-import type { ClientesQuery, EliminarClienteBody } from './clientes.models';
+import type { ClienteBody, ClienteCambios, ClientesQuery, ContactoDatos, EliminarClienteBody } from './clientes.models';
 
 export const clientesKeys = {
   todas: ['clientes'] as const,
   lista: (query: ClientesQuery) => ['clientes', 'lista', query] as const,
+  edicion: (id: number) => ['clientes', 'edicion', id] as const,
 };
 
 export function injectClientesList(query: () => ClientesQuery) {
@@ -15,6 +16,18 @@ export function injectClientesList(query: () => ClientesQuery) {
     queryKey: clientesKeys.lista(query()),
     queryFn: () => lastValueFrom(api.listar(query())),
     placeholderData: keepPreviousData,
+  }));
+}
+
+/** Sin caché propia: abrir el formulario siempre lee al cliente como está ahora. */
+export function injectClienteEdicion(id: () => number) {
+  const api = inject(ClientesApi);
+  return injectQuery(() => ({
+    queryKey: clientesKeys.edicion(id()),
+    queryFn: () => lastValueFrom(api.paraEditar(id())),
+    gcTime: 0,
+    staleTime: 0,
+    retry: false,
   }));
 }
 
@@ -38,4 +51,33 @@ export function injectIncluirEnElCorte() {
 
 export function injectEliminarCliente() {
   return injectClienteMutation((api, { id, body }: { id: number; body: EliminarClienteBody }) => lastValueFrom(api.eliminar(id, body)));
+}
+
+export function injectCrearCliente() {
+  return injectClienteMutation((api, body: ClienteBody) => lastValueFrom(api.crear(body)));
+}
+
+export function injectActualizarCliente() {
+  return injectClienteMutation((api, { id, cambios }: { id: number; cambios: ClienteCambios & { nombre: string } }) =>
+    lastValueFrom(api.actualizar(id, cambios)),
+  );
+}
+
+export function injectAgregarContacto() {
+  return injectClienteMutation((api, { id, contacto }: { id: number; contacto: ContactoDatos }) =>
+    lastValueFrom(api.agregarContacto(id, contacto)),
+  );
+}
+
+export function injectActualizarContacto() {
+  return injectClienteMutation(
+    (api, { id, contactoId, cambios }: { id: number; contactoId: number; cambios: Partial<ContactoDatos> }) =>
+      lastValueFrom(api.actualizarContacto(id, contactoId, cambios)),
+  );
+}
+
+export function injectQuitarContacto() {
+  return injectClienteMutation((api, { id, contactoId }: { id: number; contactoId: number }) =>
+    lastValueFrom(api.quitarContacto(id, contactoId)),
+  );
 }

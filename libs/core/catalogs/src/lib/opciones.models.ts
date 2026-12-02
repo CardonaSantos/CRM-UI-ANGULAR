@@ -24,3 +24,8 @@ export interface UsuarioOpcion extends Referencia {
 export interface RouterOpcion extends Referencia {
   activo: boolean;
 }
+
+export interface ServicioOpcion extends Referencia {
+  precio: number;
+  estado: 'ACTIVO' | 'INACTIVO';
+}

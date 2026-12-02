@@ -133,7 +133,7 @@ Código: `src/credito/credito-cliente-expediente/presentation/credito-cliente-ex
 
 - Acceso: cualquier sesión
 - Ruta `creditoId`: `number`
-- Responde: `({ referencias: { id: number; nombre: string; creadoEn: ISO; telefono: string; actualizadoEn: ISO; expedienteId: number; relacion: string }[]; archivos: ({ id: number; creadoEn: ISO; estado: string; mimeType: string; descripcion: null | string; actualizadoEn: ISO; expedienteId: number; tipo: 'OTRO' | 'DPI' | 'CASA' | 'NEGOCIO' | 'RECIBO_LUZ'; url: string; key: string; bucket: string; size: number; eliminadoAt: null | ISO })[]; id: number; creadoEn: ISO; clienteId: number; fuenteIngresos: null | string; tieneDeudas: null | boolean; detalleDeudas: null | string; actualizadoEn: ISO })[] | { mensaje: string }`
+- Responde: `({ referencias: { id: number; nombre: string; creadoEn: ISO; telefono: string; relacion: string; actualizadoEn: ISO; expedienteId: number }[]; archivos: ({ id: number; creadoEn: ISO; estado: string; mimeType: string; descripcion: null | string; actualizadoEn: ISO; expedienteId: number; tipo: 'OTRO' | 'DPI' | 'CASA' | 'NEGOCIO' | 'RECIBO_LUZ'; url: string; key: string; bucket: string; size: number; eliminadoAt: null | ISO })[]; id: number; creadoEn: ISO; clienteId: number; fuenteIngresos: null | string; tieneDeudas: null | boolean; detalleDeudas: null | string; actualizadoEn: ISO })[] | { mensaje: string }`
 
 ### DELETE /credito-cliente-expediente/delete-all-archivo
 

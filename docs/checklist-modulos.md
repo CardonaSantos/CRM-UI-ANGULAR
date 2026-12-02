@@ -42,7 +42,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 5 | Zonas de facturación | ✅ | `facturacion-zona` | `zona-facturacion` | — |
 | 6 | Usuarios y perfil | ✅ | `usuarios` | `usuario`, `src/auth` | `app-image-upload`, `app-image-crop-dialog` |
 | 7 | Empresa | ✅ | `empresa` | `empresa` | — |
-| 8 | Clientes | ⏳ 8a hecha | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
+| 8 | Clientes | ⏳ 8a y 8b hechas | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
 | 9 | Tickets | ⬜ | `tickets` | `ticket-soporte*` | K11, K12, K14 |
 | 10 | Metas y métricas de soporte | ⬜ | `soporte-metas` | `ticket-soporte-metrica` | — |
 | 11 | Facturación | ⬜ | `facturacion` | `facturacion` | K17 |
@@ -265,7 +265,9 @@ Del servidor
 - **8a ✅ 1-dic (lista `/clientes`, pendiente de revisión del dueño):** KPIs de `resumen` que enlazan a la lista filtrada; 8 columnas por defecto y 17 más en «Columnas» (se recuerdan por usuario); filtros en la URL (zona, estado, cobranza, saldo y, en «Más filtros», ubicación, plan, router, asesor, exclusión del corte y PPPoE); menú «⋯» con excluir/incluir en el corte y eliminar (motivo ≥ 5). Sin clic en fila ni «Nuevo cliente» hasta 8b/8c.
 - Servidor ampliado (`cliente #1`, `59e5acc`): la tabla trae `saldoPendiente`, `facturasPendientes`, zona con días de pago/factura/corte, `asesor`, `router`, `excluidoDelCorte`, `cuentaPppoe` y los filtros `servicioInternetId`, `routerId`, `asesorId`, `conSaldo`, `excluidoCorte`, `pppoe`.
 - Kit: `hidden` en las columnas (empiezan ocultas) y catálogos compartidos de zonas, sectores, planes, usuarios y routers en `@nova/core/catalogs`.
-- [ ] 8b alta y edición · [ ] 8c ficha (pestañas, IP, factura, contrato) · [ ] probar contra el servidor real (las consultas nuevas solo se revisaron por tipos)
+- **8b ✅ 1-dic (alta `/clientes/nuevo` y edición `/clientes/:id/editar`, pendiente de revisión del dueño):** formulario por secciones (datos y referencia · ubicación · servicio y facturación · contactos adicionales). Coordenadas en un solo campo, como se copian de Google Maps. Aviso fijo de que crear genera la primera factura. Al editar: solo se envía lo cambiado, IP, router y cobranza se muestran de solo lectura (los gestiona PPPoE y el servidor), y los contactos se guardan al momento. «Nuevo cliente» en la lista y «Editar» en el menú «⋯». Eliminar: motivo opcional (kit: `optional` en `askReason`). Sin router (`mkSelected`) ni contrato ni archivos: el contrato se hace en la ficha (8c).
+- Servidor (`cliente #3`, `7ea8e04`): tabla `ClienteContacto` (migración `20261201010000_cliente_contactos`, máx. 10 por cliente), rutas `GET/POST /internet-customer/:id/contactos` y `PATCH/DELETE …/:contactoId`, `contactos` en la ficha y en la edición, y `contactos?` en el alta. Quedan en el cliente el teléfono y la referencia. Ojo: `ActualizarClienteDto` hereda `contactos` pero el servidor lo ignora al editar: se usan las rutas propias.
+- [ ] 8c ficha (pestañas, IP, factura, contrato, archivos) · [ ] probar contra el servidor real (las consultas nuevas y la migración solo se revisaron por tipos). Al editar no se puede prellenar el asesor: la edición no lo devuelve.
 - `GET /internet-customer/customer-to-table`, `GET /internet-customer/get-customer-details/:id`, `GET /internet-customer/get-customer-to-edit/:id`
 - `POST /internet-customer/create-new-customer`, `PATCH /internet-customer/update-customer/:id`, `DELETE /internet-customer/delete-one-customer/:id`
 - `GET /internet-customer/:id/historial-estado`, `GET /internet-customer/:id/comunicaciones`

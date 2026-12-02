@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
-import { lucideScissors, lucideTrash2 } from '@ng-icons/lucide';
-import { AppButton, AppDataTable, AppPage, injectUrlList, urlBoolean, urlEnum, urlId } from '@nova/app';
+import { lucidePencil, lucidePlus, lucideScissors, lucideTrash2 } from '@ng-icons/lucide';
+import { AppButton, AppDataTable, AppPage, type AppPageAction, injectUrlList, urlBoolean, urlEnum, urlId } from '@nova/app';
+import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import { CUENTA_PPPOE, ESTADOS_CLIENTE, ESTADOS_COBRANZA, type Cliente, type ClientesQuery } from '../data-access/clientes.models';
 import { injectClientesList } from '../data-access/clientes.queries';
 import { injectClienteAcciones } from '../ui/cliente-acciones';
@@ -13,10 +15,10 @@ import { clienteColumns } from '../ui/cliente.columns';
 @Component({
   selector: 'nv-cliente-list-page',
   imports: [AppPage, AppDataTable, AppButton, ClienteFiltros, ClienteResumen],
-  providers: [provideIcons({ lucideScissors, lucideTrash2 })],
+  providers: [provideIcons({ lucidePencil, lucidePlus, lucideScissors, lucideTrash2 })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page title="Clientes" backLink="/" [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Clientes' }]">
+    <app-page title="Clientes" backLink="/" [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Clientes' }]" [actions]="acciones()">
       <nv-cliente-resumen [resumen]="clientes.data()?.resumen" [cargando]="clientes.isPending()" />
       <section aria-label="Filtros" class="bg-card flex flex-col gap-2 rounded-xl border p-2 shadow-xs sm:flex-row sm:items-start">
         <nv-cliente-filtros [value]="list.query()" (changed)="list.patch($event)" />
@@ -52,7 +54,19 @@ import { clienteColumns } from '../ui/cliente.columns';
   `,
 })
 export class ClienteListPage {
-  private readonly acciones = injectClienteAcciones();
+  private readonly router = inject(Router);
+  private readonly menuFila = injectClienteAcciones();
+  private readonly puedeCrear = inject(Authorization).can(CRM_PERMISSION.CLIENTES_CREAR);
+
+  protected readonly acciones = computed<readonly AppPageAction[]>(() => [
+    {
+      label: 'Nuevo cliente',
+      icon: 'lucidePlus',
+      primary: true,
+      hidden: !this.puedeCrear,
+      run: () => void this.router.navigateByUrl('/clientes/nuevo'),
+    },
+  ]);
 
   protected readonly list = injectUrlList({
     departamentoId: urlId(),
@@ -78,5 +92,5 @@ export class ClienteListPage {
   protected readonly filtrando = computed(() => this.list.activeFilters() > 0 || !!this.list.search());
 
   protected readonly rowId = (c: Cliente) => String(c.id);
-  protected readonly columns = clienteColumns((cliente) => this.acciones.menu(cliente));
+  protected readonly columns = clienteColumns((cliente) => this.menuFila.menu(cliente));
 }

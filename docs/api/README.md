@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `59e5acc refactorizacion cliente #1 — la tabla trae saldo, zona con días, asesor, router, PPPoE y exclusión del corte, con filtros nuevos`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `7ea8e04 refactorizacion cliente #3 — contactos adicionales del cliente (tabla, rutas y alta con contactos)`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).
@@ -18,7 +18,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [almacenamiento-media](almacenamiento-media.md) — 2 rutas
 - [app](app.md) — 1 rutas
 - [auth](auth.md) — 8 rutas
-- [cliente](cliente.md) — 13 rutas
+- [cliente](cliente.md) — 17 rutas
 - [cliente-desinstalacion](cliente-desinstalacion.md) — 19 rutas
 - [cliente-instalacion](cliente-instalacion.md) — 15 rutas
 - [cobranza](cobranza.md) — 9 rutas

@@ -188,6 +188,10 @@ Catálogos: planes, servicios, zonas, sectores, departamentos, municipios (`opci
 - Edición (`update-customer/:id`, carga con `get-customer-to-edit/:id`): solo `nombre` obligatorio. Sin `id`, `estadoCobranza`, `ip`, `gateway`, `mascara`. `sectorId: null` quita el sector. `estado` bloqueado con PPPoE. Con `CLIENTE_MODIFICADO`, recargar.
 - `fechaFirma` siempre con hora o vacía (sin hora, el servidor la guarda un día antes).
 - Archivos: `POST /media/batch` (multipart; sin `empresaId` ni `subidoPorId`).
+- Contactos adicionales (1-dic, `cliente #3`): hasta 10 por cliente, además del teléfono principal y la referencia, que siguen en el cliente. En el alta viajan en `contactos` dentro del mismo POST; al editar se guardan al momento con `POST/PATCH/DELETE /internet-customer/:id/contactos`. `ActualizarClienteDto` acepta `contactos` pero lo ignora.
+- Sin router (`mkSelected`) en el formulario: el acceso lo gestiona PPPoE. En la edición, IP, puerta de enlace, máscara y router se ven de solo lectura. El contrato y los archivos van en la ficha (8c).
+- Coordenadas: un solo texto, como se copia de Google Maps; la UI lo separa en `coordenadas: [latitud, longitud]`.
+- Eliminar: `motivo` y `comentario` son opcionales.
 
 **Quitar respecto al React:** autorizar instalación, suspender y activar por IP, selector de estado de cobranza.
 Detalle: `cliente`, `contrato-cliente`, `almacenamiento-media`, `facturacion`.
