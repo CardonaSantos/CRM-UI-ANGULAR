@@ -36,7 +36,7 @@ function themeFromTokens(doc: Document) {
     axisLine: { lineStyle: { color: border } },
     axisTick: { lineStyle: { color: border } },
     axisLabel: { color: muted, fontSize },
-    splitLine: { lineStyle: { color: border, type: 'dashed' } },
+    splitLine: { lineStyle: { color: border, opacity: 0.6 } },
   };
   return {
     color: [1, 2, 3, 4, 5, 6].map((n) => token(doc, `chart-${n}`)),
@@ -47,11 +47,14 @@ function themeFromTokens(doc: Document) {
       backgroundColor: token(doc, 'popover'),
       borderColor: border,
       textStyle: { color: token(doc, 'popover-foreground'), fontSize },
+      // La misma sombra que los menús (tema «Relieve»).
+      extraCssText: 'box-shadow: var(--app-rel-sombra-flota); border-radius: var(--app-radius-md);',
     },
-    // Separación entre segmentos apilados y barras vecinas, del color de la tarjeta.
-    bar: { itemStyle: { borderColor: token(doc, 'card-bg'), borderWidth: 1 } },
-    categoryAxis: axis,
-    valueAxis: axis,
+    // Barras redondeadas; el borde del color de la tarjeta separa segmentos apilados y barras vecinas.
+    bar: { itemStyle: { borderColor: token(doc, 'card-bg'), borderWidth: 1, borderRadius: 2 } },
+    line: { symbol: 'circle', symbolSize: 7, lineStyle: { width: 2.5 } },
+    categoryAxis: { ...axis, axisTick: { show: false } },
+    valueAxis: { ...axis, axisLine: { show: false }, axisTick: { show: false } },
     timeAxis: axis,
   };
 }

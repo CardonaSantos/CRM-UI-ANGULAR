@@ -12,6 +12,10 @@
 @import '../../../libs/app/src/theme/app-theme.css';
 @import '../../../libs/app/src/theme/app-tokens.css';
 @import '../../../libs/app/src/theme/app-tailwind.css';
+@import '../../../libs/app/src/theme/app-relieve.css';
+@import '../../../libs/app/src/theme/app-relieve-controls.css';
+@import '../../../libs/app/src/theme/app-relieve-data.css';
+@import '../../../libs/app/src/theme/app-relieve-ambiente.css';
 
 /* Tailwind escanea todo el monorepo (apps/ y libs/). */
 @source '../../../libs';

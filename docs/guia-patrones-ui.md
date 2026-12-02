@@ -132,6 +132,24 @@ Siempre `app-empty-state` (directo, o por `app-data-state` o la tabla). Nunca un
 
 Los hovers y transiciones viven en el kit. Una feature no escribe efectos propios: si falta, se agrega al kit.
 
+### Estética «Relieve» ✔ 2-dic
+
+Vive en `libs/app/src/theme/app-relieve*.css` (tokens `--app-rel-*`) y en el tema de `app-chart`; los avisos
+emergentes, en `app-theme.css`. Una feature no hace nada para tenerla.
+
+| Idioma | Regla |
+|---|---|
+| Luz | una sola, desde arriba; sombras de una o dos capas cortas |
+| Elevado | se pulsa: botones, tarjetas, opción elegida |
+| Hundido | se rellena: campos, carga de archivos, pistas de pestañas |
+| Color | señala el foco, lo elegido y lo que está bajo el mouse |
+| Movimiento | corto y sin rebote: botones 1 px; la página sube despacio al entrar; nada se mueve sin parar salvo la carga |
+| Tabla | rejilla completa, cabecera plana, misma capa que las tarjetas; el nombre es una celda más |
+| Legibilidad | probar siempre en claro y oscuro |
+
+El dueño descartó por pesados: fondos animados, cascadas, resortes, sombras largas y resplandores en reposo.
+Un cambio visual grande del kit se muestra antes en `/_design` y se aprueba.
+
 ## 8. Estructura de las páginas ✔
 
 | Tipo | Se arma con |

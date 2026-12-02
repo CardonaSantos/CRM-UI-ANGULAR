@@ -42,7 +42,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 5 | Zonas de facturación | ✅ | `facturacion-zona` | `zona-facturacion` | — |
 | 6 | Usuarios y perfil | ✅ | `usuarios` | `usuario`, `src/auth` | `app-image-upload`, `app-image-crop-dialog` |
 | 7 | Empresa | ✅ | `empresa` | `empresa` | — |
-| 8 | Clientes | ✅ 8a, 8b y 8c hechas (2-dic); falta probar con el servidor real | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
+| 8 | Clientes | ✅ 8a, 8b y 8c hechas y aprobadas (2-dic) | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
 | 9 | Tickets | ⬜ | `tickets` | `ticket-soporte*` | K11, K12, K14 |
 | 10 | Metas y métricas de soporte | ⬜ | `soporte-metas` | `ticket-soporte-metrica` | — |
 | 11 | Facturación | ⬜ | `facturacion` | `facturacion` | K17 |
@@ -279,6 +279,36 @@ Del servidor
 ## 9. Tickets
 
 `/tickets`, `/tickets/tecnico`, `/tickets/:id?tab=`, `/tickets/:id/boleta`. Crear en drawer.
+
+### Plan presentado el 2-dic (servidor `52236df`) · falta el visto bueno del dueño
+
+Antes de construir: `git fetch` en el servidor y confirmar que nada cambió. Las pantallas de tickets de `../POS-UI` no se han revisado a fondo.
+
+| Entrega (pausa entre cada una) | Contenido |
+|---|---|
+| **9a** lista y alta | `/tickets` con pestañas por bandeja y contadores; filtros en la URL (técnico, prioridad, etiqueta, sector, sin técnico, míos, creados por mí, fechas); aviso de que la búsqueda mira todos los estados; alta en drawer avisando que el cliente recibe un WhatsApp; `/tickets/tecnico` (la misma lista, móvil primero); tiempo real |
+| **9b** detalle y edición | `/tickets/:id?tab=actividad\|cliente`: resumen, reloj de `tiempoTrabajado`, botones según `acciones`; resolver en drawer, cancelar con motivo; actividad y comentarios (≤5 imágenes, ≤8 MB, JPG/PNG/WebP), editar y borrar según el servidor; pestaña Cliente (contacto, mapa, fotos, observaciones); `/tickets/:id/editar` |
+| **9c** boleta y conformidad | `/tickets/:id/boleta`; solicitud de conformidad y firma del técnico (la firma del cliente no existe en el servidor) |
+
+**Reglas leídas del servidor:** `PATCH` lo permiten todos los roles menos el técnico; devolver, resolver, cancelar y reabrir son de oficina; el detalle trae `acciones`, `puedeEditar`, `puedeAsignar` y `tiempoTrabajado`; la lista ignora `bandeja` al buscar; `get-customers-to-ticket` devuelve **todos** los clientes, sin parámetros de búsqueda.
+
+**Kit y código compartido (sin dependencias nuevas):** `app-activity-feed` nueva (detalle y ficha del cliente); miniaturas en `app-file-upload`; límite de opciones pintadas en `app-combobox`; `app-signature-pad` nueva (9c); `core/tickets` recibe los tipos de actividad que hoy están en `clientes` y se reutilizan `Ticket`, `Referencia`, `EstadoTicket`, `PrioridadTicket`; opciones de clientes a `core/catalogs`.
+
+**Fallo conocido:** el panel de ticket de la ficha del cliente identifica la actividad solo por `id` (`track a.id`) y un cambio y un comentario pueden coincidir; se corrige al pasar a la pieza compartida. Sobre los ids de técnico en la actividad: el código actual ya escribe nombres; confirmar si se vio en registros antiguos antes de pedir cambio en el servidor.
+
+**Decisiones abiertas (con recomendación):**
+
+| # | Tema | Recomendación |
+|---|---|---|
+| 1 | Asignar y fijar (cobrador y tienda solo pueden eso) | en la página de editar, con los demás campos bloqueados |
+| 2 | Confirmar antes de guardar | no pedirlo al enviar un comentario nuevo; sí en lo demás |
+| 3 | Menú del técnico | solo «Tickets asignados» |
+| 4 | Técnico y «Nuevo ticket» | ocultarlo: puede crear, pero no asignarse, y no vería el ticket |
+| 5 | Boleta | vista de impresión del navegador, sin `pdfmake` |
+| 6 | Conformidad | incluirla en 9c |
+
+### Rutas
+
 - `GET /ticket-soporte`, `POST /ticket-soporte`, `GET /ticket-soporte/contadores`, `GET /ticket-soporte/opciones-filtro`
 - `GET /ticket-soporte/:ticketId`, `PATCH /ticket-soporte/:ticketId`, `GET /ticket-soporte/:ticketId/actividad`, `GET /ticket-soporte/:ticketId/boleta`
 - `POST /ticket-soporte/:ticketId/iniciar`, `POST /ticket-soporte/:ticketId/enviar-revision`, `POST /ticket-soporte/:ticketId/devolver`, `POST /ticket-soporte/:ticketId/resolver`, `POST /ticket-soporte/:ticketId/cancelar`, `POST /ticket-soporte/:ticketId/reabrir`

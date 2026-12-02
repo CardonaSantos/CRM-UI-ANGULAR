@@ -78,7 +78,7 @@
 
   --app-muted: 190 16% 95%;
   --app-muted-hover: 190 14% 91%;
-  --app-muted-foreground: 190 8% 42%;
+  --app-muted-foreground: 190 9% 36%;
 
   --app-border: 180 13% 86%;
   --app-border-strong: 180 10% 72%;
@@ -1561,15 +1561,52 @@ pre {
   --brn-sonner-toast-error-color: hsl(var(--app-alert-foreground-danger));
 }
 
-/* Franja lateral del color del tipo: se distingue aunque el fondo sea suave. */
-[data-sonner-toaster] [data-sonner-toast][data-type='success'] { box-shadow: inset 4px 0 0 hsl(var(--app-success)), var(--app-shadow-md); }
-[data-sonner-toaster] [data-sonner-toast][data-type='info'] { box-shadow: inset 4px 0 0 hsl(var(--app-info)), var(--app-shadow-md); }
-[data-sonner-toaster] [data-sonner-toast][data-type='warning'] { box-shadow: inset 4px 0 0 hsl(var(--app-warning)), var(--app-shadow-md); }
-[data-sonner-toaster] [data-sonner-toast][data-type='error'] { box-shadow: inset 4px 0 0 hsl(var(--app-danger)), var(--app-shadow-md); }
-[data-sonner-toaster] [data-sonner-toast][data-type='success'] [data-icon] { color: hsl(var(--app-alert-icon-success)); }
-[data-sonner-toaster] [data-sonner-toast][data-type='info'] [data-icon] { color: hsl(var(--app-alert-icon-info)); }
-[data-sonner-toaster] [data-sonner-toast][data-type='warning'] [data-icon] { color: hsl(var(--app-alert-icon-warning)); }
-[data-sonner-toaster] [data-sonner-toast][data-type='error'] [data-icon] { color: hsl(var(--app-alert-icon-danger)); }
+/* Relieve: superficie de tarjeta teñida desde la barra de su tono, icono en ficha y sombra de lo que flota.
+   `html:root` iguala el peso de los estilos propios de la librería. */
+html:root [data-sonner-toaster] [data-sonner-toast][data-type] {
+  --app-toast-tono: hsl(var(--app-primary));
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid color-mix(in oklab, var(--app-toast-tono) 38%, hsl(var(--app-card-bg)));
+  border-radius: var(--app-radius-lg);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--app-toast-tono) 16%, hsl(var(--app-card-bg))), hsl(var(--app-card-bg)) 62%);
+  color: hsl(var(--app-foreground));
+  box-shadow: inset 4px 0 0 var(--app-toast-tono), var(--app-rel-sombra-flota);
+}
+html:root [data-sonner-toaster] [data-sonner-toast][data-type='success'] { --app-toast-tono: hsl(var(--app-success)); }
+html:root [data-sonner-toaster] [data-sonner-toast][data-type='info'] { --app-toast-tono: hsl(var(--app-info)); }
+html:root [data-sonner-toaster] [data-sonner-toast][data-type='warning'] { --app-toast-tono: hsl(var(--app-warning)); }
+html:root [data-sonner-toaster] [data-sonner-toast][data-type='error'] { --app-toast-tono: hsl(var(--app-danger)); }
+html:root [data-sonner-toaster] [data-sonner-toast] [data-icon] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: var(--app-radius-full);
+  background-color: color-mix(in oklab, var(--app-toast-tono) 18%, hsl(var(--app-card-bg)));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-toast-tono) 32%, transparent), var(--app-rel-sombra-1);
+  color: color-mix(in oklab, var(--app-toast-tono) 70%, hsl(var(--app-foreground)));
+}
+html:root [data-sonner-toaster] [data-sonner-toast] [data-icon] > * { margin: 0; }
+html:root [data-sonner-toaster] [data-sonner-toast] [data-title] {
+  color: hsl(var(--app-foreground));
+  font-weight: 600;
+}
+html:root [data-sonner-toaster] [data-sonner-toast] [data-description] {
+  color: color-mix(in oklab, hsl(var(--app-foreground)) 76%, hsl(var(--app-card-bg)));
+}
+html:root [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+  border: 1px solid var(--app-rel-borde);
+  background: hsl(var(--app-card-bg));
+  color: hsl(var(--app-foreground));
+  box-shadow: var(--app-rel-sombra-2);
+}
+html:root [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
+  border-color: var(--app-toast-tono);
+}
 
 /* ============================================================================
    Scrollbars finos en toda la app.

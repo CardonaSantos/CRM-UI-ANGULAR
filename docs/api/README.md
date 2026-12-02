@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `7ea8e04 refactorizacion cliente #3 — contactos adicionales del cliente (tabla, rutas y alta con contactos)`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `52236df refactorizacion cliente #4 — la ficha trae la cuenta PPPoE vigente (usuario y estado, sin credenciales)`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).

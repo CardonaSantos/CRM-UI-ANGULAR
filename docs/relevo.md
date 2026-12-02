@@ -6,11 +6,12 @@
 ## Mensaje para abrir el siguiente chat
 
 ```
-Lee docs/relevo.md y las guías que indica. El módulo 8 (Clientes) está construido y pendiente de que
-pruebe la ficha contra el servidor real; atiende primero lo que el dueño te diga de esa prueba. Si no
-hay pendientes, seguimos con el módulo 9 (Tickets) de docs/checklist-modulos.md, trabajando igual: primero
-git fetch y revisar el módulo en el código más reciente de ../SERVER_CRM_NOVA, decir rutas, pantallas,
-piezas del kit que faltan y decisiones, y esperar el visto bueno antes de escribir código.
+Lee docs/relevo.md (en especial §2) y las guías que indica. El módulo 8 (Clientes) y la estética
+«Relieve» del kit están aprobados y comiteados. Sigue el módulo 9 (Tickets): el plan y las
+decisiones abiertas están en docs/checklist-modulos.md §9. Primero git fetch en ../SERVER_CRM_NOVA
+(solo lectura), confirma que el plan sigue vigente y espera mi visto bueno antes de escribir código.
+Commits y push solo cuando yo lo pida; en el servidor nada a main y solo con mi autorización por
+cada cambio, mostrando el diff antes.
 ```
 
 ## 1. Qué leer, en orden
@@ -38,19 +39,26 @@ piezas del kit que faltan y decisiones, y esperar el visto bueno antes de escrib
 | **Módulo 5, Zonas de facturación** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 6, Usuarios y perfil** | ✅ 1-dic, revisado por el dueño (con `app-image-crop-dialog`: toda imagen se encuadra antes de subir). Falta probarlo contra el servidor real |
 | **Módulo 7, Empresa** | ✅ 1-dic, revisado por el dueño (commit `e91a0ec`). Falta probarlo contra el servidor real |
-| **Módulo 8, Clientes** | ✅ 2-dic construido (8a lista, 8b alta/edición, 8c ficha), subido a las ramas. Pendiente: que el dueño lo pruebe contra el servidor real y lo apruebe. Detalle en §2.1 |
+| **Módulo 8, Clientes** | ✅ 2-dic construido (8a lista, 8b alta/edición, 8c ficha), subido a las ramas y **aprobado por el dueño** (2-dic). Detalle en §2.1 |
+| **Estética «Relieve» del kit** | ✅ 2-dic, aprobada por el dueño en las páginas y comiteada (patrones §7). Detalle en §2.0 |
 | **Confirmar antes de guardar** | ✔ 1-dic: todo alta y edición pide un diálogo (`confirmCreate` / `confirmSave` del kit) después de validar y antes de enviar; sin cambios no se pregunta. Aplicado a clientes, planes, servicios, usuarios, empresa, zonas y perfil. Los diálogos de catálogo simple (sectores, etiquetas, soluciones, tipos) usan su botón «Guardar» como confirmación |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control; ambas se mueven juntas y se suben solo cuando el dueño lo pide. UI en `origin/main` y `origin/checkpoints` (2-dic, módulo 8 completo; ver `git log`).
 Servidor revisado: `refactorizaciones-hexagonales` y `checkpoints-refactorizaciones` en `52236df` (`cliente #4`: la ficha trae `cuentaPppoe`, sin migración; el dueño debe reiniciar su servidor local). Antes: `cliente #1` amplía `customer-to-table`, `#2` busca por DPI e id, `#3` agrega contactos adicionales (migración `prisma migrate deploy`), `zona-facturacion #6`, contraseñas (`#7`, `cobranza #4`). Todos autorizados uno a uno y subidos solo a esas dos ramas; `main` del servidor (`108c6ef`) no se toca nunca.
 La rama `checkpoints-refactorizaciones` **local** está atrasada: mirar siempre `origin/`.
+El commit de «Relieve» (2-dic) está en `main` y `checkpoints` locales: comprobar con `git status -sb` si ya se subió. El servidor no cambió.
 El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y por qué, solo en la rama que corresponda y nunca en `main`.
+
+### 2.0 Estética «Relieve» (2-dic)
+
+**Dónde está:** `libs/app/src/theme/app-relieve{,-controls,-data,-ambiente}.css` (importados en `apps/crm/src/styles.css`), avisos emergentes en `app-theme.css`, tema de gráficas en `app-chart.ts`. Reglas en patrones §7.
+**Pendiente:** (1) fuente: se recomendó **Inter** en lugar de IBM Plex Sans Condensed (dejando Plex Mono), ofreciendo antes un comparador en `/_design`; el dueño no ha decidido; (2) la prueba `ux.spec.ts` «el menú ilumina…» no simula la API: con el servidor del dueño encendido la sesión falsa recibe 401 y falla a ratos; (3) «IP» en la lista de clientes y «Tipo de pago» en la ficha salen en blanco en vez de «—»; (4) sin probar en un equipo modesto (el vidrio es lo que más puede costar); (5) ECharts no tiene activado el gráfico de pastel.
 
 ### 2.1 Módulo 8, Clientes: qué hay y qué falta
 
 **Hecho (2-dic):** lista con KPIs y filtros en la URL; alta y edición por secciones con contactos adicionales y confirmación antes de guardar; ficha `/clientes/:id?tab=` con tarjeta de resumen, avisos (eliminado, excluido del corte) y pestañas Resumen (ubicación con mapa satélite y atajos a Google Maps), Facturas (tabla con saldo), Tickets (tabla + panel lateral ancho con toda la actividad: cambios y comentarios con imágenes en miniatura, desde `GET /ticket-soporte/:id/actividad`), Red (IP y cuenta PPPoE, solo lectura; Wi-Fi oculto con ojo), Archivos (galería con carrusel y pantalla completa), Historial y Comunicaciones (ocultos al técnico). Acciones de la ficha: Editar, Generar factura (año en selector, un mes o rango), Excluir/Incluir en el corte. **Eliminar vive solo en la pantalla de editar** (y en el menú «⋯» de la lista).
-**Falta:** (1) probar todo contra el servidor real (todo se verificó con respuestas simuladas); (2) crear contrato y documento: depende de instalaciones y plantillas; (3) subir y quitar archivos del cliente; (4) registrar pago: es del módulo Facturas; (5) servidor, con autorización por cambio: el texto de actividad del ticket trae ids de técnico en vez de nombres, y `ActualizarClienteDto` hereda `contactos` y lo ignora (`cliente #5`); (6) pulido visual del kit (animaciones, estilo), aplazado por decisión del dueño; (7) mapa interactivo o rutas dentro de la app: `@angular/google-maps` + llave (K16).
-**Sin verificar:** el mapa dibujando (el entorno de pruebas no llega a Google), pantalla completa de la galería, imágenes reales del CDN, la consulta de PPPoE y la actividad del ticket contra datos reales, y `npm run e2e` tras los últimos cambios del kit (el puerto 4200 estaba ocupado por el servidor del dueño).
+**Falta:** (1) comprobar lo de «Sin verificar» (mis pruebas usaron respuestas simuladas); (2) crear contrato y documento: depende de instalaciones y plantillas; (3) subir y quitar archivos del cliente; (4) registrar pago: es del módulo Facturas; (5) servidor, con autorización por cambio: el texto de actividad del ticket trae ids de técnico en vez de nombres, y `ActualizarClienteDto` hereda `contactos` y lo ignora (`cliente #5`); (6) mapa interactivo o rutas dentro de la app: `@angular/google-maps` + llave (K16).
+**Sin verificar:** el mapa dibujando (el entorno de pruebas no llega a Google), pantalla completa de la galería, imágenes reales del CDN, la consulta de PPPoE y la actividad del ticket contra datos reales.
 
 ### 2.2 Convenciones decididas (resumen; el detalle está en las guías)
 
@@ -156,6 +164,8 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Clientes por ubicación: con decenas de sectores la gráfica crece demasiado; quizá tabla.
 - Enlaces del dashboard a módulos sin migrar caen en la página "pendiente".
 - Módulo 8: comprobar que `/clientes?estadoCobranza=` excluye desinstalados como el dashboard.
+- Relieve: sin probar en un equipo modesto (el vidrio de la barra y los paneles es lo que más puede costar). El kit no activa gráficas de pastel en ECharts.
+- Lista de clientes («IP») y ficha («Tipo de pago»): un dato vacío sale en blanco en vez de «—».
 - `app-data-table` todavía reemplaza los datos por el error si falla una actualización; mide más de 250 líneas.
 - Bundle inicial ≈930 kB: sobre el aviso de 800 kB (error en 1.2 MB).
 - `eventos-tiempo-real.md` del servidor dice que Socket.IO reintenta tras rechazar el handshake; no lo hace (corregir allá).
