@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import {
+  AppConfirm,
+  confirmCreate,
   AppContainer,
   AppFormActions,
   AppNavigationHistory,
@@ -35,6 +37,7 @@ export class UsuarioCreatePage {
   private readonly router = inject(Router);
   private readonly history = inject(AppNavigationHistory);
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   protected readonly crear = injectCrearUsuario();
 
   protected readonly lista = LISTA;
@@ -56,6 +59,8 @@ export class UsuarioCreatePage {
     event.preventDefault();
     const { f, model } = this.formulario;
     void submit(f, async () => {
+      const ok = await confirmCreate(this.confirm, `el usuario «${model().nombre.trim()}»`, { confirmLabel: 'Crear usuario' });
+      if (!ok) return undefined;
       try {
         await this.crear.mutateAsync(usuarioBody(model()));
       } catch (error) {

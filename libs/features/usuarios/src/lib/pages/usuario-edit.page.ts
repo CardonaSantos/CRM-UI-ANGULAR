@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import { lucideKeyRound, lucideTrash2, lucideUndo2, lucideUserCheck, lucideUserX } from '@ng-icons/lucide';
 import {
+  AppConfirm,
+  confirmSave,
   AppAlert,
   AppAvatar,
   AppBadge,
@@ -119,6 +121,7 @@ export class UsuarioEditPage {
   private readonly router = inject(Router);
   private readonly history = inject(AppNavigationHistory);
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   protected readonly actualizar = injectActualizarUsuario();
   protected readonly accionesUsuario = injectUsuarioAcciones();
   private readonly puedeEditar = inject(Authorization).can(CRM_PERMISSION.USUARIOS_EDITAR);
@@ -201,6 +204,7 @@ export class UsuarioEditPage {
       if (!original || this.soloLectura()) return undefined;
       const cambios = usuarioCambios(original, model());
       if (Object.keys(cambios).length) {
+        if (!(await confirmSave(this.confirm, `del usuario «${original.nombre}»`))) return undefined;
         try {
           await this.actualizar.mutateAsync({ id: original.id, cambios });
         } catch (error) {

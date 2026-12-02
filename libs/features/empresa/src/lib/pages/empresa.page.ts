@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
 import { submit } from '@angular/forms/signals';
 import {
+  AppConfirm,
+  confirmSave,
   AppAlert,
   AppDataReady,
   AppDataState,
@@ -43,6 +45,7 @@ import { empresaCambios, empresaForm, empresaValue } from '../ui/empresa-form';
 })
 export class EmpresaPage {
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   protected readonly empresa = injectEmpresa();
   protected readonly actualizar = injectActualizarEmpresa();
   protected readonly soloLectura = !inject(Authorization).can(CRM_PERMISSION.EMPRESA_EDITAR);
@@ -82,6 +85,7 @@ export class EmpresaPage {
         this.toast.info('No hay cambios que guardar');
         return undefined;
       }
+      if (!(await confirmSave(this.confirm, 'de los datos de la empresa'))) return undefined;
       try {
         const guardada = await this.actualizar.mutateAsync(cambios);
         this.original = guardada;

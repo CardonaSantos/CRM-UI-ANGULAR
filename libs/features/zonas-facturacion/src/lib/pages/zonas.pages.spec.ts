@@ -6,7 +6,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideIcons } from '@ng-icons/core';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
-import { KIT_ICONS } from '@nova/app';
+import { KIT_ICONS, AppConfirm } from '@nova/app';
 import { CRM_PERMISSION, ROLE_PERMISSIONS, RolUsuario } from '@nova/core/auth';
 import { API_BASE_URL } from '@nova/core/http';
 import type { ZonaFacturacion } from '../data-access/zonas.models';
@@ -48,8 +48,10 @@ const ZONA: ZonaFacturacion = {
 
 describe('Facturación por zona', () => {
   let http: HttpTestingController;
+  const confirmar = vi.fn(() => Promise.resolve(true));
 
   beforeEach(() => {
+    confirmar.mockClear();
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
@@ -65,6 +67,7 @@ describe('Facturación por zona', () => {
         provideIcons(KIT_ICONS),
         provideTanStackQuery(() => new QueryClient({ defaultOptions: { queries: { retry: false } } })),
         { provide: API_BASE_URL, useValue: '/api' },
+        { provide: AppConfirm, useValue: { ask: confirmar } },
       ],
     });
     http = TestBed.inject(HttpTestingController);

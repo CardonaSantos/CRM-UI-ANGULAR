@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import {
+  AppConfirm,
+  confirmCreate,
   AppContainer,
   AppFormActions,
   AppNavigationHistory,
@@ -39,6 +41,7 @@ export class ServicioCreatePage {
   private readonly router = inject(Router);
   private readonly history = inject(AppNavigationHistory);
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   protected readonly crear = injectCrearServicio();
 
   protected readonly lista = LISTA;
@@ -60,6 +63,8 @@ export class ServicioCreatePage {
     event.preventDefault();
     const { f, model } = this.formulario;
     void submit(f, async () => {
+      const ok = await confirmCreate(this.confirm, `el servicio «${model().nombre.trim()}»`, { confirmLabel: 'Crear servicio' });
+      if (!ok) return undefined;
       try {
         await this.crear.mutateAsync(servicioBody(model()));
       } catch (error) {

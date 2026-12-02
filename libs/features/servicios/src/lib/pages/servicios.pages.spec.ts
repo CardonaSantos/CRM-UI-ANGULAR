@@ -6,7 +6,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideIcons } from '@ng-icons/core';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
-import { KIT_ICONS } from '@nova/app';
+import { KIT_ICONS, AppConfirm } from '@nova/app';
 import { API_BASE_URL } from '@nova/core/http';
 import type { PlanInternetDetalle, ServicioAdicional } from '../data-access/servicios.models';
 import { SERVICIOS_ROUTES } from '../servicios.routes';
@@ -50,8 +50,10 @@ const SERVICIO: ServicioAdicional = {
 
 describe('Servicios', () => {
   let http: HttpTestingController;
+  const confirmar = vi.fn(() => Promise.resolve(true));
 
   beforeEach(() => {
+    confirmar.mockClear();
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
@@ -67,6 +69,7 @@ describe('Servicios', () => {
         provideIcons(KIT_ICONS),
         provideTanStackQuery(() => new QueryClient({ defaultOptions: { queries: { retry: false } } })),
         { provide: API_BASE_URL, useValue: '/api' },
+        { provide: AppConfirm, useValue: { ask: confirmar } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -111,6 +114,22 @@ describe('Servicios', () => {
     const peticion = http.expectOne((r) => r.method === 'PATCH');
     expect(peticion.request.url).toBe('/api/servicio-internet/7');
     expect(peticion.request.body).toEqual({ nombre: 'Hogar 25' });
+  });
+
+  it('si no se confirma, la edición no envía nada', async () => {
+    confirmar.mockResolvedValueOnce(false);
+    const harness = await abrir('/servicios/internet/7/editar');
+    http.expectOne('/api/servicio-internet/7').flush(PLAN);
+    await harness.fixture.whenStable();
+    const el = harness.routeNativeElement as HTMLElement;
+    const nombre = el.querySelector('#plan-nombre') as HTMLInputElement;
+    nombre.value = 'Hogar 25';
+    nombre.dispatchEvent(new Event('input'));
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(confirmar).toHaveBeenCalledOnce();
+    expect(http.match((r) => r.method === 'PATCH')).toHaveLength(0);
   });
 
   it('el alta omite lo vacío', () => {

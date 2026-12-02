@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import {
   AppAlert,
   AppConfirm,
+  confirmSave,
   AppDataReady,
   AppDataState,
   AppFormActions,
@@ -187,11 +188,7 @@ export class ClienteEditPage {
         this.volver();
         return undefined;
       }
-      const ok = await this.confirm.ask({
-        title: `¿Guardar los cambios de ${this.titulo()}?`,
-        description: 'Se actualizarán los datos del cliente.',
-        confirmLabel: 'Guardar cambios',
-      });
+      const ok = await confirmSave(this.confirm, `del cliente «${this.titulo()}»`);
       if (!ok) return undefined;
       try {
         await this.actualizar.mutateAsync({ id: original.id, cambios });

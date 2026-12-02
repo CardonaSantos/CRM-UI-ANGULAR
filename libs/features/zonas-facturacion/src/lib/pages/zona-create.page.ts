@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import {
+  AppConfirm,
+  confirmCreate,
   AppContainer,
   AppFormActions,
   AppNavigationHistory,
@@ -35,6 +37,7 @@ export class ZonaCreatePage {
   private readonly router = inject(Router);
   private readonly history = inject(AppNavigationHistory);
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   protected readonly crear = injectCrearZona();
 
   protected readonly lista = LISTA;
@@ -56,6 +59,8 @@ export class ZonaCreatePage {
     event.preventDefault();
     const { f, model } = this.formulario;
     void submit(f, async () => {
+      const ok = await confirmCreate(this.confirm, `la zona «${model().nombre.trim()}»`, { confirmLabel: 'Crear zona' });
+      if (!ok) return undefined;
       try {
         await this.crear.mutateAsync(zonaBody(model()));
       } catch (error) {

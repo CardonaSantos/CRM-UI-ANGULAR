@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, nu
 import { FormField, submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import {
+  AppConfirm,
+  confirmSave,
   AppContainer,
   AppDataReady,
   AppDataState,
@@ -64,6 +66,7 @@ export class ServicioEditPage {
   private readonly router = inject(Router);
   private readonly history = inject(AppNavigationHistory);
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   protected readonly actualizar = injectActualizarServicio();
 
   /** `:id` de la ruta. */
@@ -111,6 +114,7 @@ export class ServicioEditPage {
       if (!original) return undefined;
       const cambios = servicioCambios(original, model());
       if (Object.keys(cambios).length) {
+        if (!(await confirmSave(this.confirm, `del servicio «${original.nombre}»`))) return undefined;
         try {
           await this.actualizar.mutateAsync({ id: original.id, cambios });
         } catch (error) {

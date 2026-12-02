@@ -36,6 +36,7 @@ export * from './lib/surfaces/app-tabs';
 export * from './lib/overlay/app-drawer';
 export * from './lib/overlay/app-dialog';
 export * from './lib/overlay/app-confirm';
+export * from './lib/overlay/confirm-save';
 export type { AppPromptOptions, AppReasonOptions } from './lib/overlay/app-prompt';
 export * from './lib/overlay/app-popover';
 export * from './lib/overlay/app-tooltip';

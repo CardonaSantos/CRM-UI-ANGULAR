@@ -6,7 +6,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideIcons } from '@ng-icons/core';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
-import { KIT_ICONS } from '@nova/app';
+import { KIT_ICONS, AppConfirm } from '@nova/app';
 import { AuthStore, CRM_PERMISSION, ROLE_PERMISSIONS, RolUsuario } from '@nova/core/auth';
 import { API_BASE_URL } from '@nova/core/http';
 import type { Empresa } from '../data-access/empresa.models';
@@ -37,12 +37,14 @@ const token = (rol: RolUsuario) =>
 
 describe('Empresa', () => {
   let http: HttpTestingController;
+  const confirmar = vi.fn(() => Promise.resolve(true));
 
   function entrar(rol: RolUsuario) {
     TestBed.inject(AuthStore).setSession({ access_token: token(rol), refresh_token: 'r1', expires_in: 1200 });
   }
 
   beforeEach(() => {
+    confirmar.mockClear();
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
@@ -58,6 +60,7 @@ describe('Empresa', () => {
         provideIcons(KIT_ICONS),
         provideTanStackQuery(() => new QueryClient({ defaultOptions: { queries: { retry: false } } })),
         { provide: API_BASE_URL, useValue: '/api' },
+        { provide: AppConfirm, useValue: { ask: confirmar } },
       ],
     });
     http = TestBed.inject(HttpTestingController);

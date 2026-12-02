@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import {
   AppAlert,
   AppConfirm,
+  confirmCreate,
   AppFormActions,
   AppNavigationHistory,
   AppPage,
@@ -103,8 +104,7 @@ export class ClienteCreatePage {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     void submit(this.f, async () => {
-      const ok = await this.confirm.ask({
-        title: `¿Crear a ${this.model().nombre.trim()}?`,
+      const ok = await confirmCreate(this.confirm, `el cliente «${this.model().nombre.trim()}»`, {
         description: 'Se emitirá su primera factura con el plan elegido.',
         confirmLabel: 'Crear cliente',
       });

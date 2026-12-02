@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, nu
 import { submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import {
+  AppConfirm,
+  confirmSave,
   AppButton,
   AppDataReady,
   AppDataState,
@@ -79,6 +81,7 @@ export class ZonaEditPage {
   private readonly router = inject(Router);
   private readonly history = inject(AppNavigationHistory);
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   protected readonly actualizar = injectActualizarZona();
   protected readonly puedeCortar = inject(Authorization).can(CRM_PERMISSION.FACTURACION_ZONA_CORTE);
 
@@ -131,6 +134,7 @@ export class ZonaEditPage {
       if (!original) return undefined;
       const cambios = zonaCambios(original, model());
       if (Object.keys(cambios).length) {
+        if (!(await confirmSave(this.confirm, `de la zona «${original.nombre}»`))) return undefined;
         try {
           await this.actualizar.mutateAsync({ id: original.id, cambios });
         } catch (error) {

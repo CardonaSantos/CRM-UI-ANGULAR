@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormField, form, maxLength, submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import {
+  AppConfirm,
+  confirmCreate,
   AppContainer,
   AppField,
   AppFormActions,
@@ -49,6 +51,7 @@ export class PlanCreatePage {
   private readonly router = inject(Router);
   private readonly history = inject(AppNavigationHistory);
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   protected readonly crear = injectCrearPlan();
 
   protected readonly lista = LISTA;
@@ -76,6 +79,8 @@ export class PlanCreatePage {
   protected onSubmit(event: Event): void {
     event.preventDefault();
     void submit(this.f, async () => {
+      const ok = await confirmCreate(this.confirm, `el plan «${this.model().nombre.trim()}»`, { confirmLabel: 'Crear plan' });
+      if (!ok) return undefined;
       try {
         await this.crear.mutateAsync(planBody(this.model()));
       } catch (error) {

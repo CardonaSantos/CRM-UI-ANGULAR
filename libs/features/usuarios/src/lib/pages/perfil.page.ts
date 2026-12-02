@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
 import { submit } from '@angular/forms/signals';
 import {
+  AppConfirm,
+  confirmSave,
   AppAlert,
   AppAppearancePanel,
   AppDataReady,
@@ -86,6 +88,7 @@ const TABS = ['datos', 'apariencia', 'sesiones'] as const;
 })
 export class PerfilPage {
   private readonly toast = inject(AppToast);
+  private readonly confirm = inject(AppConfirm);
   private readonly cambiarMiContrasena = injectCambiarMiContrasena();
   protected readonly perfil = injectMiPerfil();
   protected readonly actualizar = injectActualizarMiPerfil();
@@ -133,6 +136,7 @@ export class PerfilPage {
       if (!original) return undefined;
       const cambios = perfilCambios(original, model());
       if (!Object.keys(cambios).length) return undefined;
+      if (!(await confirmSave(this.confirm, 'de tu perfil'))) return undefined;
       try {
         await this.actualizar.mutateAsync(cambios);
       } catch (error) {
