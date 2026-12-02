@@ -16,7 +16,6 @@ import {
   ESTADOS_CLIENTE,
   ESTADOS_COBRANZA,
   type ClientesQuery,
-  type CuentaPppoe,
 } from '../data-access/clientes.models';
 
 /** Lo que filtran estos controles; el resto de la consulta (página, búsqueda) no es de ellos. */
@@ -39,10 +38,7 @@ export type ClienteFiltro = Pick<
 const aOpciones = (lista: readonly { id: number; nombre: string }[] | undefined) =>
   (lista ?? []).map((x) => ({ value: x.id, label: x.nombre }));
 
-const PPPOE_OPCIONES: { value: CuentaPppoe; label: string }[] = CUENTA_PPPOE.map((value) => ({
-  value,
-  label: value === 'CON_CUENTA' ? 'Con cuenta PPPoE' : 'Sin cuenta PPPoE',
-}));
+const PPPOE_OPCIONES = CUENTA_PPPOE.map((value) => ({ value, label: value === 'CON_CUENTA' ? 'Con cuenta PPPoE' : 'Sin cuenta PPPoE' }));
 
 /** Los filtros de sí/no se eligen como texto: `false` no cabe en un combo que usa `null` por «sin elegir». */
 const SALDO_OPCIONES = [
@@ -56,85 +52,78 @@ const CORTE_OPCIONES = [
 const aTexto = (valor: boolean | null | undefined, si: string, no: string) => (valor === true ? si : valor === false ? no : null);
 
 /**
- * Ubicación, zona, plan, router, asesor, estado, cobranza, saldo, corte y PPPoE.
+ * Una sola fila con lo que más se usa: departamento, municipio, sector, estado, cobranza y zona.
+ * Plan, router, asesor, saldo, exclusión del corte y PPPoE están en «Más filtros».
  * Al cambiar el departamento se limpia el municipio, y al cambiar éste, el sector.
  */
 @Component({
   selector: 'nv-cliente-filtros',
   imports: [AppCombobox, AppButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex min-w-0 flex-1 flex-wrap items-end gap-3' },
+  host: { class: 'flex min-w-0 flex-1 flex-col gap-2' },
   template: `
-    <app-combobox
-      class="md:w-52"
-      inputId="filtro-zona"
-      placeholder="Zona de facturación"
-      [options]="zonaOptions()"
-      [loading]="zonas.isLoading()"
-      [value]="value().zonaId ?? null"
-      (valueChange)="cambiar({ zonaId: $event })"
-    />
-    <app-combobox
-      class="md:w-48"
-      inputId="filtro-estado"
-      placeholder="Estado del servicio"
-      [options]="estados"
-      [value]="value().estado ?? null"
-      (valueChange)="cambiar({ estado: $event })"
-    />
-    <app-combobox
-      class="md:w-48"
-      inputId="filtro-cobranza"
-      placeholder="Cobranza"
-      [options]="cobranzas"
-      [value]="value().estadoCobranza ?? null"
-      (valueChange)="cambiar({ estadoCobranza: $event })"
-    />
-    <app-combobox
-      class="md:w-52"
-      inputId="filtro-saldo"
-      placeholder="Saldo"
-      [options]="saldoOpciones"
-      [value]="saldo()"
-      (valueChange)="cambiar({ conSaldo: $event === null ? null : $event === 'CON' })"
-    />
-    <app-button variant="outline" leftIcon="lucideSlidersHorizontal" (click)="mas.set(!mas())">
-      {{ mas() ? 'Menos filtros' : 'Más filtros' }}{{ extrasActivos() ? ' (' + extrasActivos() + ')' : '' }}
-    </app-button>
+    <div class="flex flex-wrap items-center gap-2">
+      <app-combobox
+        class="min-w-36 flex-1"
+        inputId="filtro-departamento"
+        placeholder="Departamento"
+        [options]="departamentoOptions()"
+        [loading]="departamentos.isLoading()"
+        [value]="value().departamentoId ?? null"
+        (valueChange)="cambiar({ departamentoId: $event, municipioId: null, sectorId: null })"
+      />
+      <app-combobox
+        class="min-w-36 flex-1"
+        inputId="filtro-municipio"
+        placeholder="Municipio"
+        [disabled]="!value().departamentoId"
+        [options]="municipioOptions()"
+        [loading]="municipios.isLoading()"
+        [value]="value().municipioId ?? null"
+        (valueChange)="cambiar({ municipioId: $event, sectorId: null })"
+      />
+      <app-combobox
+        class="min-w-36 flex-1"
+        inputId="filtro-sector"
+        placeholder="Sector"
+        [options]="sectorOptions()"
+        [loading]="sectores.isLoading()"
+        [value]="value().sectorId ?? null"
+        (valueChange)="cambiar({ sectorId: $event })"
+      />
+      <app-combobox
+        class="min-w-36 flex-1"
+        inputId="filtro-estado"
+        placeholder="Estado"
+        [options]="estados"
+        [value]="value().estado ?? null"
+        (valueChange)="cambiar({ estado: $event })"
+      />
+      <app-combobox
+        class="min-w-36 flex-1"
+        inputId="filtro-cobranza"
+        placeholder="Cobranza"
+        [options]="cobranzas"
+        [value]="value().estadoCobranza ?? null"
+        (valueChange)="cambiar({ estadoCobranza: $event })"
+      />
+      <app-combobox
+        class="min-w-36 flex-1"
+        inputId="filtro-zona"
+        placeholder="Zona de facturación"
+        [options]="zonaOptions()"
+        [loading]="zonas.isLoading()"
+        [value]="value().zonaId ?? null"
+        (valueChange)="cambiar({ zonaId: $event })"
+      />
+      <app-button variant="outline" leftIcon="lucideSlidersHorizontal" (click)="mas.set(!mas())">
+        {{ mas() ? 'Menos filtros' : 'Más filtros' }}{{ extrasActivos() ? ' (' + extrasActivos() + ')' : '' }}
+      </app-button>
+    </div>
     @if (mas()) {
-      <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="flex flex-wrap items-center gap-2">
         <app-combobox
-          inputId="filtro-departamento"
-          placeholder="Departamento"
-          [options]="departamentoOptions()"
-          [loading]="departamentos.isLoading()"
-          [value]="value().departamentoId ?? null"
-          (valueChange)="
-            cambiar({
-              departamentoId: $event,
-              municipioId: null,
-              sectorId: null,
-            })
-          "
-        />
-        <app-combobox
-          inputId="filtro-municipio"
-          placeholder="Municipio"
-          [disabled]="!value().departamentoId"
-          [options]="municipioOptions()"
-          [loading]="municipios.isLoading()"
-          [value]="value().municipioId ?? null"
-          (valueChange)="cambiar({ municipioId: $event, sectorId: null })"
-        />
-        <app-combobox
-          inputId="filtro-sector"
-          placeholder="Sector"
-          [options]="sectorOptions()"
-          [loading]="sectores.isLoading()"
-          [value]="value().sectorId ?? null"
-          (valueChange)="cambiar({ sectorId: $event })"
-        />
-        <app-combobox
+          class="min-w-36 flex-1"
           inputId="filtro-plan"
           placeholder="Plan"
           [options]="planOptions()"
@@ -143,6 +132,7 @@ const aTexto = (valor: boolean | null | undefined, si: string, no: string) => (v
           (valueChange)="cambiar({ servicioInternetId: $event })"
         />
         <app-combobox
+          class="min-w-36 flex-1"
           inputId="filtro-router"
           placeholder="Router"
           [options]="routerOptions()"
@@ -151,6 +141,7 @@ const aTexto = (valor: boolean | null | undefined, si: string, no: string) => (v
           (valueChange)="cambiar({ routerId: $event })"
         />
         <app-combobox
+          class="min-w-36 flex-1"
           inputId="filtro-asesor"
           placeholder="Asesor"
           [options]="asesorOptions()"
@@ -159,6 +150,15 @@ const aTexto = (valor: boolean | null | undefined, si: string, no: string) => (v
           (valueChange)="cambiar({ asesorId: $event })"
         />
         <app-combobox
+          class="min-w-36 flex-1"
+          inputId="filtro-saldo"
+          placeholder="Saldo"
+          [options]="saldoOpciones"
+          [value]="saldo()"
+          (valueChange)="cambiar({ conSaldo: $event === null ? null : $event === 'CON' })"
+        />
+        <app-combobox
+          class="min-w-36 flex-1"
           inputId="filtro-corte"
           placeholder="Exclusión del corte"
           [options]="corteOpciones"
@@ -166,6 +166,7 @@ const aTexto = (valor: boolean | null | undefined, si: string, no: string) => (v
           (valueChange)="cambiar({ excluidoCorte: $event === null ? null : $event === 'SI' })"
         />
         <app-combobox
+          class="min-w-36 flex-1"
           inputId="filtro-pppoe"
           placeholder="Cuenta PPPoE"
           [options]="pppoeOpciones"
@@ -196,14 +197,8 @@ export class ClienteFiltros {
   protected readonly routerOptions = computed(() => aOpciones(this.routers.data()));
   protected readonly asesorOptions = computed(() => aOpciones(this.usuarios.data()));
 
-  protected readonly estados = ESTADOS_CLIENTE.map((value) => ({
-    value,
-    label: ESTADO_CLIENTE[value].label ?? value,
-  }));
-  protected readonly cobranzas = ESTADOS_COBRANZA.map((value) => ({
-    value,
-    label: ESTADO_COBRANZA[value].label ?? value,
-  }));
+  protected readonly estados = ESTADOS_CLIENTE.map((value) => ({ value, label: ESTADO_CLIENTE[value].label ?? value }));
+  protected readonly cobranzas = ESTADOS_COBRANZA.map((value) => ({ value, label: ESTADO_COBRANZA[value].label ?? value }));
   protected readonly pppoeOpciones = PPPOE_OPCIONES;
   protected readonly saldoOpciones = SALDO_OPCIONES;
   protected readonly corteOpciones = CORTE_OPCIONES;
@@ -212,9 +207,8 @@ export class ClienteFiltros {
 
   protected readonly extrasActivos = computed(() => {
     const v = this.value();
-    return [v.departamentoId, v.municipioId, v.sectorId, v.servicioInternetId, v.routerId, v.asesorId, v.excluidoCorte, v.pppoe].filter(
-      (x) => x !== null && x !== undefined,
-    ).length;
+    return [v.servicioInternetId, v.routerId, v.asesorId, v.conSaldo, v.excluidoCorte, v.pppoe].filter((x) => x !== null && x !== undefined)
+      .length;
   });
   /** Abierto si ya hay algo elegido ahí (por ejemplo, al llegar desde un enlace); luego, a gusto del usuario. */
   protected readonly mas = linkedSignal(() => this.extrasActivos() > 0);

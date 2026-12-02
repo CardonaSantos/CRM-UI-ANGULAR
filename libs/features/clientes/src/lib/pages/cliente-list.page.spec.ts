@@ -128,7 +128,7 @@ describe('Clientes: lista', () => {
     const encabezados = [...el.querySelectorAll('th')].map((th) => th.textContent?.trim());
     for (const visible of ['Cliente', 'Teléfono', 'Zona', 'Plan', 'IP', 'Estado', 'Cobranza', 'Saldo'])
       expect(encabezados).toContain(visible);
-    for (const oculta of ['Router', 'Cuenta PPPoE', 'Día de corte', 'Asesor', 'DPI']) expect(encabezados).not.toContain(oculta);
+    for (const oculta of ['ID', 'Router', 'Cuenta PPPoE', 'Día de corte', 'Asesor', 'DPI']) expect(encabezados).not.toContain(oculta);
     expect(el.textContent).toContain('Ana Pérez');
     expect(el.textContent).toContain('Moroso');
     expect(el.textContent).toMatch(/Q\s?250\.00/);

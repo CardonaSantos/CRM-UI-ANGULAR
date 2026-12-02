@@ -27,6 +27,7 @@ export function clienteColumns(acciones: (cliente: Cliente) => readonly AppMenuI
   const sin = { sortable: false };
 
   return [
+    texto('id', 'ID', (c) => String(c.id), { hidden: true, priority: 3 }),
     texto('nombre', 'Cliente', (c) => c.nombreCompleto, { priority: 1 }),
     texto('telefono', 'Teléfono', (c) => c.telefono),
     texto('zona', 'Zona', (c) => c.facturacionZona?.nombre ?? null, {

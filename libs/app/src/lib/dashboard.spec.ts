@@ -63,7 +63,7 @@ describe('piezas de dashboard', () => {
     expect(el.querySelector('app-stat-group')?.textContent).toContain('—');
     expect(el.querySelectorAll('app-stat-card')[1]?.classList).toContain('xl:col-span-2');
     // La compacta usa menos relleno que la normal.
-    expect(el.querySelector('#chica')?.classList).toContain('p-3');
+    expect(el.querySelector('#chica')?.classList).toContain('px-3');
     expect(el.querySelectorAll('app-stat-card')[1]?.classList).toContain('p-4');
   });
 });

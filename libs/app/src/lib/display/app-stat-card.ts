@@ -17,25 +17,23 @@ import { TONE_SOFT, type AppTone } from '../core/tone';
   host: {
     '[attr.title]': 'null',
     class: '@container relative block min-w-0 rounded-xl border bg-card text-card-foreground shadow-xs',
-    '[class]': "(compact() ? 'p-3 ' : 'p-4 ') + (link() ? 'transition hover:border-primary hover:shadow-md' : '')",
+    '[class]': "(compact() ? 'px-3 py-2 ' : 'p-4 ') + (link() ? 'transition hover:border-primary hover:shadow-md' : '')",
   },
   template: `
     @if (compact()) {
-      <!-- Compacta: icono a la izquierda; título y cifra juntos. Para filas de cifras sobre una lista. -->
-      <div class="flex items-center gap-3">
+      <!-- Compacta, en una sola línea: icono, título y cifra. Para filas de cifras sobre una lista. -->
+      <div class="flex items-center gap-2">
         @if (icon()) {
-          <span class="flex size-8 shrink-0 items-center justify-center rounded-lg" [class]="iconClass()">
-            <ng-icon [name]="icon()!" size="1rem" aria-hidden="true" />
+          <span class="flex size-7 shrink-0 items-center justify-center rounded-md" [class]="iconClass()">
+            <ng-icon [name]="icon()!" size="0.9375rem" aria-hidden="true" />
           </span>
         }
-        <div class="min-w-0">
-          <p class="text-muted-foreground truncate text-xs font-medium">{{ title() }}</p>
-          @if (loading()) {
-            <hlm-skeleton class="bg-skeleton mt-1 h-6 w-16" />
-          } @else {
-            <p class="font-heading text-xl leading-tight font-semibold tabular-nums">{{ display() }}</p>
-          }
-        </div>
+        <p class="text-muted-foreground min-w-0 flex-1 truncate text-xs font-medium">{{ title() }}</p>
+        @if (loading()) {
+          <hlm-skeleton class="bg-skeleton h-5 w-10" />
+        } @else {
+          <p class="font-heading text-lg leading-none font-semibold tabular-nums">{{ display() }}</p>
+        }
       </div>
     } @else {
       <div class="flex items-start justify-between gap-3">

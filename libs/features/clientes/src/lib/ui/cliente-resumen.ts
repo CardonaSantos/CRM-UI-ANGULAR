@@ -22,7 +22,7 @@ import type { ResumenCartera } from '../data-access/clientes.models';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-grid [cols]="{ base: 2, md: 4 }">
+    <app-grid [cols]="{ base: 2, md: 4 }" gap="sm">
       <app-stat-card
         [compact]="true"
         title="Activos"

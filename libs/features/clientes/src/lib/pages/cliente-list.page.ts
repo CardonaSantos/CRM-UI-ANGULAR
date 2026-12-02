@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
 import { lucideScissors, lucideTrash2 } from '@ng-icons/lucide';
-import { AppButton, AppDataTable, AppPage, AppPageFilters, injectUrlList, urlBoolean, urlEnum, urlId } from '@nova/app';
+import { AppButton, AppDataTable, AppPage, injectUrlList, urlBoolean, urlEnum, urlId } from '@nova/app';
 import { CUENTA_PPPOE, ESTADOS_CLIENTE, ESTADOS_COBRANZA, type Cliente, type ClientesQuery } from '../data-access/clientes.models';
 import { injectClientesList } from '../data-access/clientes.queries';
 import { injectClienteAcciones } from '../ui/cliente-acciones';
@@ -12,18 +12,18 @@ import { clienteColumns } from '../ui/cliente.columns';
 /** Lista de clientes: filtros y columnas elegidas por el usuario, con las cifras de la cartera arriba. */
 @Component({
   selector: 'nv-cliente-list-page',
-  imports: [AppPage, AppPageFilters, AppDataTable, AppButton, ClienteFiltros, ClienteResumen],
+  imports: [AppPage, AppDataTable, AppButton, ClienteFiltros, ClienteResumen],
   providers: [provideIcons({ lucideScissors, lucideTrash2 })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page
-      title="Clientes"
-      backLink="/"
-      [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Clientes' }]"
-      [activeFilters]="list.activeFilters()"
-    >
-      <nv-cliente-filtros appPageFilters [value]="list.query()" (changed)="list.patch($event)" />
+    <app-page title="Clientes" backLink="/" [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Clientes' }]">
       <nv-cliente-resumen [resumen]="clientes.data()?.resumen" [cargando]="clientes.isPending()" />
+      <section aria-label="Filtros" class="bg-card flex flex-col gap-2 rounded-xl border p-2 shadow-xs sm:flex-row sm:items-start">
+        <nv-cliente-filtros [value]="list.query()" (changed)="list.patch($event)" />
+        @if (list.activeFilters() > 0) {
+          <app-button variant="ghost" leftIcon="lucideRotateCcw" (click)="list.reset()">Limpiar filtros</app-button>
+        }
+      </section>
       <app-data-table
         [data]="clientes.data()?.data ?? []"
         [columns]="columns"
@@ -36,7 +36,7 @@ import { clienteColumns } from '../ui/cliente.columns';
         (paginationChange)="list.setPagination($event)"
         [searchable]="true"
         searchMode="server"
-        searchPlaceholder="Buscar por nombre, teléfono, IP, sector o dirección…"
+        searchPlaceholder="Buscar por nombre, teléfono, DPI, IP, ID o dirección…"
         [search]="list.search()"
         (searchChange)="list.setSearch($event)"
         [sortable]="false"
