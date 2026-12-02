@@ -19,7 +19,7 @@ import {
 import { AuthStore, Authorization, CRM_PERMISSION, RolUsuario } from '@nova/core/auth';
 import { type ClienteFicha, TICKET_ACTIVO } from '../data-access/clientes.models';
 import { injectClienteFicha, injectGenerarFacturas } from '../data-access/clientes.queries';
-import { type ClienteRef, injectClienteAcciones } from '../ui/cliente-acciones';
+import { injectClienteAcciones } from '../ui/cliente-acciones';
 import { nombreFicha } from '../ui/cliente-ficha-datos';
 import { ClienteFichaResumen } from '../ui/cliente-ficha-resumen';
 import { ClienteTabArchivos } from '../ui/cliente-tab-archivos';
@@ -135,7 +135,7 @@ export class ClienteFichaPage {
     const c = this.ficha.data();
     return c ? nombreFicha(c) : 'Cliente';
   });
-  protected readonly migas = computed(() => [{ label: 'Inicio', link: '/' }, { label: 'Clientes', link: LISTA }, { label: this.titulo() }]);
+  protected readonly migas = computed(() => [{ label: 'Clientes', link: LISTA }, { label: this.titulo() }]);
 
   /** Sin permiso de editar, o con el cliente eliminado, no hay acciones: la ficha solo se consulta. */
   protected readonly acciones = computed<readonly AppPageAction[]>(() => {
@@ -152,13 +152,8 @@ export class ClienteFichaPage {
         hidden: oculto,
         run: () => void this.accionesCliente.alternarCorte(ref),
       },
-      { label: 'Eliminar', icon: 'lucideTrash2', tone: 'danger', hidden: oculto, run: () => void this.eliminar(ref) },
     ];
   });
-
-  private async eliminar(ref: ClienteRef): Promise<void> {
-    if (await this.accionesCliente.borrar(ref)) await this.router.navigateByUrl(LISTA, { replaceUrl: true });
-  }
 
   protected readonly generarFacturas = async ({ anio, mes, mesFin }: FacturaDatos): Promise<void> => {
     await this.generar.mutateAsync({ clienteId: this.id(), anio, mes, mesFin: mesFin || undefined });

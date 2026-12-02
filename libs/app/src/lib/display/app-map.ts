@@ -4,7 +4,7 @@ import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 const valida = (n: number | null | undefined): n is number => typeof n === 'number' && Number.isFinite(n);
 
 /**
- * Mapa de un punto (Google Maps incrustado, sin llave ni dependencias). Pide la ubicación con latitud y
+ * Mapa de un punto (Google Maps incrustado en vista satélite, sin llave ni dependencias). Pide la ubicación con latitud y
  * longitud; con una fuera de rango o ausente no pinta nada (quien lo usa muestra su propio aviso).
  * Para rutas y mapas con varias marcas hará falta `@angular/google-maps` y una llave (K16).
  */
@@ -39,6 +39,6 @@ export class AppMap {
     const lng = this.longitud();
     if (!valida(lat) || !valida(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
     const z = Math.min(21, Math.max(1, Math.round(this.zoom())));
-    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://maps.google.com/maps?q=${lat},${lng}&z=${z}&output=embed`);
+    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://maps.google.com/maps?q=${lat},${lng}&z=${z}&t=k&output=embed`);
   });
 }

@@ -10,7 +10,7 @@ import { AppPage, type AppPageAction } from './app-page';
 
 @Component({
   imports: [AppPage],
-  template: `<app-page title="Clientes" [actions]="actions" [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Clientes' }]" />`,
+  template: `<app-page title="Clientes" [actions]="actions" [breadcrumbs]="[{ label: 'Clientes' }]" />`,
 })
 class PageHost {
   actions: AppPageAction[] = [
@@ -39,7 +39,7 @@ describe('app-page', () => {
     const fixture = TestBed.createComponent(PageHost);
     await fixture.whenStable();
     expect(buttonLabels(fixture.nativeElement)).toEqual(['Nuevo cliente', 'Importar']);
-    expect(fixture.nativeElement.querySelector('nav[aria-label]')?.textContent).toContain('Inicio');
+    expect(fixture.nativeElement.querySelector('nav[aria-label]')?.textContent).toContain('Clientes');
   });
 
   it('sin "volver" el título no se ve, pero va a la pestaña del navegador', async () => {

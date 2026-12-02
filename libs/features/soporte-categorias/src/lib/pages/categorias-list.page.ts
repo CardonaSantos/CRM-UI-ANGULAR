@@ -19,7 +19,7 @@ const VISTAS = [
     <app-page
       title="Categorías de soporte"
       backLink="/"
-      [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Categorías de soporte' }]"
+      [breadcrumbs]="[{ label: 'Categorías de soporte' }]"
       [actions]="acciones()"
     >
       <app-segmented

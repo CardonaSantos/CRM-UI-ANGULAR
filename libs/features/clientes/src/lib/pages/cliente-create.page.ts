@@ -73,7 +73,7 @@ export class ClienteCreatePage {
   protected readonly crear = injectCrearCliente();
 
   protected readonly lista = LISTA;
-  protected readonly migas = [{ label: 'Inicio', link: '/' }, { label: 'Clientes', link: LISTA }, { label: 'Nuevo cliente' }];
+  protected readonly migas = [{ label: 'Clientes', link: LISTA }, { label: 'Nuevo cliente' }];
 
   private readonly model = signal<ClienteFormValue>(CLIENTE_VACIO);
   protected readonly f = form(this.model, (p) => clienteRules(p, true));

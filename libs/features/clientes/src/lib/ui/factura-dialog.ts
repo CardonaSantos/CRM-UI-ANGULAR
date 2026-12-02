@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, input, model, signal, untracked } from '@angular/core';
-import { FormField, form, max, min, required, submit, validate } from '@angular/forms/signals';
-import { AppAlert, AppDialog, AppField, AppFormActions, AppNumberInput, AppSelect, serverFieldErrors } from '@nova/app';
+import { FormField, form, submit, validate } from '@angular/forms/signals';
+import { AppDialog, AppField, AppFormActions, AppSelect, serverFieldErrors } from '@nova/app';
 
 export interface FacturaDatos {
   anio: number;
@@ -13,19 +13,24 @@ const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', '
 const DESDE = MESES.map((label, i) => ({ value: i + 1, label }));
 const HASTA = [{ value: 0, label: 'Solo ese mes' }, ...DESDE];
 
+/** El año en curso, tres hacia atrás y uno hacia adelante. */
+const aniosDe = (hoy = new Date()) => {
+  const actual = hoy.getFullYear();
+  return Array.from({ length: 5 }, (_, i) => ({ value: actual - 3 + i, label: String(actual - 3 + i) }));
+};
+
 export const facturaInicial = (hoy = new Date()): FacturaDatos => ({ anio: hoy.getFullYear(), mes: hoy.getMonth() + 1, mesFin: 0 });
 
 /** Un mes, o un rango de meses de un mismo año. */
 @Component({
   selector: 'nv-factura-dialog',
-  imports: [AppDialog, AppAlert, AppField, AppSelect, AppNumberInput, AppFormActions, FormField],
+  imports: [AppDialog, AppField, AppSelect, AppFormActions, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-dialog #dialog title="Generar factura" [unsaved]="f().dirty()" [(open)]="open">
       <form class="flex flex-col gap-4" novalidate (submit)="onSubmit($event)">
-        <app-alert tone="info">Crea la factura del plan actual del cliente. Si ya existe la de ese mes, el servidor lo avisa.</app-alert>
         <app-field label="Año" for="factura-anio" [field]="f.anio">
-          <app-number-input inputId="factura-anio" [formField]="f.anio" />
+          <app-select inputId="factura-anio" [options]="anios" [formField]="f.anio" />
         </app-field>
         <app-field label="Desde el mes" for="factura-mes" [field]="f.mes">
           <app-select inputId="factura-mes" [options]="desde" [formField]="f.mes" />
@@ -42,14 +47,12 @@ export class FacturaDialog {
   readonly open = model(false);
   readonly generar = input.required<(datos: FacturaDatos) => Promise<void>>();
 
+  protected readonly anios = aniosDe();
   protected readonly desde = DESDE;
   protected readonly hasta = HASTA;
   protected readonly guardando = signal(false);
   private readonly model = signal<FacturaDatos>(facturaInicial());
   protected readonly f = form(this.model, (p) => {
-    required(p.anio, { message: 'El año es obligatorio' });
-    min(p.anio, 2000, { message: 'Desde el 2000' });
-    max(p.anio, 2100, { message: 'Hasta el 2100' });
     validate(p.mesFin, ({ value, valueOf }) =>
       value() !== 0 && value() < valueOf(p.mes) ? { kind: 'rango', message: 'No puede ser antes del mes de inicio' } : null,
     );

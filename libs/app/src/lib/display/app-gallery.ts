@@ -31,8 +31,20 @@ export interface AppGalleryItem {
     '(document:fullscreenchange)': 'completa.set(!!fullscreenElement())',
   },
   template: `
-    <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+    <ul [class]="compact() ? 'flex flex-wrap gap-2' : 'grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4'">
       @for (item of items(); track item.id; let i = $index) {
+        @if (compact()) {
+          <li class="shrink-0">
+            <button
+              type="button"
+              class="focus-visible:ring-ring/50 bg-muted block size-20 overflow-hidden rounded-lg border transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
+              [attr.aria-label]="'Ampliar ' + item.title"
+              (click)="abrir(i)"
+            >
+              <img class="size-full object-cover" [src]="item.src" [alt]="item.title" loading="lazy" />
+            </button>
+          </li>
+        } @else {
         <li class="min-w-0">
           <button
             type="button"
@@ -56,6 +68,7 @@ export interface AppGalleryItem {
             </span>
           </button>
         </li>
+        }
       }
     </ul>
 
@@ -118,6 +131,8 @@ export interface AppGalleryItem {
 })
 export class AppGallery {
   readonly items = input.required<readonly AppGalleryItem[]>();
+  /** Miniaturas pequeñas y sin texto, para dentro de un comentario; al pulsar se abre el mismo visor. */
+  readonly compact = input(false);
 
   protected readonly indice = signal(0);
   protected readonly abierto = signal(false);

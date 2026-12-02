@@ -78,7 +78,6 @@ export class ServicioEditPage {
 
   protected readonly titulo = computed(() => this.servicio.data()?.nombre ?? 'Servicio');
   protected readonly migas = computed(() => [
-    { label: 'Inicio', link: '/' },
     { label: 'Servicios' },
     { label: 'Servicios adicionales', link: LISTA },
     { label: this.titulo() },

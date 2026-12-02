@@ -94,7 +94,6 @@ export class ZonaEditPage {
 
   protected readonly titulo = computed(() => this.zona.data()?.nombre || 'Zona');
   protected readonly migas = computed(() => [
-    { label: 'Inicio', link: '/' },
     { label: 'Facturación por zona', link: LISTA },
     { label: this.titulo() },
   ]);

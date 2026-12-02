@@ -36,7 +36,7 @@ const BASE = '/usuarios';
     <app-crud-page
       title="Usuarios"
       backLink="/"
-      [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Usuarios' }]"
+      [breadcrumbs]="[{ label: 'Usuarios' }]"
       createLabel="Nuevo usuario"
       [canCreate]="puedeCrear"
       [activeFilters]="list.activeFilters()"

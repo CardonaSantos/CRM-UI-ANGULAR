@@ -10,6 +10,7 @@ export const clientesKeys = {
   ficha: (id: number) => ['clientes', 'ficha', id] as const,
   historial: (id: number, query: BitacoraQuery) => ['clientes', 'historial', id, query] as const,
   comunicaciones: (id: number, query: BitacoraQuery) => ['clientes', 'comunicaciones', id, query] as const,
+  actividadTicket: (id: number) => ['clientes', 'ticket-actividad', id] as const,
   edicion: (id: number) => ['clientes', 'edicion', id] as const,
 };
 
@@ -49,6 +50,16 @@ export function injectComunicacionesCliente(id: () => number, query: () => Bitac
     queryFn: () => lastValueFrom(api.comunicaciones(id(), query())),
     enabled: activo(),
     placeholderData: keepPreviousData,
+  }));
+}
+
+/** Los cambios y comentarios de un ticket; solo se piden con el panel abierto. */
+export function injectActividadTicket(ticketId: () => number | null, activo: () => boolean) {
+  const api = inject(ClientesApi);
+  return injectQuery(() => ({
+    queryKey: clientesKeys.actividadTicket(ticketId() ?? 0),
+    queryFn: () => lastValueFrom(api.actividadTicket(ticketId()!)),
+    enabled: activo() && ticketId() !== null,
   }));
 }
 

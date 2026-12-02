@@ -13,6 +13,7 @@ import {
   type AppKeyValueItem,
   AppNavigationHistory,
   AppPage,
+  type AppPageAction,
   AppSection,
   AppSpan,
   AppStack,
@@ -36,6 +37,7 @@ import {
   injectClienteEdicion,
   injectQuitarContacto,
 } from '../data-access/clientes.queries';
+import { type ClienteRef, injectClienteAcciones } from '../ui/cliente-acciones';
 import { ClienteContactos, type ContactoItem } from '../ui/cliente-contactos';
 import { ClienteDatosCampos } from '../ui/cliente-datos-campos';
 import { CLIENTE_VACIO, type ClienteFormValue, clienteCambios, clienteRules, clienteValue } from '../ui/cliente-form';
@@ -76,7 +78,7 @@ export function datosDeSoloLectura(c: ClienteEdicion): AppKeyValueItem[] {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page [title]="titulo()" [backLink]="lista" [breadcrumbs]="migas()">
+    <app-page [title]="titulo()" [backLink]="lista" [breadcrumbs]="migas()" [actions]="acciones()">
       <app-data-state [query]="cliente" loadingShape="block" [loadingLines]="6">
         <ng-template appDataReady let-c>
           <app-grid [cols]="{ base: 1, lg: 3 }">
@@ -117,6 +119,7 @@ export class ClienteEditPage {
   private readonly history = inject(AppNavigationHistory);
   private readonly toast = inject(AppToast);
   private readonly confirm = inject(AppConfirm);
+  private readonly accionesCliente = injectClienteAcciones();
   protected readonly actualizar = injectActualizarCliente();
   private readonly agregarContacto = injectAgregarContacto();
   private readonly actualizarContacto = injectActualizarContacto();
@@ -133,7 +136,21 @@ export class ClienteEditPage {
     const c = this.cliente.data();
     return c ? `${c.nombre} ${c.apellidos ?? ''}`.trim() : 'Cliente';
   });
-  protected readonly migas = computed(() => [{ label: 'Inicio', link: '/' }, { label: 'Clientes', link: LISTA }, { label: this.titulo() }]);
+  protected readonly migas = computed(() => [{ label: 'Clientes', link: LISTA }, { label: this.titulo() }]);
+
+  /** Eliminar vive aquí, junto a lo que se edita, y no en la ficha. */
+  protected readonly acciones = computed<readonly AppPageAction[]>(() => {
+    const c = this.cliente.data();
+    if (!c) return [];
+    const ref = { id: c.id, nombreCompleto: this.titulo(), excluidoDelCorte: false };
+    return [{ label: 'Eliminar cliente', icon: 'lucideTrash2', tone: 'danger', run: () => void this.eliminar(ref) }];
+  });
+
+  private async eliminar(ref: ClienteRef): Promise<void> {
+    if (!(await this.accionesCliente.borrar(ref))) return;
+    this.unsaved.markSaved();
+    await this.router.navigateByUrl(LISTA, { replaceUrl: true });
+  }
 
   /** Los datos con los que se llenó el formulario: contra ellos se decide qué cambió. */
   private original: ClienteEdicion | null = null;

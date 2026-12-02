@@ -122,7 +122,6 @@ export class PlanEditPage {
 
   protected readonly titulo = computed(() => this.plan.data()?.nombre ?? 'Plan');
   protected readonly migas = computed(() => [
-    { label: 'Inicio', link: '/' },
     { label: 'Servicios' },
     { label: 'Servicio principal', link: LISTA },
     { label: this.titulo() },

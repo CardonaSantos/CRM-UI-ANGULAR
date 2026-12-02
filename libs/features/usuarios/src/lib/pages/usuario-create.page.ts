@@ -42,7 +42,6 @@ export class UsuarioCreatePage {
 
   protected readonly lista = LISTA;
   protected readonly migas = [
-    { label: 'Inicio', link: '/' },
     { label: 'Usuarios', link: LISTA },
     { label: 'Nuevo usuario' },
   ];

@@ -54,7 +54,7 @@ const TABS = ['datos', 'apariencia', 'sesiones'] as const;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page title="Mi perfil" backLink="/" [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Mi perfil' }]">
+    <app-page title="Mi perfil" backLink="/" [breadcrumbs]="[{ label: 'Mi perfil' }]">
       <app-tabs variant="line" ariaLabel="Secciones del perfil" [tabs]="tabs" [value]="tab.value()" (valueChange)="tab.set($event)">
         <ng-template appTab="datos">
           <app-data-state [query]="perfil" loadingShape="block" [loadingLines]="6">

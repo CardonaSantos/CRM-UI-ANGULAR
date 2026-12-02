@@ -27,7 +27,7 @@ import { SectorFiltros } from '../ui/sector-filtros';
     <app-crud-page
       title="Sectores"
       backLink="/"
-      [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Sectores' }]"
+      [breadcrumbs]="[{ label: 'Sectores' }]"
       createLabel="Nuevo sector"
       [activeFilters]="list.activeFilters()"
       [data]="sectores.data()?.data ?? []"

@@ -243,10 +243,20 @@ describe('Ficha del cliente', () => {
     (el.querySelector('tbody tr') as HTMLElement).click();
     harness.fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve, 50));
+    http.expectOne('/api/ticket-soporte/12/actividad?page=1&limit=100&sortDir=asc').flush({
+      data: [
+        { tipo: 'EVENTO', id: 1, evento: 'ASIGNACION_CAMBIADA', texto: 'Técnico principal: — → Pedro', fecha: '2026-11-30T10:00:00Z', autor: { id: 1, nombre: 'Wilmar', avatarUrl: null }, puedeEditar: false, puedeEliminar: false },
+        { tipo: 'COMENTARIO', id: 2, texto: 'Ya revisé el equipo', editadoEn: null, imagenes: [{ id: 9, url: 'https://cdn.nova.gt/foto.jpg' }], eliminado: null, fecha: '2026-11-30T11:00:00Z', autor: { id: 2, nombre: 'Pedro Gil', avatarUrl: null }, puedeEditar: false, puedeEliminar: false },
+      ],
+      meta: { total: 2, page: 1, limit: 100, totalPages: 1 },
+    });
+    harness.fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 50));
     expect(document.body.textContent).toContain('Ticket #12');
     expect(document.body.textContent).toContain('Se fue la luz y no volvió');
-    expect(document.body.textContent).toContain('Comentarios (1)');
+    expect(document.body.textContent).toContain('Cambió la asignación');
     expect(document.body.textContent).toContain('Ya revisé el equipo');
+    expect(document.querySelectorAll('app-gallery img').length).toBeGreaterThan(0);
   });
 
   it('«Archivos» pinta una miniatura por imagen', async () => {

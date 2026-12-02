@@ -1,6 +1,31 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
-import { AppAvatar, AppBadge, AppDrawer, AppEmptyState, AppKeyValue, type AppKeyValueItem, AppStack, formatDateTime } from '@nova/app';
-import { ESTADO_TICKET, PRIORIDAD_TICKET, type TicketCliente, estiloDe } from '../data-access/clientes.models';
+import { provideIcons } from '@ng-icons/core';
+import {
+  lucideCircleX,
+  lucideFlag,
+  lucidePencil,
+  lucidePin,
+  lucidePinOff,
+  lucidePlus,
+  lucideRefreshCw,
+  lucideRotateCcw,
+  lucideUserCog,
+} from '@ng-icons/lucide';
+import {
+  AppAvatar,
+  AppBadge,
+  AppDataReady,
+  AppDataState,
+  AppDrawer,
+  AppGallery,
+  AppIconBadge,
+  AppKeyValue,
+  type AppKeyValueItem,
+  AppStack,
+  formatDateTime,
+} from '@nova/app';
+import { injectActividadTicket } from '../data-access/clientes.queries';
+import { ESTADO_TICKET, EVENTO_TICKET, PRIORIDAD_TICKET, type TicketCliente, estiloDe } from '../data-access/clientes.models';
 import { duracionTexto } from './cliente-ficha-datos';
 
 /** Los datos de un ticket que se pueden ver aquí, en etiqueta y valor. */
@@ -18,15 +43,28 @@ export function datosTicket(t: TicketCliente): AppKeyValueItem[] {
 }
 
 /**
- * Detalle de un ticket del cliente en un panel lateral: estado, fechas, personas, solución y todos los comentarios.
- * Los comentarios con imágenes llegarán cuando el servidor las incluya en la ficha.
+ * Detalle de un ticket del cliente en un panel lateral: estado, fechas, personas, solución y toda su actividad.
+ * La actividad (cambios y comentarios, con sus imágenes) se pide al abrir el panel.
  */
 @Component({
   selector: 'nv-ticket-drawer',
-  imports: [AppDrawer, AppStack, AppBadge, AppKeyValue, AppAvatar, AppEmptyState],
+  imports: [AppDrawer, AppStack, AppBadge, AppKeyValue, AppAvatar, AppDataState, AppDataReady, AppGallery, AppIconBadge],
+  providers: [
+    provideIcons({
+      lucideCircleX,
+      lucideFlag,
+      lucidePencil,
+      lucidePin,
+      lucidePinOff,
+      lucidePlus,
+      lucideRefreshCw,
+      lucideRotateCcw,
+      lucideUserCog,
+    }),
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-drawer [title]="'Ticket #' + (ticket()?.id ?? '')" side="right" size="form" [padded]="true" [(open)]="open">
+    <app-drawer [title]="'Ticket #' + (ticket()?.id ?? '')" side="right" size="wide" [padded]="true" [(open)]="open">
       @if (ticket(); as t) {
         <app-stack gap="md">
           <div class="flex flex-col gap-2">
@@ -66,21 +104,55 @@ export function datosTicket(t: TicketCliente): AppKeyValueItem[] {
           }
 
           <section class="flex flex-col gap-3">
-            <h4 class="text-sm font-semibold">Comentarios ({{ t.seguimientos.length }})</h4>
-            @for (c of comentarios(); track c.id) {
-              <article class="flex gap-3">
-                <app-avatar [name]="c.usuario.nombre" />
-                <div class="bg-card flex min-w-0 flex-1 flex-col gap-1 rounded-lg border px-3 py-2">
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span class="text-sm font-medium">{{ c.usuario.nombre }}</span>
-                    <time class="text-muted-foreground text-xs tabular-nums">{{ fecha(c.creadoEn) }}</time>
-                  </div>
-                  <p class="text-sm break-words whitespace-pre-line">{{ c.descripcion }}</p>
+            <h4 class="text-sm font-semibold">Actividad del ticket ({{ lineas().length }})</h4>
+            <app-data-state [query]="actividad" loadingShape="block" emptyTitle="Sin actividad todavía">
+              <ng-template appDataReady>
+                <div class="flex max-h-120 flex-col gap-4 overflow-y-auto pe-1">
+                @for (a of lineas(); track a.id) {
+                  @if (a.tipo === 'EVENTO') {
+                    <article class="flex items-start gap-3">
+                      <app-icon-badge [icon]="a.meta.icon" [tone]="a.meta.tone" size="sm" />
+                      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <span class="text-sm font-medium">
+                            {{ a.meta.label }} <span class="text-muted-foreground font-normal">· {{ a.autor.nombre }}</span>
+                          </span>
+                          <time class="text-muted-foreground text-xs tabular-nums">{{ fecha(a.fecha) }}</time>
+                        </div>
+                        @if (a.texto) {
+                          <p class="text-muted-foreground text-xs break-words">{{ a.texto }}</p>
+                        }
+                      </div>
+                    </article>
+                  } @else {
+                    <article class="flex gap-3">
+                      <app-avatar [name]="a.autor.nombre" [src]="a.autor.avatarUrl" />
+                      <div class="bg-card flex min-w-0 flex-1 flex-col gap-2 rounded-lg border px-3 py-2">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <span class="text-sm font-medium">{{ a.autor.nombre }}</span>
+                          <time class="text-muted-foreground text-xs tabular-nums">
+                            {{ fecha(a.fecha) }}@if (a.editadoEn) {
+                              · editado
+                            }
+                          </time>
+                        </div>
+                        @if (a.eliminado) {
+                          <p class="text-muted-foreground text-sm italic">Comentario eliminado</p>
+                        } @else {
+                          @if (a.texto) {
+                            <p class="text-sm break-words whitespace-pre-line">{{ a.texto }}</p>
+                          }
+                          @if (a.fotos.length) {
+                            <app-gallery [items]="a.fotos" [compact]="true" />
+                          }
+                        }
+                      </div>
+                    </article>
+                  }
+                }
                 </div>
-              </article>
-            } @empty {
-              <app-empty-state title="Sin comentarios" size="sm" />
-            }
+              </ng-template>
+            </app-data-state>
           </section>
         </app-stack>
       }
@@ -95,6 +167,17 @@ export class TicketDrawer {
   protected readonly estado = computed(() => estiloDe(ESTADO_TICKET, this.ticket()?.estado));
   protected readonly prioridad = computed(() => estiloDe(PRIORIDAD_TICKET, this.ticket()?.prioridad));
   protected readonly datos = computed(() => (this.ticket() ? datosTicket(this.ticket()!) : []));
-  /** Del más antiguo al más reciente, como una conversación. */
-  protected readonly comentarios = computed(() => [...(this.ticket()?.seguimientos ?? [])].sort((a, b) => a.creadoEn.localeCompare(b.creadoEn)));
+  /** Solo se pide con el panel abierto. */
+  protected readonly actividad = injectActividadTicket(
+    () => this.ticket()?.id ?? null,
+    () => this.open(),
+  );
+  /** Del más antiguo al más reciente, como una conversación; con la forma lista para pintar. */
+  protected readonly lineas = computed(() =>
+    (this.actividad.data()?.data ?? []).map((a) =>
+      a.tipo === 'EVENTO'
+        ? { ...a, meta: EVENTO_TICKET[a.evento] ?? { label: 'Cambio en el ticket', icon: 'lucidePencil', tone: 'neutral' as const } }
+        : { ...a, fotos: a.imagenes.map((i, n) => ({ id: i.id, src: i.url, title: `Imagen ${n + 1} de ${a.autor.nombre}` })) },
+    ),
+  );
 }

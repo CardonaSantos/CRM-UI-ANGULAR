@@ -42,7 +42,6 @@ export class ZonaCreatePage {
 
   protected readonly lista = LISTA;
   protected readonly migas = [
-    { label: 'Inicio', link: '/' },
     { label: 'Facturación por zona', link: LISTA },
     { label: 'Nueva zona' },
   ];

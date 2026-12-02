@@ -1,15 +1,16 @@
 # CRM NOVA UI — Relevo entre chats
 
 > Dónde va el trabajo y cómo se trabaja. **Léelo al empezar un chat y actualízalo al cerrar cada módulo o antes de cambiar de chat.**
-> Última actualización: 1-dic-2026.
+> Última actualización: 2-dic-2026.
 
 ## Mensaje para abrir el siguiente chat
 
 ```
-Lee docs/relevo.md y las guías que indica. Vamos con el módulo 7 (Empresa) de
-docs/checklist-modulos.md, trabajando igual que en el chat anterior: primero haz git fetch y
-revisa el módulo en el código más reciente de ../SERVER_CRM_NOVA (solo lectura), dime rutas, pantallas, piezas del kit que
-faltan y decisiones, y espera mi visto bueno antes de escribir código.
+Lee docs/relevo.md y las guías que indica. El módulo 8 (Clientes) está construido y pendiente de que
+pruebe la ficha contra el servidor real; atiende primero lo que el dueño te diga de esa prueba. Si no
+hay pendientes, seguimos con el módulo 9 (Tickets) de docs/checklist-modulos.md, trabajando igual: primero
+git fetch y revisar el módulo en el código más reciente de ../SERVER_CRM_NOVA, decir rutas, pantallas,
+piezas del kit que faltan y decisiones, y esperar el visto bueno antes de escribir código.
 ```
 
 ## 1. Qué leer, en orden
@@ -37,13 +38,34 @@ faltan y decisiones, y espera mi visto bueno antes de escribir código.
 | **Módulo 5, Zonas de facturación** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 6, Usuarios y perfil** | ✅ 1-dic, revisado por el dueño (con `app-image-crop-dialog`: toda imagen se encuadra antes de subir). Falta probarlo contra el servidor real |
 | **Módulo 7, Empresa** | ✅ 1-dic, revisado por el dueño (commit `e91a0ec`). Falta probarlo contra el servidor real |
-| **Módulo 8, Clientes** | ⏳ 8a (lista) ✅ revisada y commiteada; **8b (alta y edición con contactos adicionales) ✅ 1-dic, pendiente de revisión del dueño**; **8c-1 (ficha: resumen, servicio y red, acciones) ✅ 1-dic, pendiente de revisión**; **8c-2 (facturas, tickets, archivos, historial, comunicaciones) ✅ 1-dic, pendiente de revisión**; 8c-1 commiteada (`4b474b4`). Sin commit de 8c-2 |
+| **Módulo 8, Clientes** | ✅ 2-dic construido (8a lista, 8b alta/edición, 8c ficha), subido a las ramas. Pendiente: que el dueño lo pruebe contra el servidor real y lo apruebe. Detalle en §2.1 |
 | **Confirmar antes de guardar** | ✔ 1-dic: todo alta y edición pide un diálogo (`confirmCreate` / `confirmSave` del kit) después de validar y antes de enviar; sin cambios no se pregunta. Aplicado a clientes, planes, servicios, usuarios, empresa, zonas y perfil. Los diálogos de catálogo simple (sectores, etiquetas, soluciones, tipos) usan su botón «Guardar» como confirmación |
 
-Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control. UI subido a `origin/main` y `origin/checkpoints` hasta `e91a0ec` (1-dic).
-Servidor revisado: `refactorizaciones-hexagonales` en `7ea8e04` (1-dic; `cliente #1` amplía `customer-to-table`, `#2` busca por DPI e id y `#3` agrega los contactos adicionales con migración; los tres autorizados por el dueño y subidos a esa rama y a `checkpoints-refactorizaciones`. La migración de `#3` la aplica el dueño con `prisma migrate deploy`). `a772a66` (`zona-facturacion #6`) y los dos commits de contraseñas (`#7` y `cobranza #4`, `f8d9840`) están subidos a esa rama y a `checkpoints-refactorizaciones`. `main` no se toca.
+Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control; ambas se mueven juntas y se suben solo cuando el dueño lo pide. UI en `origin/main` y `origin/checkpoints` (2-dic, módulo 8 completo; ver `git log`).
+Servidor revisado: `refactorizaciones-hexagonales` y `checkpoints-refactorizaciones` en `52236df` (`cliente #4`: la ficha trae `cuentaPppoe`, sin migración; el dueño debe reiniciar su servidor local). Antes: `cliente #1` amplía `customer-to-table`, `#2` busca por DPI e id, `#3` agrega contactos adicionales (migración `prisma migrate deploy`), `zona-facturacion #6`, contraseñas (`#7`, `cobranza #4`). Todos autorizados uno a uno y subidos solo a esas dos ramas; `main` del servidor (`108c6ef`) no se toca nunca.
 La rama `checkpoints-refactorizaciones` **local** está atrasada: mirar siempre `origin/`.
 El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y por qué, solo en la rama que corresponda y nunca en `main`.
+
+### 2.1 Módulo 8, Clientes: qué hay y qué falta
+
+**Hecho (2-dic):** lista con KPIs y filtros en la URL; alta y edición por secciones con contactos adicionales y confirmación antes de guardar; ficha `/clientes/:id?tab=` con tarjeta de resumen, avisos (eliminado, excluido del corte) y pestañas Resumen (ubicación con mapa satélite y atajos a Google Maps), Facturas (tabla con saldo), Tickets (tabla + panel lateral ancho con toda la actividad: cambios y comentarios con imágenes en miniatura, desde `GET /ticket-soporte/:id/actividad`), Red (IP y cuenta PPPoE, solo lectura; Wi-Fi oculto con ojo), Archivos (galería con carrusel y pantalla completa), Historial y Comunicaciones (ocultos al técnico). Acciones de la ficha: Editar, Generar factura (año en selector, un mes o rango), Excluir/Incluir en el corte. **Eliminar vive solo en la pantalla de editar** (y en el menú «⋯» de la lista).
+**Falta:** (1) probar todo contra el servidor real (todo se verificó con respuestas simuladas); (2) crear contrato y documento: depende de instalaciones y plantillas; (3) subir y quitar archivos del cliente; (4) registrar pago: es del módulo Facturas; (5) servidor, con autorización por cambio: el texto de actividad del ticket trae ids de técnico en vez de nombres, y `ActualizarClienteDto` hereda `contactos` y lo ignora (`cliente #5`); (6) pulido visual del kit (animaciones, estilo), aplazado por decisión del dueño; (7) mapa interactivo o rutas dentro de la app: `@angular/google-maps` + llave (K16).
+**Sin verificar:** el mapa dibujando (el entorno de pruebas no llega a Google), pantalla completa de la galería, imágenes reales del CDN, la consulta de PPPoE y la actividad del ticket contra datos reales, y `npm run e2e` tras los últimos cambios del kit (el puerto 4200 estaba ocupado por el servidor del dueño).
+
+### 2.2 Convenciones decididas (resumen; el detalle está en las guías)
+
+- **Migas sin «Inicio»** (2-dic): empiezan en la sección; «Inicio» llevaba al dashboard y no a «volver». Una sola barra con «←» y migas.
+- **Confirmar antes de guardar:** todo POST/PATCH/DELETE pide diálogo tras validar; sin cambios no se pregunta ni se envía.
+- **Mostrar solo lo que existe:** un dato sin valor no se pinta (nada de filas con «—» en secciones de solo lectura); secciones compactas; cifras de apoyo en una franja de una línea (`nv-cifras-strip`).
+- **Detalle de un registro dentro de otro:** panel lateral (`app-drawer`, `size="form"` o `"wide"`), no página. Comentarios con imágenes: miniatura chica y visor con carrusel (`app-gallery [compact]`).
+- **Datos sensibles:** nunca credenciales PPPoE en la ficha; Wi-Fi con `app-secret-value`. El técnico no ve Historial ni Comunicaciones.
+- **Sin textos técnicos de servidor** en la interfaz (nada de «el servidor lo avisa»). Mensajes para el usuario común.
+- **Selectores, no números escritos,** cuando las opciones son pocas (año de factura).
+- **Eliminar** va dentro de la edición, no en la ficha.
+- **Kit:** lo visual y las animaciones se afinan después; pieza nueva = entrada en `/_design` + test.
+- **Formato:** no correr `prettier --write` sobre carpetas enteras (el repo no sigue el ancho por defecto y reescribe cientos de líneas); editar a mano.
+- **Servidor:** solo lectura salvo autorización explícita por cada cambio con el diff mostrado; solo a `refactorizaciones-hexagonales` y `checkpoints-refactorizaciones`, avance rápido, sin `--force`, sin merges, nunca `main`. Nunca leer su `.env` ni correrlo contra datos reales (URL falsa para prisma/jest).
+- **Trampas conocidas:** en Bash los heredocs con comillas fallan (usar Write); errores de plantilla solo salen en el dev-server o `ng build`, no en `tsc`; peticiones sin responder bloquean `whenStable` en pruebas; el puerto 4200 puede ser del servidor del dueño (comprobar la hora de inicio antes de matar nada); las suites de casos de uso del servidor no cargan por ESM (preexistente) y `tsc` del servidor falla en `test/app.e2e-spec.ts` (preexistente); `app:test` puede fallar una vez por lentitud: repetir.
 
 ### Lo que quedó construido
 

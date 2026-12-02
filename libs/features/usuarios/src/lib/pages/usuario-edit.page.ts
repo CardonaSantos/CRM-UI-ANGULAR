@@ -138,7 +138,6 @@ export class UsuarioEditPage {
 
   protected readonly titulo = computed(() => this.usuario.data()?.nombre || 'Usuario');
   protected readonly migas = computed(() => [
-    { label: 'Inicio', link: '/' },
     { label: 'Usuarios', link: LISTA },
     { label: this.titulo() },
   ]);

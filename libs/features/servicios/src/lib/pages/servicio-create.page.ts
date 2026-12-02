@@ -46,7 +46,6 @@ export class ServicioCreatePage {
 
   protected readonly lista = LISTA;
   protected readonly migas = [
-    { label: 'Inicio', link: '/' },
     { label: 'Servicios' },
     { label: 'Servicios adicionales', link: LISTA },
     { label: 'Nuevo servicio' },

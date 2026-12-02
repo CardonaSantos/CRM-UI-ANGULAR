@@ -36,7 +36,7 @@
 | Cambiar entre dos o tres listas de la misma sección: `app-segmented` junto a las migas (`appPageTabs`); en móvil baja a su línea. La ficha de un registro sigue con `app-tabs` | ✔ 1-dic |
 | **Pantallas de inicio** (`/inicio`, `/tecnico/inicio`): sin botón de retorno ni migas | ✔ 1-dic |
 | **Todas las demás:** botón de retorno **y** migas, en la misma barra; no se gasta una fila aparte. En móvil quedan "←" y el nombre de la página | ✔ 1-dic |
-| En una lista del menú, "volver" va a la página anterior o al inicio; migas `Inicio / <sección>` (un grupo del menú va sin enlace) | ✔ 1-dic |
+| En una lista del menú, "volver" va a la página anterior o al inicio; migas desde la sección, **sin «Inicio»** (un clic accidental en él sacaba al dashboard en vez de volver); un grupo del menú va sin enlace | ✔ 2-dic |
 | En detalle y formulario, la última miga o el texto junto a "←" nombra el registro, porque el menú no dice cuál es | ○ |
 | Sin `description`; sin encabezados de adorno ni textos de bienvenida | ○ |
 | Una ruta nueva del menú se agrega en `NAV`: de ahí salen el resaltado y el nombre en móvil | ✔ |

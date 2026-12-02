@@ -33,7 +33,7 @@ import { servicioColumns } from '../ui/servicio.columns';
     <app-crud-page
       title="Servicios adicionales"
       backLink="/"
-      [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Servicios' }, { label: 'Servicios adicionales' }]"
+      [breadcrumbs]="[{ label: 'Servicios' }, { label: 'Servicios adicionales' }]"
       createLabel="Nuevo servicio"
       [activeFilters]="list.activeFilters()"
       [data]="servicios.data()?.data ?? []"

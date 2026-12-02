@@ -18,7 +18,7 @@ import { clienteColumns } from '../ui/cliente.columns';
   providers: [provideIcons({ lucidePencil, lucidePlus, lucideScissors, lucideTrash2 })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page title="Clientes" backLink="/" [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Clientes' }]" [actions]="acciones()">
+    <app-page title="Clientes" backLink="/" [breadcrumbs]="[{ label: 'Clientes' }]" [actions]="acciones()">
       <nv-cliente-resumen [resumen]="clientes.data()?.resumen" [cargando]="clientes.isPending()" />
       <section aria-label="Filtros" class="bg-card flex flex-col gap-2 rounded-xl border p-2 shadow-xs sm:flex-row sm:items-start">
         <nv-cliente-filtros [value]="list.query()" (changed)="list.patch($event)" />

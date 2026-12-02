@@ -583,3 +583,39 @@ export interface BitacoraQuery {
   tipos?: string[];
   estados?: string[];
 }
+
+/** Tipos de evento de la vida de un ticket, como los nombra el servidor, con cómo se cuentan. */
+export const EVENTO_TICKET: Record<string, { label: string; icon: string; tone: 'info' | 'success' | 'warning' | 'danger' | 'neutral' }> = {
+  CREADO: { label: 'Creó el ticket', icon: 'lucidePlus', tone: 'info' },
+  ACTUALIZADO: { label: 'Editó el ticket', icon: 'lucidePencil', tone: 'neutral' },
+  ESTADO_CAMBIADO: { label: 'Cambió el estado', icon: 'lucideRefreshCw', tone: 'info' },
+  PRIORIDAD_CAMBIADA: { label: 'Cambió la prioridad', icon: 'lucideFlag', tone: 'warning' },
+  ASIGNACION_CAMBIADA: { label: 'Cambió la asignación', icon: 'lucideUserCog', tone: 'neutral' },
+  CANCELADO: { label: 'Canceló el ticket', icon: 'lucideCircleX', tone: 'danger' },
+  REABIERTO: { label: 'Reabrió el ticket', icon: 'lucideRotateCcw', tone: 'warning' },
+  FIJADO: { label: 'Fijó el ticket', icon: 'lucidePin', tone: 'neutral' },
+  DESFIJADO: { label: 'Quitó el fijado', icon: 'lucidePinOff', tone: 'neutral' },
+};
+
+interface ActividadBase {
+  id: number;
+  fecha: string;
+  autor: { id: number | null; nombre: string; avatarUrl: string | null };
+}
+
+export interface ActividadEvento extends ActividadBase {
+  tipo: 'EVENTO';
+  evento: string;
+  texto: string | null;
+}
+
+export interface ActividadComentario extends ActividadBase {
+  tipo: 'COMENTARIO';
+  texto: string;
+  editadoEn: string | null;
+  imagenes: { id: number; url: string }[];
+  eliminado: { fecha: string; por: string | null } | null;
+}
+
+/** Un renglón de la vida del ticket: `GET /ticket-soporte/:id/actividad`. */
+export type ActividadTicket = ActividadEvento | ActividadComentario;

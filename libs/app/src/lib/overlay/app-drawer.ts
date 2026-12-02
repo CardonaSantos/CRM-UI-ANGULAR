@@ -29,8 +29,8 @@ export class AppDrawer {
   readonly side = input<'left' | 'right' | 'top' | 'bottom'>('left');
   /** Padding interno (formularios, detalle). El menú del shell va sin padding. */
   readonly padded = input(false);
-  /** `form`: formularios laterales; en móvil ocupa todo el ancho. */
-  readonly size = input<'menu' | 'form'>('menu');
+  /** `form`: formularios laterales; `wide`: detalle con mucho contenido. En móvil ocupan todo el ancho. */
+  readonly size = input<'menu' | 'form' | 'wide'>('menu');
   protected readonly panelClass = computed(() =>
     this.size() === 'form' ? 'gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl' : 'gap-0 p-0',
   );

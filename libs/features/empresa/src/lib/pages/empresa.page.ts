@@ -49,7 +49,7 @@ export class EmpresaPage {
   protected readonly empresa = injectEmpresa();
   protected readonly actualizar = injectActualizarEmpresa();
   protected readonly soloLectura = !inject(Authorization).can(CRM_PERMISSION.EMPRESA_EDITAR);
-  protected readonly migas = [{ label: 'Inicio', link: '/' }, { label: 'Empresa' }];
+  protected readonly migas = [{ label: 'Empresa' }];
   protected readonly fecha = formatDateTime;
 
   /** Los datos con los que se llenó el formulario: contra ellos se decide qué cambió. */

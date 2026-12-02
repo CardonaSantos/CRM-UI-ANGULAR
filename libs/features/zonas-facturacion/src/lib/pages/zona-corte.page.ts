@@ -89,7 +89,6 @@ export class ZonaCortePage {
     return nombre ? `Corte de ${nombre}` : 'Corte de la zona';
   });
   protected readonly migas = computed(() => [
-    { label: 'Inicio', link: '/' },
     { label: 'Facturación por zona', link: LISTA },
     { label: this.zona.data()?.nombre || 'Zona', link: `${LISTA}/${this.id()}/editar` },
     { label: 'Corte' },

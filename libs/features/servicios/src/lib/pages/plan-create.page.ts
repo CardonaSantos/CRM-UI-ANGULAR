@@ -56,7 +56,6 @@ export class PlanCreatePage {
 
   protected readonly lista = LISTA;
   protected readonly migas = [
-    { label: 'Inicio', link: '/' },
     { label: 'Servicios' },
     { label: 'Servicio principal', link: LISTA },
     { label: 'Nuevo plan' },

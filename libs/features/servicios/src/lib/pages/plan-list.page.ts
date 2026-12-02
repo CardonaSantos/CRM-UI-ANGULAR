@@ -18,7 +18,7 @@ import { planColumns } from '../ui/plan.columns';
     <app-crud-page
       title="Servicio principal"
       backLink="/"
-      [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Servicios' }, { label: 'Servicio principal' }]"
+      [breadcrumbs]="[{ label: 'Servicios' }, { label: 'Servicio principal' }]"
       createLabel="Nuevo plan"
       [activeFilters]="list.activeFilters()"
       [data]="planes.data()?.data ?? []"

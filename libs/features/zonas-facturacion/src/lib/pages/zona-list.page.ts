@@ -19,7 +19,7 @@ const BASE = '/facturacion-zona';
     <app-crud-page
       title="Facturación por zona"
       backLink="/"
-      [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Facturación por zona' }]"
+      [breadcrumbs]="[{ label: 'Facturación por zona' }]"
       createLabel="Nueva zona"
       [data]="zonas.data()?.data ?? []"
       [columns]="columns"

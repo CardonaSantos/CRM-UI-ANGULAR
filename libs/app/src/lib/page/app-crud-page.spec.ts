@@ -21,7 +21,7 @@ interface Fila {
       title="Sectores"
       backLink="/"
       createLabel="Nuevo sector"
-      [breadcrumbs]="[{ label: 'Inicio', link: '/' }, { label: 'Sectores' }]"
+      [breadcrumbs]="[{ label: 'Sectores' }]"
       [data]="data()"
       [columns]="columns"
       [exportable]="false"
@@ -60,7 +60,7 @@ describe('app-crud-page', () => {
     const { el } = await setup(false);
     const barra = el.querySelector('header') as HTMLElement;
     expect(barra.querySelector('button[aria-label="Volver"]')).not.toBeNull();
-    expect(barra.querySelector('nav[aria-label]')?.textContent).toContain('Inicio');
+    expect(barra.querySelector('nav[aria-label]')?.textContent).toContain('Sectores');
     expect(barra.querySelector('.filtro')).not.toBeNull();
     expect(barra.textContent).toContain('Nuevo sector');
     // Con migas a la vista el título queda solo para lectores de pantalla.

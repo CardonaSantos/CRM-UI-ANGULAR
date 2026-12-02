@@ -42,7 +42,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 5 | Zonas de facturación | ✅ | `facturacion-zona` | `zona-facturacion` | — |
 | 6 | Usuarios y perfil | ✅ | `usuarios` | `usuario`, `src/auth` | `app-image-upload`, `app-image-crop-dialog` |
 | 7 | Empresa | ✅ | `empresa` | `empresa` | — |
-| 8 | Clientes | ⏳ 8a y 8b hechas | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
+| 8 | Clientes | ✅ 8a, 8b y 8c hechas (2-dic); falta probar con el servidor real | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
 | 9 | Tickets | ⬜ | `tickets` | `ticket-soporte*` | K11, K12, K14 |
 | 10 | Metas y métricas de soporte | ⬜ | `soporte-metas` | `ticket-soporte-metrica` | — |
 | 11 | Facturación | ⬜ | `facturacion` | `facturacion` | K17 |
