@@ -88,6 +88,7 @@ export * from './lib/display/app-display';
 export * from './lib/display/app-secret-value';
 export * from './lib/display/app-icon-badge';
 export * from './lib/display/app-gallery';
+export * from './lib/display/app-map';
 export * from './lib/chart/app-chart';
 
 // Tema

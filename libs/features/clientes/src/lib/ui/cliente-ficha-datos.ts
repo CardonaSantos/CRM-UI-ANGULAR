@@ -22,16 +22,6 @@ export function datosPersonales(c: ClienteFicha): AppKeyValueItem[] {
   ];
 }
 
-export function datosUbicacion(c: ClienteFicha): AppKeyValueItem[] {
-  return [
-    { label: 'Departamento', value: c.departamento?.nombre },
-    { label: 'Municipio', value: c.municipio?.nombre },
-    { label: 'Sector', value: c.sector?.nombre },
-    { label: 'Coordenadas', value: ubicacionTexto(c) },
-    { label: 'Dirección', value: c.direccion, wide: true },
-  ];
-}
-
 export function datosServicio(c: ClienteFicha): AppKeyValueItem[] {
   const plan = c.servicio;
   return [

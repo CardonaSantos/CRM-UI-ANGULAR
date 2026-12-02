@@ -14,11 +14,11 @@ export interface Cifra {
   selector: 'nv-cifras-strip',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dl class="bg-card grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border px-4 py-3 shadow-xs sm:grid-flow-col sm:auto-cols-fr">
+    <dl class="bg-card flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-lg border px-3 py-1.5 shadow-xs">
       @for (c of cifras(); track c.label) {
-        <div class="flex min-w-0 flex-col">
-          <dt class="text-muted-foreground truncate text-xs font-medium tracking-wide uppercase">{{ c.label }}</dt>
-          <dd class="text-lg font-semibold tabular-nums" [class]="c.tone ? tono[c.tone] : ''">
+        <div class="flex items-baseline gap-1.5">
+          <dt class="text-muted-foreground text-xs">{{ c.label }}</dt>
+          <dd class="text-sm font-semibold tabular-nums" [class]="c.tone ? tono[c.tone] : ''">
             {{ c.kind === 'number' ? c.value : dinero(c.value) }}
           </dd>
         </div>

@@ -10,6 +10,7 @@ import {
   AppIconBadge,
   AppInline,
   AppKeyValue,
+  AppMap,
   AppSecretValue,
   AppSection,
   AppSkeleton,
@@ -34,7 +35,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   selector: 'nv-catalog-display',
   imports: [
     AppSection, AppStack, AppGrid, AppInline, AppStatCard, AppChart, AppTabs, AppTab, AppAccordion, AppAccordionItem,
-    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge,
+    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -95,6 +96,10 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
 
       <app-section title="app-gallery" description="Miniaturas con visor al pulsar">
         <app-gallery [items]="fotos" />
+      </app-section>
+
+      <app-section title="app-map" description="Un punto en Google Maps, sin llave">
+        <app-map [latitud]="15.683623" [longitud]="-91.735316" title="Ejemplo" />
       </app-section>
 
       <app-section title="app-accordion">

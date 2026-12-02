@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { AppBadge, AppEmptyState, AppKeyValue, AppSection, AppStack } from '@nova/app';
 import { type ClienteFicha, RELACION_CONTACTO } from '../data-access/clientes.models';
-import { datosPersonales, datosServicio, datosUbicacion, datosZona } from './cliente-ficha-datos';
+import { datosPersonales, datosServicio, datosZona } from './cliente-ficha-datos';
+import { ClienteUbicacion } from './cliente-ubicacion';
 
 /** Pestaña «Resumen»: todo lo que se sabe del cliente, por secciones y de solo lectura. */
 @Component({
   selector: 'nv-cliente-tab-resumen',
-  imports: [AppStack, AppSection, AppKeyValue, AppBadge, AppEmptyState],
+  imports: [AppStack, AppSection, AppKeyValue, AppBadge, AppEmptyState, ClienteUbicacion],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-stack gap="md">
       <app-section title="Datos personales"><app-key-value [items]="personales()" /></app-section>
-      <app-section title="Ubicación"><app-key-value [items]="ubicacion()" /></app-section>
+      <nv-cliente-ubicacion [cliente]="cliente()" />
       <app-section title="Servicio y facturación">
         <app-key-value [items]="servicio()" />
         <app-key-value [items]="zona()" />
@@ -53,7 +54,6 @@ export class ClienteTabResumen {
 
   protected readonly relacion = RELACION_CONTACTO;
   protected readonly personales = computed(() => datosPersonales(this.cliente()));
-  protected readonly ubicacion = computed(() => datosUbicacion(this.cliente()));
   protected readonly servicio = computed(() => datosServicio(this.cliente()));
   protected readonly zona = computed(() => datosZona(this.cliente()));
 }

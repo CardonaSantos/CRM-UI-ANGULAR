@@ -390,6 +390,8 @@ export interface ClienteFicha {
   sector: Nombrado | null;
   empresa: Nombrado | null;
   mikrotik: Nombrado | null;
+  /** La cuenta PPPoE vigente (sin credenciales). Servidores anteriores a `cliente #4` no lo mandan. */
+  cuentaPppoe?: { usuario: string; estado: string } | null;
   IP: { id: number; direccion: string | null; mascara: string | null; gateway: string | null } | null;
   ubicacion: { id: number; latitud: number | null; longitud: number | null } | null;
   facturacionZona: {

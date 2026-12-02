@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { provideIcons } from '@ng-icons/core';
 import { lucideWifi } from '@ng-icons/lucide';
 import { AppEmptyState, AppKeyValue, type AppKeyValueItem, AppSecretValue, AppSection, AppStack } from '@nova/app';
-import type { ClienteFicha } from '../data-access/clientes.models';
+import { type ClienteFicha, ESTADO_PPPOE, estiloDe } from '../data-access/clientes.models';
 
 /**
  * Pestaña «Red»: solo lo que el cliente tiene. La IP se ve pero no se cambia aquí (el acceso lo gestiona PPPoE,
@@ -53,6 +53,8 @@ export class ClienteTabRed {
       { label: 'Puerta de enlace', value: c.IP?.gateway },
       { label: 'Máscara', value: c.IP?.mascara },
       { label: 'Router', value: c.mikrotik?.nombre },
+      { label: 'Cuenta PPPoE', value: c.cuentaPppoe?.usuario },
+      { label: 'Estado de la cuenta', value: c.cuentaPppoe ? estiloDe(ESTADO_PPPOE, c.cuentaPppoe.estado).label : null },
     ];
     return items.filter((i) => !!i.value);
   });

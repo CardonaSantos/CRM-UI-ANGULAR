@@ -172,6 +172,29 @@ describe('Ficha del cliente', () => {
     expect(el.textContent).toContain('Excluido del corte por mora: Convenio de pago');
   });
 
+  it('«Resumen» muestra la ubicación con el mapa y los atajos a Google Maps', async () => {
+    const abrirVentana = vi.spyOn(window, 'open').mockReturnValue(null);
+    const el = await responder(await abrir('/clientes/7'));
+    expect(el.textContent).toContain('Coordenadas disponibles');
+    expect(el.querySelector('app-map iframe')?.getAttribute('src')).toContain('q=14.63,-90.5');
+    ([...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Iniciar ruta')) as HTMLButtonElement).click();
+    expect(abrirVentana).toHaveBeenCalledWith(expect.stringContaining('destination=14.63,-90.5'), '_blank', 'noopener');
+    abrirVentana.mockRestore();
+  });
+
+  it('«Resumen» sin coordenadas avisa y no pinta el mapa', async () => {
+    const el = await responder(await abrir('/clientes/7'), { ...FICHA, ubicacion: null });
+    expect(el.textContent).toContain('Sin coordenadas');
+    expect(el.querySelector('app-map iframe')).toBeNull();
+  });
+
+  it('«Red» muestra la cuenta PPPoE y su estado, sin credenciales', async () => {
+    const el = await responder(await abrir('/clientes/7?tab=red'), { ...FICHA, cuentaPppoe: { usuario: 'ana.perez', estado: 'ACTIVA' } });
+    expect(el.textContent).toContain('ana.perez');
+    expect(el.textContent).toContain('Activa');
+    expect(el.textContent).not.toMatch(/contraseña de la cuenta/i);
+  });
+
   it('«Red» muestra la IP pero no ofrece cambiarla', async () => {
     const el = await responder(await abrir('/clientes/7?tab=red'));
     expect(el.textContent).toContain('10.0.0.7');
