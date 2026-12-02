@@ -11,7 +11,7 @@ import { AuthStore, RolUsuario } from '@nova/core/auth';
 import { API_BASE_URL } from '@nova/core/http';
 import { CLIENTES_ROUTES } from '../clientes.routes';
 import type { ClienteFicha } from '../data-access/clientes.models';
-import { datosRed, datosZona, nombreFicha, ubicacionTexto } from '../ui/cliente-ficha-datos';
+import { datosZona, nombreFicha, ubicacionTexto } from '../ui/cliente-ficha-datos';
 
 @Component({ template: '' })
 class Vacia {}
@@ -75,10 +75,39 @@ describe('datos de la ficha', () => {
     expect(ubicacionTexto(FICHA)).toBe('14.63, -90.5');
     expect(ubicacionTexto({ ...FICHA, ubicacion: null })).toBeNull();
     expect(datosZona(FICHA).find((d) => d.label === 'Corte')?.value).toBe('Con aprobación (2 facturas vencidas · 3 días de gracia)');
-    expect(datosRed(FICHA).find((d) => d.label === 'IP')?.value).toBe('10.0.0.7');
-    expect(datosRed({ ...FICHA, IP: null }).find((d) => d.label === 'IP')?.value).toBeUndefined();
   });
 });
+
+const FACTURA = {
+  id: 90,
+  monto: 200,
+  fechaEmision: '2026-11-01T12:00:00.000Z',
+  fechaPagada: null,
+  fechaVencimiento: '2026-11-10T12:00:00.000Z',
+  pagada: false,
+  estado: 'PARCIAL' as const,
+  periodo: '202611',
+  creador: null,
+  pagos: [{ fechaPago: '2026-11-05T12:00:00.000Z', metodoPago: 'EFECTIVO', montoPagado: 50, cobrador: { id: 3, nombreCobrador: 'Luis Soto', rol: 'COBRADOR' } }],
+};
+
+const TICKET = {
+  id: 12,
+  titulo: 'Sin internet',
+  descripcion: 'Se fue la luz y no volvió',
+  estado: 'EN_PROCESO',
+  prioridad: 'ALTA',
+  fechaApertura: '2026-11-20T12:00:00.000Z',
+  fechaCierre: null,
+  fechaInicioAtencion: null,
+  fechaResolucionTecnico: null,
+  resumen: null,
+  seguimientos: [{ id: 1, descripcion: 'Ya revisé el equipo', creadoEn: '2026-11-21T12:00:00.000Z', usuario: { id: 4, nombre: 'Pedro Gil', rol: 'TECNICO', perfil: { avatar: null } } }],
+  etiquetas: [{ id: 1, nombre: 'Falla de red' }],
+  creadoPro: null,
+  tecnico: { id: 4, nombre: 'Pedro Gil' },
+  acompanantes: [],
+};
 
 describe('Ficha del cliente', () => {
   let http: HttpTestingController;
@@ -88,6 +117,12 @@ describe('Ficha del cliente', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     return harness;
+  };
+  /** Con una pestaña que pide más datos, `whenStable` esperaría esa petición: se deja correr un turno. */
+  const responderSinEsperar = async (harness: RouterTestingHarness) => {
+    http.expectOne('/api/internet-customer/get-customer-details/7').flush(FICHA);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    harness.fixture.detectChanges();
   };
   const responder = async (harness: RouterTestingHarness, ficha: ClienteFicha = FICHA) => {
     http.expectOne('/api/internet-customer/get-customer-details/7').flush(ficha);
@@ -137,7 +172,20 @@ describe('Ficha del cliente', () => {
     expect(el.textContent).toContain('Excluido del corte por mora: Convenio de pago');
   });
 
-  it('en «Servicio y red» la contraseña del Wi-Fi está oculta hasta pulsar el ojo', async () => {
+  it('«Red» muestra la IP pero no ofrece cambiarla', async () => {
+    const el = await responder(await abrir('/clientes/7?tab=red'));
+    expect(el.textContent).toContain('10.0.0.7');
+    expect([...el.querySelectorAll('button')].some((b) => b.textContent?.includes('Cambiar IP'))).toBe(false);
+  });
+
+  it('«Red» sin ningún dato no muestra secciones vacías', async () => {
+    const el = await responder(await abrir('/clientes/7?tab=red'), { ...FICHA, IP: null, mikrotik: null, ssidRouter: null, contrasenaWifi: null });
+    expect(el.textContent).toContain('Sin datos de red');
+    expect(el.textContent).not.toContain('Conexión');
+    expect(el.textContent).not.toContain('Wi-Fi del cliente');
+  });
+
+  it('en «Red» la contraseña del Wi-Fi está oculta hasta pulsar el ojo', async () => {
     const harness = await abrir('/clientes/7?tab=red');
     const el = await responder(harness);
     expect(el.textContent).toContain('10.0.0.7');
@@ -148,41 +196,83 @@ describe('Ficha del cliente', () => {
     expect(el.textContent).toContain('secreta-123');
   });
 
-  it('cambia la IP con un PATCH que lleva el cliente y los tres datos', async () => {
-    const harness = await abrir('/clientes/7?tab=red');
-    const el = await responder(harness);
-    const abrirDialogo = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Cambiar IP')) as HTMLButtonElement;
-    abrirDialogo.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    const ip = document.querySelector('#ip-direccion') as HTMLInputElement;
-    ip.value = '10.0.0.99';
-    ip.dispatchEvent(new Event('input'));
-    const form = document.querySelector('form[novalidate]') as HTMLFormElement;
-    form.dispatchEvent(new Event('submit', { cancelable: true }));
-    await new Promise((resolve) => setTimeout(resolve));
-
-    const req = http.expectOne((r) => r.method === 'PATCH' && r.url === '/api/customer-network-config/update-ip-mk');
-    expect(req.request.body).toEqual({ clienteId: 7, direccionIp: '10.0.0.99', gateway: '10.0.0.1', mascara: '255.255.255.0' });
-    req.flush({});
+  it('«Facturas» muestra el resumen y la tabla con el saldo calculado de cada factura', async () => {
+    const el = await responder(await abrir('/clientes/7?tab=facturas'), { ...FICHA, facturaInternet: [FACTURA] });
+    expect(el.textContent).toContain('11/2026');
+    expect(el.textContent).toContain('Pago parcial');
+    expect(el.textContent).toMatch(/Q\s*200\.00/);
+    expect(el.textContent).toMatch(/Q\s*150\.00/);
+    expect(el.textContent).toContain('Efectivo');
+    expect(el.querySelector('nv-cifras-strip')).not.toBeNull();
   });
 
-  it('una IP mal escrita no se envía', async () => {
-    const harness = await abrir('/clientes/7?tab=red');
-    const el = await responder(harness);
-    ([...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Cambiar IP')) as HTMLButtonElement).click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    const ip = document.querySelector('#ip-direccion') as HTMLInputElement;
-    ip.value = '10.0.0';
-    ip.dispatchEvent(new Event('input'));
-    (document.querySelector('form[novalidate]') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }));
-    await new Promise((resolve) => setTimeout(resolve));
-
-    expect(http.match((r) => r.method === 'PATCH')).toHaveLength(0);
-    expect(document.body.textContent).toContain('Escribe una dirección como');
+  it('«Facturas» sin facturas explica cómo se generan', async () => {
+    const el = await responder(await abrir('/clientes/7?tab=facturas'));
+    expect(el.textContent).toContain('Todavía no tiene facturas');
   });
 
-  it('un cliente eliminado no ofrece cambiar la IP', async () => {
-    const el = await responder(await abrir('/clientes/7?tab=red'), { ...FICHA, eliminadoEn: '2026-11-01T12:00:00.000Z' });
-    expect([...el.querySelectorAll('button')].some((b) => b.textContent?.includes('Cambiar IP'))).toBe(false);
+  it('«Tickets» lista el historial y al pulsar uno abre su detalle con los comentarios', async () => {
+    const harness = await abrir('/clientes/7?tab=tickets');
+    const el = await responder(harness, { ...FICHA, ticketSoporte: [TICKET] });
+    expect(el.textContent).toContain('Sin internet');
+    expect(el.textContent).toContain('En proceso');
+    expect(el.textContent).toContain('Pedro Gil');
+    (el.querySelector('tbody tr') as HTMLElement).click();
+    harness.fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(document.body.textContent).toContain('Ticket #12');
+    expect(document.body.textContent).toContain('Se fue la luz y no volvió');
+    expect(document.body.textContent).toContain('Comentarios (1)');
+    expect(document.body.textContent).toContain('Ya revisé el equipo');
+  });
+
+  it('«Archivos» pinta una miniatura por imagen', async () => {
+    const imagen = { id: 5, categoria: 'CLIENTE_INSTALACION', cdnUrl: 'https://cdn.nova.gt/a.jpg', descripcion: '', estado: 'LISTO', etiqueta: '', titulo: 'Fachada', customerId: 7 };
+    const el = await responder(await abrir('/clientes/7?tab=archivos'), { ...FICHA, imagenes: [imagen] });
+    expect(el.querySelectorAll('app-gallery img')).toHaveLength(1);
+    expect(el.textContent).toContain('Instalación');
+  });
+
+  it('«Historial» pide la bitácora y cuenta cada cambio', async () => {
+    const harness = await abrir('/clientes/7?tab=historial');
+    await responderSinEsperar(harness);
+    const req = http.expectOne((r) => r.url === '/api/internet-customer/7/historial-estado');
+    expect(req.request.params.get('page')).toBe('1');
+    req.flush({
+      data: [
+        { id: 1, tipoCambio: 'CAMBIO_ESTADO', estadoAnterior: 'ACTIVO', estadoNuevo: 'SUSPENDIDO', eliminadoAnterior: null, eliminadoNuevo: null, whatsappActivoAnterior: null, whatsappActivoNuevo: null, motivo: 'Mora', descripcion: null, cambiadoPor: { id: 1, nombre: 'Ana López' }, creadoEn: '2026-11-02T12:00:00.000Z' },
+      ],
+      meta: { total: 1, page: 1, limit: 15, totalPages: 1 },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    harness.fixture.detectChanges();
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(el.textContent).toContain('Cambio de estado');
+    expect(el.textContent).toContain('Activo → Suspendido');
+    expect(el.textContent).toContain('Motivo: Mora');
+    expect(el.textContent).toContain('Por Ana López');
+  });
+
+  it('«Comunicaciones» filtra por estado en el servidor', async () => {
+    const harness = await abrir('/clientes/7?tab=comunicaciones');
+    await responderSinEsperar(harness);
+    const vacia = { data: [], meta: { total: 0, page: 1, limit: 15, totalPages: 0 } };
+    http.expectOne((r) => r.url === '/api/internet-customer/7/comunicaciones').flush(vacia);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    harness.fixture.detectChanges();
+    const el = harness.routeNativeElement as HTMLElement;
+    ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Con problemas') as HTMLButtonElement).click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const req = http.expectOne((r) => r.url === '/api/internet-customer/7/comunicaciones');
+    expect(req.request.params.getAll('estados')).toEqual(['FALLIDA', 'NO_ENTREGABLE', 'OMITIDA', 'SIN_CONFIRMAR']);
+    req.flush(vacia);
+  });
+
+  it('el técnico no ve Historial ni Comunicaciones', async () => {
+    const el = await responder(await abrir('/clientes/7', RolUsuario.TECNICO));
+    const pestanas = [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim());
+    expect(pestanas.some((t) => t?.includes('Historial'))).toBe(false);
+    expect(pestanas.some((t) => t?.includes('Comunicaciones'))).toBe(false);
+    expect(pestanas.some((t) => t?.includes('Facturas'))).toBe(true);
   });
 });

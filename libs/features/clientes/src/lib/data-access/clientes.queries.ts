@@ -2,12 +2,14 @@ import { inject } from '@angular/core';
 import { QueryClient, injectMutation, injectQuery, keepPreviousData } from '@tanstack/angular-query';
 import { lastValueFrom } from 'rxjs';
 import { ClientesApi } from './clientes.api';
-import type { CambiarIpBody, ClienteBody, ClienteCambios, GenerarFacturasBody, ClientesQuery, ContactoDatos, EliminarClienteBody } from './clientes.models';
+import type { BitacoraQuery, ClienteBody, ClienteCambios, GenerarFacturasBody, ClientesQuery, ContactoDatos, EliminarClienteBody } from './clientes.models';
 
 export const clientesKeys = {
   todas: ['clientes'] as const,
   lista: (query: ClientesQuery) => ['clientes', 'lista', query] as const,
   ficha: (id: number) => ['clientes', 'ficha', id] as const,
+  historial: (id: number, query: BitacoraQuery) => ['clientes', 'historial', id, query] as const,
+  comunicaciones: (id: number, query: BitacoraQuery) => ['clientes', 'comunicaciones', id, query] as const,
   edicion: (id: number) => ['clientes', 'edicion', id] as const,
 };
 
@@ -26,6 +28,27 @@ export function injectClienteFicha(id: () => number) {
     queryKey: clientesKeys.ficha(id()),
     queryFn: () => lastValueFrom(api.ficha(id())),
     retry: false,
+  }));
+}
+
+/** `activo` evita pedirlo hasta que se abre la pestaña (y para quien no puede verlo). */
+export function injectHistorialCliente(id: () => number, query: () => BitacoraQuery, activo: () => boolean) {
+  const api = inject(ClientesApi);
+  return injectQuery(() => ({
+    queryKey: clientesKeys.historial(id(), query()),
+    queryFn: () => lastValueFrom(api.historial(id(), query())),
+    enabled: activo(),
+    placeholderData: keepPreviousData,
+  }));
+}
+
+export function injectComunicacionesCliente(id: () => number, query: () => BitacoraQuery, activo: () => boolean) {
+  const api = inject(ClientesApi);
+  return injectQuery(() => ({
+    queryKey: clientesKeys.comunicaciones(id(), query()),
+    queryFn: () => lastValueFrom(api.comunicaciones(id(), query())),
+    enabled: activo(),
+    placeholderData: keepPreviousData,
   }));
 }
 
@@ -90,10 +113,6 @@ export function injectQuitarContacto() {
   return injectClienteMutation((api, { id, contactoId }: { id: number; contactoId: number }) =>
     lastValueFrom(api.quitarContacto(id, contactoId)),
   );
-}
-
-export function injectCambiarIp() {
-  return injectClienteMutation((api, body: CambiarIpBody) => lastValueFrom(api.cambiarIp(body)));
 }
 
 export function injectGenerarFacturas() {

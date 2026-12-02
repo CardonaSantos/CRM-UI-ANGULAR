@@ -59,12 +59,19 @@ export function datosZona(c: ClienteFicha): AppKeyValueItem[] {
   ];
 }
 
-export function datosRed(c: ClienteFicha): AppKeyValueItem[] {
-  return [
-    { label: 'IP', value: c.IP?.direccion },
-    { label: 'Puerta de enlace', value: c.IP?.gateway },
-    { label: 'Máscara', value: c.IP?.mascara },
-    { label: 'Router', value: c.mikrotik?.nombre },
-    { label: 'Nombre de la red Wi-Fi', value: c.ssidRouter },
-  ];
+
+/** «2 h 15 min», «45 min»; sin dato, nada. */
+export function duracionTexto(minutos: number | null | undefined): string | null {
+  if (minutos === null || minutos === undefined) return null;
+  const total = Math.max(0, Math.round(minutos));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (!h) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+/** `202611` → fecha del 1.º de ese mes, para darle formato; si no se entiende, nada. */
+export function periodoFecha(periodo: string | null | undefined): Date | null {
+  const m = /^(\d{4})(\d{2})$/.exec(periodo ?? '');
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, 1) : null;
 }

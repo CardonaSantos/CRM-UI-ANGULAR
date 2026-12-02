@@ -178,7 +178,7 @@ URL: `page, limit, search, departamentoId, municipioId, sectorId, zonaId, estado
 
 **Ficha `/clientes/:id?tab=`** — `GET /internet-customer/get-customer-details/:id`.
 Pestañas: resumen · facturas y pagos · tickets (`GET /ticket-soporte?clienteId=&bandeja=TODOS`) · servicio y red · archivos · historial (`:id/historial-estado`) · comunicaciones (`:id/comunicaciones`). Historial y comunicaciones se ocultan al técnico.
-Acciones: editar, IP (`PATCH /customer-network-config/update-ip-mk`), excluir o incluir en el corte (motivo), generar factura (una o rango de meses), crear contrato (`POST /contrato-cliente`), eliminar (motivo y comentario opcionales; `CLIENTE_CON_ACCESO_VIGENTE`). Avisos si trae `eliminadoEn` o `exclusionCorte.excluido`.
+Acciones: editar, excluir o incluir en el corte (motivo), generar factura (una o rango de meses), crear contrato (`POST /contrato-cliente`), eliminar (motivo y comentario opcionales; `CLIENTE_CON_ACCESO_VIGENTE`). Avisos si trae `eliminadoEn` o `exclusionCorte.excluido`.
 
 **Alta `/clientes/nuevo` y edición `/clientes/:id/editar`**
 Formulario por secciones: personales · ubicación · servicio y facturación · red · contrato · referencia.
@@ -257,7 +257,7 @@ Detalle: `facturacion`, `ruta-cobro`, `cobranza`.
 - **PPPoE** — cuentas (suspender, reactivar, baja, provisionar, revelar, adopción), operaciones (autorizar, reintentar, **recuperar** ante `OPERACION_PPPOE_REQUIERE_RECUPERACION`), homologaciones (la ruta es `ppoe-perfil-homologacion`, con esa grafía), auditoría. 403 `PROHIBIDO` para técnico en acciones.
 - **Routers** — `/mikro-tik` (no refactorizado: `empresaId` es obligatorio al crear).
 
-Detalle: `cliente-instalacion`, `cliente-desinstalacion`, `pppoe-*`, `mikro-tik`. Estas rutas **tocan routers reales** (no así `update-ip-mk`, que solo guarda la IP del cliente en la base): no probar en local sin sustitutos.
+Detalle: `cliente-instalacion`, `cliente-desinstalacion`, `pppoe-*`, `mikro-tik`. Estas rutas **tocan routers reales**: no probar en local sin sustitutos.
 
 ### 6.7 Comunicación y sistema
 

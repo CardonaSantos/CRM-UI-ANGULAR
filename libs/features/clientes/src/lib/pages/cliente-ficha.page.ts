@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
-import { lucideBanknote, lucidePencil, lucideScissors, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideBanknote, lucideHistory, lucideImage, lucideLifeBuoy, lucideMessageCircle, lucidePencil, lucideReceipt, lucideScissors, lucideTrash2, lucideUser, lucideWifi } from '@ng-icons/lucide';
 import {
   AppAlert,
   AppDataReady,
@@ -16,20 +16,25 @@ import {
   formatDate,
   injectUrlTab,
 } from '@nova/app';
-import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
-import { injectCambiarIp, injectClienteFicha, injectGenerarFacturas } from '../data-access/clientes.queries';
+import { AuthStore, Authorization, CRM_PERMISSION, RolUsuario } from '@nova/core/auth';
+import { type ClienteFicha, TICKET_ACTIVO } from '../data-access/clientes.models';
+import { injectClienteFicha, injectGenerarFacturas } from '../data-access/clientes.queries';
 import { type ClienteRef, injectClienteAcciones } from '../ui/cliente-acciones';
 import { nombreFicha } from '../ui/cliente-ficha-datos';
 import { ClienteFichaResumen } from '../ui/cliente-ficha-resumen';
+import { ClienteTabArchivos } from '../ui/cliente-tab-archivos';
+import { ClienteTabComunicaciones } from '../ui/cliente-tab-comunicaciones';
+import { ClienteTabFacturas } from '../ui/cliente-tab-facturas';
+import { ClienteTabHistorial } from '../ui/cliente-tab-historial';
 import { ClienteTabRed } from '../ui/cliente-tab-red';
 import { ClienteTabResumen } from '../ui/cliente-tab-resumen';
+import { ClienteTabTickets } from '../ui/cliente-tab-tickets';
 import { FacturaDialog, type FacturaDatos } from '../ui/factura-dialog';
-import { IpDialog, type IpDatos } from '../ui/ip-dialog';
 
 const LISTA = '/clientes';
-const PESTANAS = ['resumen', 'red'] as const;
+const PESTANAS = ['resumen', 'facturas', 'tickets', 'red', 'archivos', 'historial', 'comunicaciones'] as const;
 
-/** Ficha del cliente: su resumen siempre a la vista y, en pestañas, el detalle. Las demás pestañas llegan en 8c-2. */
+/** Ficha del cliente: su resumen siempre a la vista y, en pestañas, el detalle. */
 @Component({
   selector: 'nv-cliente-ficha-page',
   imports: [
@@ -43,10 +48,26 @@ const PESTANAS = ['resumen', 'red'] as const;
     ClienteFichaResumen,
     ClienteTabResumen,
     ClienteTabRed,
+    ClienteTabFacturas,
+    ClienteTabTickets,
+    ClienteTabArchivos,
+    ClienteTabHistorial,
+    ClienteTabComunicaciones,
     FacturaDialog,
-    IpDialog,
   ],
-  providers: [provideIcons({ lucideBanknote, lucidePencil, lucideScissors, lucideTrash2 })],
+  providers: [provideIcons({
+      lucideBanknote,
+      lucideHistory,
+      lucideImage,
+      lucideLifeBuoy,
+      lucideMessageCircle,
+      lucidePencil,
+      lucideReceipt,
+      lucideScissors,
+      lucideTrash2,
+      lucideUser,
+      lucideWifi,
+    })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page [title]="titulo()" [backLink]="lista" [breadcrumbs]="migas()" [actions]="acciones()">
@@ -61,15 +82,19 @@ const PESTANAS = ['resumen', 'red'] as const;
                 Excluido del corte por mora{{ c.exclusionCorte.motivo ? ': ' + c.exclusionCorte.motivo : '.' }}
               </app-alert>
             }
-            <app-detail-layout [tabs]="pestanas" [tab]="tab.value()" (tabChange)="tab.set($event)" ariaLabel="Secciones del cliente">
+            <app-detail-layout [tabs]="pestanas(c)" [tab]="tab.value()" (tabChange)="tab.set($event)" ariaLabel="Secciones del cliente">
               <nv-cliente-ficha-resumen appDetailSummary [cliente]="c" />
               <ng-template appTab="resumen"><nv-cliente-tab-resumen [cliente]="c" /></ng-template>
+              <ng-template appTab="facturas"><nv-cliente-tab-facturas [cliente]="c" /></ng-template>
+              <ng-template appTab="tickets"><nv-cliente-tab-tickets [cliente]="c" /></ng-template>
               <ng-template appTab="red">
-                <nv-cliente-tab-red [cliente]="c" [puedeEditar]="puedeEditar() && !c.eliminadoEn" (cambiarIp)="ipAbierto.set(true)" />
+                <nv-cliente-tab-red [cliente]="c" />
               </ng-template>
+              <ng-template appTab="archivos"><nv-cliente-tab-archivos [cliente]="c" /></ng-template>
+              <ng-template appTab="historial"><nv-cliente-tab-historial [clienteId]="id()" /></ng-template>
+              <ng-template appTab="comunicaciones"><nv-cliente-tab-comunicaciones [clienteId]="id()" /></ng-template>
             </app-detail-layout>
           </app-stack>
-          <nv-ip-dialog [(open)]="ipAbierto" [ip]="c.IP" [guardar]="guardarIp" />
           <nv-factura-dialog [(open)]="facturaAbierta" [generar]="generarFacturas" />
         </ng-template>
       </app-data-state>
@@ -80,7 +105,6 @@ export class ClienteFichaPage {
   private readonly router = inject(Router);
   private readonly toast = inject(AppToast);
   private readonly accionesCliente = injectClienteAcciones();
-  private readonly cambiarIp = injectCambiarIp();
   private readonly generar = injectGenerarFacturas();
   protected readonly puedeEditar = signal(inject(Authorization).can(CRM_PERMISSION.CLIENTES_EDITAR));
 
@@ -91,12 +115,21 @@ export class ClienteFichaPage {
   protected readonly tab = injectUrlTab(PESTANAS);
   protected readonly lista = LISTA;
   protected readonly fecha = formatDate;
-  protected readonly ipAbierto = signal(false);
   protected readonly facturaAbierta = signal(false);
-  protected readonly pestanas: readonly AppTabItem[] = [
-    { id: 'resumen', label: 'Resumen' },
-    { id: 'red', label: 'Servicio y red' },
-  ];
+  /** El historial y las comunicaciones no son para el técnico (el servidor tampoco se los da). */
+  private readonly esTecnico = inject(AuthStore).role() === RolUsuario.TECNICO;
+  protected pestanas(c: ClienteFicha): readonly AppTabItem[] {
+    const abiertos = c.ticketSoporte.filter((t) => TICKET_ACTIVO.includes(t.estado)).length;
+    return [
+      { id: 'resumen', label: 'Resumen', icon: 'lucideUser' },
+      { id: 'facturas', label: 'Facturas', icon: 'lucideReceipt', badge: c.facturaInternet.length },
+      { id: 'tickets', label: 'Tickets', icon: 'lucideLifeBuoy', badge: abiertos || undefined },
+      { id: 'red', label: 'Red', icon: 'lucideWifi' },
+      { id: 'archivos', label: 'Archivos', icon: 'lucideImage', badge: c.imagenes.length || undefined },
+      { id: 'historial', label: 'Historial', icon: 'lucideHistory', hidden: this.esTecnico },
+      { id: 'comunicaciones', label: 'Comunicaciones', icon: 'lucideMessageCircle', hidden: this.esTecnico },
+    ];
+  }
 
   protected readonly titulo = computed(() => {
     const c = this.ficha.data();
@@ -126,11 +159,6 @@ export class ClienteFichaPage {
   private async eliminar(ref: ClienteRef): Promise<void> {
     if (await this.accionesCliente.borrar(ref)) await this.router.navigateByUrl(LISTA, { replaceUrl: true });
   }
-
-  protected readonly guardarIp = async (datos: IpDatos): Promise<void> => {
-    await this.cambiarIp.mutateAsync({ clienteId: this.id(), ...datos });
-    this.toast.success('IP guardada');
-  };
 
   protected readonly generarFacturas = async ({ anio, mes, mesFin }: FacturaDatos): Promise<void> => {
     await this.generar.mutateAsync({ clienteId: this.id(), anio, mes, mesFin: mesFin || undefined });

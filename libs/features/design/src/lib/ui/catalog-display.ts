@@ -5,7 +5,9 @@ import {
   AppAvatar,
   AppChart,
   type AppChartOptions,
+  AppGallery,
   AppGrid,
+  AppIconBadge,
   AppInline,
   AppKeyValue,
   AppSecretValue,
@@ -20,6 +22,11 @@ import {
   type AppTimelineItem,
 } from '@nova/app';
 
+const FOTOS = [
+  { id: 1, src: 'logo-nova.png', title: 'Fachada de la casa', badge: 'Instalación', caption: 'Portón negro' },
+  { id: 2, src: 'logo-nova.png', title: 'Router instalado', badge: 'General' },
+];
+
 const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
 
 /** Catálogo: KPIs, gráficas (ECharts), tabs, accordion, avatar, timeline y key-value. */
@@ -27,7 +34,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   selector: 'nv-catalog-display',
   imports: [
     AppSection, AppStack, AppGrid, AppInline, AppStatCard, AppChart, AppTabs, AppTab, AppAccordion, AppAccordionItem,
-    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue,
+    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -78,6 +85,18 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
         </app-stack>
       </app-section>
 
+      <app-section title="app-icon-badge" description="Icono en círculo con el tono del estado">
+        <app-inline gap="sm">
+          <app-icon-badge icon="lucideCheck" tone="success" label="Hecho" />
+          <app-icon-badge icon="lucideCircleAlert" tone="warning" label="Atención" />
+          <app-icon-badge icon="lucideCircleAlert" tone="danger" size="sm" label="Falló" />
+        </app-inline>
+      </app-section>
+
+      <app-section title="app-gallery" description="Miniaturas con visor al pulsar">
+        <app-gallery [items]="fotos" />
+      </app-section>
+
       <app-section title="app-accordion">
         <app-accordion type="multiple">
           <app-accordion-item title="Datos de contacto" [opened]="true"><app-key-value [items]="datos" /></app-accordion-item>
@@ -98,6 +117,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
 })
 export class CatalogDisplay {
   protected readonly tab = signal('resumen');
+  protected readonly fotos = FOTOS;
   protected readonly tabs: AppTabItem[] = [
     { id: 'resumen', label: 'Resumen', icon: 'lucideUser' },
     { id: 'historial', label: 'Historial', badge: 4 },

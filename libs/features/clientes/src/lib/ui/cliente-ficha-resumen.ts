@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { AppAvatar, AppBadge, AppKeyValue, type AppKeyValueItem, AppSection, AppStack } from '@nova/app';
+import { AppAvatar, AppBadge, AppKeyValue, type AppKeyValueItem, AppSection, AppStack, formatMoney } from '@nova/app';
 import { type ClienteFicha, ESTADO_CLIENTE, ESTADO_COBRANZA } from '../data-access/clientes.models';
 import { nombreFicha } from './cliente-ficha-datos';
 
@@ -36,6 +36,8 @@ export class ClienteFichaResumen {
   protected readonly cifras = computed<AppKeyValueItem[]>(() => {
     const c = this.cliente();
     return [
+      { label: 'Teléfono', value: c.telefono },
+      { label: 'Plan', value: c.servicio ? `${c.servicio.nombre} · ${formatMoney(c.servicio.precio)}` : null },
       { label: 'Saldo pendiente', value: c.saldoCliente.saldoPendiente, kind: 'money' },
       { label: 'Total pagado', value: c.saldoCliente.totalPagos, kind: 'money' },
       { label: 'Último pago', value: c.saldoCliente.ultimoPago, kind: 'date' },

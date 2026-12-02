@@ -2,11 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL } from '@nova/core/http';
 import { map } from 'rxjs';
+import type { Paginated } from '@nova/shared/models';
 import { toHttpParams } from '@nova/shared/util';
 import type {
   ClienteBody,
   ClienteCambios,
-  CambiarIpBody,
+  BitacoraQuery,
+  ComunicacionCliente,
+  HistorialCliente,
   ClienteEdicion,
   ClienteFicha,
   FacturaGenerada,
@@ -25,7 +28,6 @@ export class ClientesApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
   private readonly url = `${this.base}/internet-customer`;
-  private readonly red = `${this.base}/customer-network-config`;
   private readonly facturas = `${this.base}/facturacion`;
 
   listar(query: ClientesQuery) {
@@ -52,11 +54,6 @@ export class ClientesApi {
     return this.http.get<ClienteFicha>(`${this.url}/get-customer-details/${id}`);
   }
 
-  /** Solo guarda la IP del cliente en la base: no toca el router. */
-  cambiarIp(body: CambiarIpBody) {
-    return this.http.patch<unknown>(`${this.red}/update-ip-mk`, body);
-  }
-
   /** Siempre una lista: un solo mes responde una factura y un rango, varias. */
   generarFacturas({ clienteId, anio, mes, mesFin }: GenerarFacturasBody) {
     if (mesFin === undefined || mesFin === mes) {
@@ -70,6 +67,14 @@ export class ClientesApi {
       mesInicio: mes,
       mesFin,
     });
+  }
+
+  historial(id: number, query: BitacoraQuery) {
+    return this.http.get<Paginated<HistorialCliente>>(`${this.url}/${id}/historial-estado`, { params: toHttpParams(query) });
+  }
+
+  comunicaciones(id: number, query: BitacoraQuery) {
+    return this.http.get<Paginated<ComunicacionCliente>>(`${this.url}/${id}/comunicaciones`, { params: toHttpParams(query) });
   }
 
   paraEditar(id: number) {

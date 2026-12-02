@@ -291,6 +291,16 @@ interface Nombrado {
   nombre: string;
 }
 
+export const CATEGORIA_IMAGEN: Record<string, string> = {
+  CLIENTE_GENERAL: 'General',
+  CLIENTE_CONTRATO: 'Contrato',
+  CLIENTE_INSTALACION: 'Instalación',
+  CLIENTE_DESINSTALACION: 'Desinstalación',
+  CLIENTE_ELIMINACION: 'Eliminación',
+  SOPORTE_TICKET: 'Soporte',
+  OTRO: 'Otro',
+};
+
 export interface ImagenCliente {
   id: number;
   categoria: string;
@@ -332,8 +342,21 @@ export interface TicketCliente {
   fechaApertura: string;
   fechaCierre: string | null;
   etiquetas: Nombrado[];
+  fechaInicioAtencion: string | null;
+  fechaResolucionTecnico: string | null;
+  resumen: { tiempoTotalMinutos: number | null; resueltoComo: string | null; reabierto: boolean; numeroReaperturas: number; notasInternas: string | null } | null;
+  seguimientos: SeguimientoTicket[];
   creadoPro: Nombrado | null;
   tecnico: Nombrado | null;
+  acompanantes: Nombrado[];
+}
+
+/** Un comentario del ticket. `usuario.id` es -1 si el autor ya no existe. */
+export interface SeguimientoTicket {
+  id: number;
+  descripcion: string;
+  creadoEn: string;
+  usuario: { id: number; nombre: string; rol: string | null; perfil: { avatar: string | null } };
 }
 
 /** La ficha: `GET /internet-customer/get-customer-details/:id`. La IP viene como `IP` (nombre histórico). */
@@ -390,13 +413,6 @@ export interface ClienteFicha {
   clienteServicio: { id: number; servicio: { id: number; nombre: string; tipo: string | null; precio: number }; fechaContratacion: string | null }[];
 }
 
-/** `PATCH /customer-network-config/update-ip-mk`: toca el router. */
-export interface CambiarIpBody {
-  clienteId: number;
-  direccionIp: string;
-  gateway: string;
-  mascara: string;
-}
 
 /** Un mes (`mesFin` ausente) o un rango de meses de un mismo año. */
 export interface GenerarFacturasBody {
@@ -413,4 +429,155 @@ export interface FacturaGenerada {
   estadoFacturaInternet: EstadoFactura;
   montoPago: number;
   saldoPendiente: number;
+}
+
+/** Estilo de un valor que el servidor pueda ampliar: si no se conoce, se muestra tal cual y en neutro. */
+export function estiloDe(mapa: Record<string, AppStatusStyle>, clave: string | null | undefined): AppStatusStyle {
+  if (!clave) return { label: '—', tone: 'neutral' };
+  return mapa[clave] ?? { label: clave, tone: 'neutral' };
+}
+
+export const ESTADO_FACTURA: Record<EstadoFactura, AppStatusStyle> = {
+  PENDIENTE: { label: 'Pendiente', tone: 'warning' },
+  PARCIAL: { label: 'Pago parcial', tone: 'info' },
+  VENCIDA: { label: 'Vencida', tone: 'danger' },
+  PAGADA: { label: 'Pagada', tone: 'success' },
+  ANULADA: { label: 'Anulada', tone: 'neutral' },
+};
+
+export const METODO_PAGO: Record<string, string> = {
+  EFECTIVO: 'Efectivo',
+  TARJETA: 'Tarjeta',
+  DEPOSITO: 'Depósito',
+  TRANSFERENCIA: 'Transferencia',
+  PAYPAL: 'PayPal',
+  PENDIENTE: 'Pendiente',
+  OTRO: 'Otro',
+};
+
+export const ESTADO_TICKET: Record<string, AppStatusStyle> = {
+  NUEVO: { label: 'Nuevo', tone: 'info' },
+  ABIERTA: { label: 'Abierto', tone: 'info' },
+  EN_PROCESO: { label: 'En proceso', tone: 'warning' },
+  PENDIENTE: { label: 'Pendiente', tone: 'warning' },
+  PENDIENTE_CLIENTE: { label: 'Espera al cliente', tone: 'warning' },
+  PENDIENTE_TECNICO: { label: 'Espera al técnico', tone: 'warning' },
+  PENDIENTE_REVISION: { label: 'En revisión', tone: 'info' },
+  RESUELTA: { label: 'Resuelto', tone: 'success' },
+  CERRADO: { label: 'Cerrado', tone: 'neutral' },
+  ARCHIVADA: { label: 'Archivado', tone: 'neutral' },
+  CANCELADA: { label: 'Cancelado', tone: 'neutral' },
+};
+
+/** Estados de un ticket que todavía piden trabajo. */
+export const TICKET_ACTIVO: readonly string[] = ['NUEVO', 'ABIERTA', 'EN_PROCESO', 'PENDIENTE', 'PENDIENTE_CLIENTE', 'PENDIENTE_TECNICO', 'PENDIENTE_REVISION'];
+
+export const PRIORIDAD_TICKET: Record<string, AppStatusStyle> = {
+  BAJA: { label: 'Baja', tone: 'neutral' },
+  MEDIA: { label: 'Media', tone: 'info' },
+  ALTA: { label: 'Alta', tone: 'warning' },
+  URGENTE: { label: 'Urgente', tone: 'danger' },
+};
+
+export const TIPOS_CAMBIO = [
+  'CAMBIO_ESTADO',
+  'DESINSTALACION',
+  'REINSTALACION',
+  'SOFT_DELETE',
+  'RESTAURACION',
+  'WHATSAPP_ACTIVADO',
+  'WHATSAPP_DESACTIVADO',
+  'OTRO',
+  'EXCLUSION_CORTE',
+  'FIN_EXCLUSION_CORTE',
+] as const;
+export type TipoCambio = (typeof TIPOS_CAMBIO)[number];
+
+export const TIPO_CAMBIO: Record<TipoCambio, Required<AppStatusStyle> & { icon: string }> = {
+  CAMBIO_ESTADO: { label: 'Cambio de estado', tone: 'info', icon: 'lucideRefreshCw' },
+  DESINSTALACION: { label: 'Desinstalación', tone: 'danger', icon: 'lucidePlugZap' },
+  REINSTALACION: { label: 'Reinstalación', tone: 'success', icon: 'lucideWifi' },
+  SOFT_DELETE: { label: 'Eliminado', tone: 'danger', icon: 'lucideTrash2' },
+  RESTAURACION: { label: 'Restaurado', tone: 'success', icon: 'lucideRotateCcw' },
+  WHATSAPP_ACTIVADO: { label: 'WhatsApp activado', tone: 'success', icon: 'lucideMessageCircle' },
+  WHATSAPP_DESACTIVADO: { label: 'WhatsApp desactivado', tone: 'warning', icon: 'lucideMessageCircle' },
+  OTRO: { label: 'Otro cambio', tone: 'neutral', icon: 'lucideCircleHelp' },
+  EXCLUSION_CORTE: { label: 'Excluido del corte', tone: 'warning', icon: 'lucideScissors' },
+  FIN_EXCLUSION_CORTE: { label: 'Vuelve al corte', tone: 'info', icon: 'lucideScissors' },
+};
+
+export interface HistorialCliente {
+  id: number;
+  tipoCambio: TipoCambio;
+  estadoAnterior: string | null;
+  estadoNuevo: string | null;
+  eliminadoAnterior: boolean | null;
+  eliminadoNuevo: boolean | null;
+  whatsappActivoAnterior: boolean | null;
+  whatsappActivoNuevo: boolean | null;
+  motivo: string | null;
+  descripcion: string | null;
+  cambiadoPor: Referencia | null;
+  creadoEn: string;
+}
+
+export const TIPOS_COMUNICACION = ['FACTURA_GENERADA', 'RECORDATORIO_1', 'RECORDATORIO_2', 'DIA_PAGO', 'AVISO_MORA', 'SUSPENSION', 'REACTIVACION'] as const;
+export type TipoComunicacion = (typeof TIPOS_COMUNICACION)[number];
+export const TIPO_COMUNICACION: Record<TipoComunicacion, string> = {
+  FACTURA_GENERADA: 'Factura generada',
+  RECORDATORIO_1: 'Primer recordatorio',
+  RECORDATORIO_2: 'Segundo recordatorio',
+  DIA_PAGO: 'Día de pago',
+  AVISO_MORA: 'Aviso de mora',
+  SUSPENSION: 'Suspensión',
+  REACTIVACION: 'Reactivación',
+};
+
+export const ESTADOS_COMUNICACION = ['PENDIENTE', 'ENVIANDO', 'ENVIADA', 'FALLIDA', 'OMITIDA', 'NO_ENTREGABLE', 'SIN_CONFIRMAR'] as const;
+export type EstadoComunicacion = (typeof ESTADOS_COMUNICACION)[number];
+export const ESTADO_COMUNICACION: Record<EstadoComunicacion, AppStatusStyle> = {
+  PENDIENTE: { label: 'Pendiente', tone: 'warning' },
+  ENVIANDO: { label: 'Enviando', tone: 'info' },
+  ENVIADA: { label: 'Enviada', tone: 'success' },
+  FALLIDA: { label: 'Fallida', tone: 'danger' },
+  OMITIDA: { label: 'Omitida', tone: 'neutral' },
+  NO_ENTREGABLE: { label: 'No entregable', tone: 'danger' },
+  SIN_CONFIRMAR: { label: 'Sin confirmar', tone: 'warning' },
+};
+
+/** Por qué no se envió un mensaje. */
+export const MOTIVO_COMUNICACION: Record<string, string> = {
+  CLIENTE_ELIMINADO: 'El cliente está eliminado',
+  CLIENTE_SIN_RECORDATORIOS: 'El cliente no recibe recordatorios',
+  WHATSAPP_DESACTIVADO: 'WhatsApp desactivado',
+  SIN_TELEFONO_VALIDO: 'Sin teléfono válido',
+  PLANTILLA_NO_CONFIGURADA: 'Plantilla no configurada',
+  REINTENTOS_AGOTADOS: 'Se agotaron los reintentos',
+  SIN_ENTREGA_EN_24_HORAS: 'Sin entrega en 24 horas',
+  ENVIO_SIN_CONFIRMAR: 'Envío sin confirmar',
+};
+
+export interface ComunicacionCliente {
+  id: number;
+  tipo: TipoComunicacion;
+  estado: EstadoComunicacion;
+  motivo: string | null;
+  plantilla: string | null;
+  destinos: string[];
+  intentos: number;
+  errorCodigo: string | null;
+  programadaPara: string;
+  primerIntentoEn: string | null;
+  enviadaEn: string | null;
+  facturaInternetId: number | null;
+  creadoEn: string;
+}
+
+/** Página de una bitácora del cliente. `page` empieza en 1. */
+export interface BitacoraQuery {
+  page: number;
+  limit: number;
+  sortDir?: 'asc' | 'desc';
+  tipos?: string[];
+  estados?: string[];
 }
