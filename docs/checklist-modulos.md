@@ -43,9 +43,9 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 6 | Usuarios y perfil | ✅ | `usuarios` | `usuario`, `src/auth` | `app-image-upload`, `app-image-crop-dialog` |
 | 7 | Empresa | ✅ | `empresa` | `empresa` | — |
 | 8 | Clientes | ✅ 8a, 8b y 8c hechas y aprobadas (2-dic) | `clientes` | `cliente`, `contrato-cliente`, `almacenamiento-media` | K11, K13, K16 |
-| 9 | Tickets | ⬜ | `tickets` | `ticket-soporte*` | K11, K12, K14 |
-| 10 | Metas y métricas de soporte | ⬜ | `soporte-metas` | `ticket-soporte-metrica` | — |
-| 11 | Facturación | ⬜ | `facturacion` | `facturacion` | K17 |
+| 9 | Tickets | ✅ 9a, 9b y 9c aprobadas (3-dic) | `tickets` | `ticket-soporte*` | K11, K12, K14 |
+| 10 | Metas y métricas de soporte | ✅ 10a y 10b aprobadas (3-dic); falta probar contra el servidor real | `soporte-metas` | `ticket-soporte-metrica` | — |
+| 11 | Facturación | ✅ 11a, 11b, ajustes de la lista y 11c aprobadas (3-dic); falta probar contra el servidor real | `facturacion` | `facturacion` | K17 |
 | 12 | Rutas de cobro | ⬜ | `rutas-cobro` | `ruta-cobro` | — |
 | 13 | Cobranza | ⬜ | `cobranza` | `cobranza` | — |
 | 14 | Instalaciones | ⬜ | `instalaciones` | `cliente-instalacion` | K10, K13 |
@@ -280,32 +280,31 @@ Del servidor
 
 `/tickets`, `/tickets/tecnico`, `/tickets/:id?tab=`, `/tickets/:id/boleta`. Crear en drawer.
 
-### Plan presentado el 2-dic (servidor `52236df`) · falta el visto bueno del dueño
-
-Antes de construir: `git fetch` en el servidor y confirmar que nada cambió. Las pantallas de tickets de `../POS-UI` no se han revisado a fondo.
+### Plan aprobado el 2-dic (servidor `92d39b5`)
 
 | Entrega (pausa entre cada una) | Contenido |
 |---|---|
-| **9a** lista y alta | `/tickets` con pestañas por bandeja y contadores; filtros en la URL (técnico, prioridad, etiqueta, sector, sin técnico, míos, creados por mí, fechas); aviso de que la búsqueda mira todos los estados; alta en drawer avisando que el cliente recibe un WhatsApp; `/tickets/tecnico` (la misma lista, móvil primero); tiempo real |
-| **9b** detalle y edición | `/tickets/:id?tab=actividad\|cliente`: resumen, reloj de `tiempoTrabajado`, botones según `acciones`; resolver en drawer, cancelar con motivo; actividad y comentarios (≤5 imágenes, ≤8 MB, JPG/PNG/WebP), editar y borrar según el servidor; pestaña Cliente (contacto, mapa, fotos, observaciones); `/tickets/:id/editar` |
+| **9a** ✅ aprobada 3-dic | `/tickets` por bandejas con contadores; filtros en la URL; aviso de que la búsqueda mira todos los estados; alta en drawer avisando el WhatsApp; `/tickets/tecnico` (la misma lista, móvil primero); tiempo real |
+| **9b** ✅ aprobada 3-dic | `/tickets/:id?tab=actividad|cliente`: resumen, reloj de `tiempoTrabajado`, botones según `acciones`; resolver en drawer, cancelar con motivo; actividad y comentarios (≤5 imágenes, ≤8 MB, JPG/PNG/WebP), editar y borrar según el servidor; pestaña Cliente; `/tickets/:id/editar` |
 | **9c** boleta y conformidad | `/tickets/:id/boleta`; solicitud de conformidad y firma del técnico (la firma del cliente no existe en el servidor) |
 
-**Reglas leídas del servidor:** `PATCH` lo permiten todos los roles menos el técnico; devolver, resolver, cancelar y reabrir son de oficina; el detalle trae `acciones`, `puedeEditar`, `puedeAsignar` y `tiempoTrabajado`; la lista ignora `bandeja` al buscar; `get-customers-to-ticket` devuelve **todos** los clientes, sin parámetros de búsqueda.
+**Reglas del servidor (`ticket-soporte #6`):** todos los roles menos el técnico editan, asignan, devuelven, resuelven, cancelan, reabren y borran comentarios ajenos; el técnico solo inicia y envía a revisión los suyos; conformidad abierta a cualquier sesión; el detalle trae `acciones`, `puedeEditar`, `puedeAsignar` y `tiempoTrabajado`; la lista ignora `bandeja` al buscar; `get-customers-to-ticket` devuelve **todos** los clientes, sin búsqueda.
 
-**Kit y código compartido (sin dependencias nuevas):** `app-activity-feed` nueva (detalle y ficha del cliente); miniaturas en `app-file-upload`; límite de opciones pintadas en `app-combobox`; `app-signature-pad` nueva (9c); `core/tickets` recibe los tipos de actividad que hoy están en `clientes` y se reutilizan `Ticket`, `Referencia`, `EstadoTicket`, `PrioridadTicket`; opciones de clientes a `core/catalogs`.
+**Decidido (2-dic)**
+- Confirmar antes de guardar en todo, menos al enviar un comentario nuevo.
+- El técnico solo ve «Tickets asignados» en el menú (sin `tickets.ver`) y no crea tickets desde la UI.
+- Boleta con la impresión del navegador, sin `pdfmake`. Conformidad dentro de 9c.
 
-**Fallo conocido:** el panel de ticket de la ficha del cliente identifica la actividad solo por `id` (`track a.id`) y un cambio y un comentario pueden coincidir; se corrige al pasar a la pieza compartida. Sobre los ids de técnico en la actividad: el código actual ya escribe nombres; confirmar si se vio en registros antiguos antes de pedir cambio en el servidor.
+**9a, lo construido:** librería `tickets`; contadores, opciones y alta en `@nova/core/tickets`; clientes para el combo en `core/catalogs`. Kit: `[limit]` en los combobox, contador en `app-segmented` y «—» en celdas de texto vacías. Sin clic en la fila hasta 9b.
+**Ajuste pedido al aprobar 9a (3-dic):** la lista, más estética: celdas de dos líneas (número, etiquetas y contadores bajo el título; sector bajo el cliente), técnico con avatar, fecha y hora apiladas; «Sector» y «Etiquetas» ocultas por defecto.
 
-**Decisiones abiertas (con recomendación):**
+**9b, lo construido:** `/tickets/:id` (resumen con reloj, botones desde `acciones`, resolver en drawer, cancelar con motivo, pestañas Actividad y Cliente) y `/tickets/:id/editar` (solo lo cambiado, según `puedeEditar` y `puedeAsignar`). Actividad: 30 por tanda, de lo más reciente hacia atrás con «Ver anteriores»; comentar sin confirmación; editar, eliminar y «Quitar fotos» según el servidor. En la ficha del cliente, la fila del ticket abre su página (el panel lateral se quitó al revisar 9b, 3-dic). El drawer de alta pasó a `size="wide"`. Kit: `app-activity-feed`, `removable` en `app-gallery`, miniaturas y `compact` en `app-file-upload`, `formatTime`. Menú: el detalle ilumina «Tickets asignados» al técnico (`tambien` en `NAV`).
+- [ ] Probar contra el servidor con datos de prueba (solo se probó con datos simulados): alta y su WhatsApp, cada acción de estado, comentario con fotos reales (las del teléfono pueden pasar de 8 MB), tiempo real y cuánto tarda la lista completa de clientes
+- [ ] Los comentarios no emiten evento en vivo: se ven al volver a la ventana o tras una acción
 
-| # | Tema | Recomendación |
-|---|---|---|
-| 1 | Asignar y fijar (cobrador y tienda solo pueden eso) | en la página de editar, con los demás campos bloqueados |
-| 2 | Confirmar antes de guardar | no pedirlo al enviar un comentario nuevo; sí en lo demás |
-| 3 | Menú del técnico | solo «Tickets asignados» |
-| 4 | Técnico y «Nuevo ticket» | ocultarlo: puede crear, pero no asignarse, y no vería el ticket |
-| 5 | Boleta | vista de impresión del navegador, sin `pdfmake` |
-| 6 | Conformidad | incluirla en 9c |
+**9c, lo construido (3-dic):** `/tickets/:id/boleta` (hoja con empresa, cliente, trabajo y firmas; «Imprimir» usa el navegador) y pestaña «Conformidad» en el detalle (solicitar, firma del técnico asignado en pantalla, ciclos anteriores, desde `…/tickets/:ticketId/historial`). Solo se ofrece solicitar con técnico principal: sin él nadie podría firmar. `ticket-soporte #7` (autorizado y subido, `09edd93`): foto del técnico en la lista. Fechas del resumen plegadas en el teléfono. Kit: `app-signature-pad`, `app-signature-image`, `app-print-sheet`.
+- [ ] La firma del cliente no existe en el servidor: la conformidad no puede pasar de «Pendiente» desde esta UI
+- [ ] Probar contra el servidor: solicitar, firmar (subida real) e imprimir la boleta desde un teléfono
 
 ### Rutas
 
@@ -319,13 +318,45 @@ Antes de construir: `git fetch` en el servidor y confirmar que nada cambió. Las
 
 ## 10. Metas y métricas de soporte
 
-`/soporte/metas` · metas en página; cancelar, no borrar.
-- `GET /ticket-meta`, `POST /ticket-meta`, `GET /ticket-meta/:metaId`, `PATCH /ticket-meta/:metaId`, `POST /ticket-meta/:metaId/cancelar`
+`/soporte/metas` · metas en página; cancelar, no borrar. Dos entregas, con revisión entre ambas.
+
+Decidido (3-dic):
+- Acceso: todos los roles menos el técnico, también en el servidor (`ticket-soporte-metrica #3`, subido el 3-dic).
+- Meta solo para usuarios con rol técnico. El técnico no ve sus metas por ahora.
+- Gráfica diaria (10b): barra con el total real del día, reparto al pasar el mouse y filtro por técnico (apilar contaría dos veces un ticket compartido).
+- Sin pantalla de detalle: la lista muestra todo y la fila abre la edición (una cancelada solo se mira).
+
+- [x] 10a (3-dic): `libs/features/soporte-metas`; lista con filtros en la URL, alta, edición y cancelación. Meta encimada: se marca en el primer día.
+- [x] 10b (3-dic): vista Métricas (`?tab=metricas`): mes (`?mes=`), situación de hoy, resueltos por día (filtro `?tecnico=`) y tabla por técnico. Cada bloque carga y falla por separado.
+- [x] Pestañas por estado con total (`GET /ticket-meta/contadores`, `ticket-soporte-metrica #5`) y foto del técnico (`#4`).
+- [ ] Probar contra el servidor real: crear, encimar, editar, cancelar y avance al resolver un ticket.
+
+- `GET /ticket-meta`, `GET /ticket-meta/contadores`, `POST /ticket-meta`, `GET /ticket-meta/:metaId`, `PATCH /ticket-meta/:metaId`, `POST /ticket-meta/:metaId/cancelar`
 - `GET /ticket-metrica/resumen`, `GET /ticket-metrica/resueltos-por-dia`
 
 ## 11. Facturación
 
 `/facturas`, `/facturas/:id`, `/facturas-eliminadas`. Registrar pago en drawer.
+
+Decidido (3-dic):
+- Editar, anular, reactivar, eliminar facturas y pagos y ver la bitácora: todos menos cobrador. Al técnico no se le toca nada en el servidor (en la interfaz no tiene facturación). La app Android se ajusta después.
+- Servidor: `facturacion #4` (permisos), `#5` (nombre del cliente en la bitácora), `#6` (filtro `mes` y montos en el resumen).
+- Impresión con el navegador. `VENCIDA` no se toca hasta Cobranza.
+
+Plan (3-dic), aprobado. Servidor `c7d7268`:
+- [x] 11a: lista (`/facturas`: totales, filtros por zona, departamento, municipio, sector y estado, búsqueda, orden por emisión) y bitácora de eliminadas.
+- [x] 11b: detalle, registrar pago (drawer), eliminar pago (motivo), editar (página: monto, detalle, fecha esperada), anular o reactivar, eliminar factura sin pagos. La ficha del cliente enlaza al detalle. Permiso `FACTURAS_ADMINISTRAR` (todos menos cobrador y técnico).
+- [x] Ajustes pedidos al aprobar 11b (3-dic, aprobados): la búsqueda encuentra por número de boleta o transferencia; filtros «Quién registró el pago» y «Fechas de pago» (un solo día: pulsarlo dos veces); tarjeta «Pagos filtrados»; «Descargar Excel» con hojas «Pagos» y «Facturas» (hasta 10 000 facturas). Servidor `facturacion #7` y `#8` (autorizados y subidos, `203d197`, sin migración).
+- [x] 11c (3-dic, aprobada): `/facturas/:id/imprimir` en hoja A4 o ticket de 80 mm (`?formato=`), con la impresión del navegador. Kit: `format="ticket"` en `app-print-sheet`.
+- [ ] Probar contra el servidor real: filtros nuevos, el Excel abierto en Excel, y el ticket en la impresora térmica (solo se probó el PDF de Chromium).
+- Etiquetas de factura y método de pago pasan de `clientes` a `libs/core`.
+
+Hallazgos del servidor:
+- Todas las rutas de facturación están abiertas a cualquier sesión, también eliminar pagos y facturas.
+- La bitácora trae `clienteId` sin nombre.
+- La lista no filtra por periodo ni fechas; el resumen son conteos, sin montos.
+- No hay proceso que marque `VENCIDA`.
+- `fechaPago` debe ir con hora: solo el día se guardaría como el anterior.
 - `GET /facturacion/facturacion-to-table`, `GET /facturacion/get-facturacion-with-payments/:id`, `GET /facturacion/get-factura-to-edit/:id`, `GET /facturacion/factura-to-pdf/:id`
 - `POST /facturacion/create-new-payment`, `DELETE /facturacion/delete-one-payment/:id`, `PATCH /facturacion/update-factura/:id`, `DELETE /facturacion/delete-one-factura`
 - `POST /facturacion/generate-factura-internet`, `POST /facturacion/generate-factura-internet-multiple` (también desde la ficha del cliente)

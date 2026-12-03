@@ -79,8 +79,8 @@ export class DesignCatalogPage {
   protected readonly tabs = TABS;
   protected readonly appearanceOpen = signal(false);
   protected readonly vistas = [
-    { value: 'uno', label: 'Etiquetas' },
-    { value: 'dos', label: 'Soluciones' },
+    { value: 'uno', label: 'Etiquetas', badge: 12 },
+    { value: 'dos', label: 'Soluciones', badge: 0 },
   ];
   protected readonly vista = signal('uno');
 

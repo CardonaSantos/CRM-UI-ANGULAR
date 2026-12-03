@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   AppAccordion,
   AppAccordionItem,
+  AppActivityFeed,
+  type AppActivityItem,
   AppAvatar,
   AppChart,
   type AppChartOptions,
@@ -28,6 +30,15 @@ const FOTOS = [
   { id: 2, src: 'logo-nova.png', title: 'Router instalado', badge: 'General' },
 ];
 
+const ACTIVIDAD: AppActivityItem[] = [
+  { kind: 'event', key: 'e1', author: 'Lucía', date: '2026-12-01T15:00:00Z', title: 'Creó el ticket', icon: 'lucidePlus', tone: 'info' },
+  {
+    kind: 'comment', key: 'c1', id: 1, author: 'Carlos Pérez', date: '2026-12-01T17:30:00Z', text: 'La antena estaba movida; quedó alineada.',
+    edited: true, deleted: false, images: FOTOS, canEdit: true, canDelete: true,
+  },
+  { kind: 'comment', key: 'c2', id: 2, author: 'Ana López', date: '2026-12-02T09:10:00Z', text: '', edited: false, deleted: true, images: [], canEdit: false, canDelete: false },
+];
+
 const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
 
 /** Catálogo: KPIs, gráficas (ECharts), tabs, accordion, avatar, timeline y key-value. */
@@ -35,7 +46,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   selector: 'nv-catalog-display',
   imports: [
     AppSection, AppStack, AppGrid, AppInline, AppStatCard, AppChart, AppTabs, AppTab, AppAccordion, AppAccordionItem,
-    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap,
+    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppActivityFeed,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -98,6 +109,10 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
         <app-gallery [items]="fotos" />
       </app-section>
 
+      <app-section title="app-activity-feed" description="Cambios y comentarios; editar y eliminar según permisos">
+        <app-activity-feed [items]="actividad" [(editing)]="editando" (saved)="editando.set(null)" />
+      </app-section>
+
       <app-section title="app-map" description="Un punto en Google Maps, sin llave">
         <app-map [latitud]="15.683623" [longitud]="-91.735316" title="Ejemplo" />
       </app-section>
@@ -123,6 +138,8 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
 export class CatalogDisplay {
   protected readonly tab = signal('resumen');
   protected readonly fotos = FOTOS;
+  protected readonly actividad = ACTIVIDAD;
+  protected readonly editando = signal<number | null>(null);
   protected readonly tabs: AppTabItem[] = [
     { id: 'resumen', label: 'Resumen', icon: 'lucideUser' },
     { id: 'historial', label: 'Historial', badge: 4 },

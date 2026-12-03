@@ -5,7 +5,6 @@ import { map } from 'rxjs';
 import type { Paginated } from '@nova/shared/models';
 import { toHttpParams } from '@nova/shared/util';
 import type {
-  ActividadTicket,
   ClienteBody,
   ClienteCambios,
   BitacoraQuery,
@@ -72,13 +71,6 @@ export class ClientesApi {
 
   historial(id: number, query: BitacoraQuery) {
     return this.http.get<Paginated<HistorialCliente>>(`${this.url}/${id}/historial-estado`, { params: toHttpParams(query) });
-  }
-
-  /** Toda la vida de un ticket: cambios y comentarios, del más antiguo al más reciente. */
-  actividadTicket(ticketId: number) {
-    return this.http.get<Paginated<ActividadTicket>>(`${this.base}/ticket-soporte/${ticketId}/actividad`, {
-      params: toHttpParams({ page: 1, limit: 100, sortDir: 'asc' }),
-    });
   }
 
   comunicaciones(id: number, query: BitacoraQuery) {

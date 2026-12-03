@@ -74,7 +74,11 @@ type AnyCell = Cell<AppTableFeatures, any, unknown>;
           <app-dropdown-menu [items]="actions()" size="sm" />
         }
         @default {
-          <ng-template [flexRenderCell]="cell()" let-v>{{ v ?? empty }}</ng-template>
+          @if (blank()) {
+            <span class="text-muted-foreground">{{ empty }}</span>
+          } @else {
+            <ng-template [flexRenderCell]="cell()" let-v>{{ v ?? empty }}</ng-template>
+          }
         }
       }
     }
@@ -87,6 +91,10 @@ export class AppTableCell {
   protected readonly empty = EMPTY_VALUE;
   protected readonly meta = computed(() => this.cell().column.columnDef.meta as AppColumnMeta | undefined);
   protected readonly value = computed(() => this.cell().getValue());
+  /** Un dato sin valor: `flexRender` no pinta nada con `null`, así que el guion se pone aquí. */
+  protected readonly blank = computed(
+    () => this.cell().column.accessorFn !== undefined && (this.value() === null || this.value() === undefined || this.value() === ''),
+  );
   protected readonly money = computed(() => formatMoney(this.value() as number | null));
   protected readonly number = computed(() => formatNumber(this.value() as number | null));
   protected readonly link = computed<AppCellLink | null>(() => {

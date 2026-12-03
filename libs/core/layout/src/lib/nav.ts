@@ -5,6 +5,8 @@ export interface NavItem {
   /** Nombre del icono Lucide (registrado en ShellLayout). */
   icon?: string;
   path?: string;
+  /** Otra ruta que también ilumina esta opción: el detalle que cuelga de otra lista. */
+  tambien?: string;
   permission?: CrmPermission;
   /** Se oculta si el usuario TAMBIÉN tiene este permiso (evita duplicados, p. ej. dos "Inicio"). */
   hiddenWith?: CrmPermission;
@@ -47,7 +49,7 @@ export const NAV: NavItem[] = [
     icon: 'lucideMonitorSmartphone',
     children: [
       { label: 'Tickets de soporte', path: '/tickets', permission: P.TICKETS_VER },
-      { label: 'Tickets asignados', path: '/tickets/tecnico', permission: P.TICKETS_TECNICO_GESTIONAR },
+      { label: 'Tickets asignados', path: '/tickets/tecnico', tambien: '/tickets', permission: P.TICKETS_TECNICO_GESTIONAR, hiddenWith: P.TICKETS_VER },
       { label: 'Metas de soporte', path: '/soporte/metas', permission: P.SOPORTE_METAS_VER },
       { label: 'Categorías de soporte', path: '/soporte/categorias', permission: P.SOPORTE_CATEGORIAS_VER },
     ],
@@ -69,6 +71,7 @@ export const NAV: NavItem[] = [
       { label: 'Servicios adicionales', path: '/servicios/adicionales', permission: P.SERVICIOS_VER },
     ],
   },
+  { label: 'Facturas', icon: 'lucideReceipt', path: '/facturas', permission: P.PAGOS_GESTIONAR },
   { label: 'Facturación por zona', icon: 'lucideMapPinned', path: '/facturacion-zona', permission: P.FACTURACION_ZONA_VER },
   { label: 'Sectores', icon: 'lucideMapPin', path: '/sectores', permission: P.SECTORES_VER },
   {
@@ -139,11 +142,13 @@ export function filterNav(items: readonly NavItem[], can: (p: CrmPermission) => 
 /** Opción del menú que corresponde a la URL: la ruta más larga que la contiene. */
 export function activeNavItem(url: string, items: readonly NavItem[]): NavItem | null {
   const path = url.split(/[?#]/)[0];
+  const contiene = (ruta: string | undefined) => (ruta && (path === ruta || path.startsWith(`${ruta}/`)) ? ruta.length : 0);
+  const largo = (item: NavItem) => Math.max(contiene(item.path), contiene(item.tambien));
   let best: NavItem | null = null;
   for (const item of items) {
     const candidate = item.children ? activeNavItem(url, item.children) : item;
-    if (!candidate?.path || !(path === candidate.path || path.startsWith(`${candidate.path}/`))) continue;
-    if (!best?.path || candidate.path.length > best.path.length) best = candidate;
+    if (!candidate?.path || !largo(candidate)) continue;
+    if (!best || largo(candidate) > largo(best)) best = candidate;
   }
   return best;
 }

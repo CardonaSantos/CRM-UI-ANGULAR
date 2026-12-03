@@ -1644,3 +1644,26 @@ html:root [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
   width: 0;
   height: 0;
 }
+
+/* ============================================================================
+   Impresión de una hoja (app-print-sheet): papel blanco y sin avisos emergentes.
+   El menú y las barras se ocultan con `print:hidden` donde se definen.
+============================================================================ */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html:has(app-print-sheet),
+  html:has(app-print-sheet) body {
+    background: #fff !important;
+  }
+  /* El margen lo pone la hoja de papel, no la página de la pantalla. */
+  html:has(app-print-sheet) app-page {
+    padding: 0 !important;
+  }
+  html:has(app-print-sheet) body::before,
+  html:has(app-print-sheet) body::after,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}

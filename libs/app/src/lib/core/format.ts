@@ -23,6 +23,7 @@ const dateTime = new Intl.DateTimeFormat(LOCALE, {
   minute: '2-digit',
   hour12: true,
 });
+const time = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: true });
 const monthYear = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
 const monthShort = new Intl.DateTimeFormat(LOCALE, { month: 'short', year: 'numeric' });
 const dayMonth = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit' });
@@ -67,6 +68,12 @@ export function formatDate(value: DateInput): string {
 export function formatDateTime(value: DateInput): string {
   const d = toDate(value);
   return d ? dateTime.format(d) : EMPTY_VALUE;
+}
+
+/** Solo la hora, para ir bajo la fecha. */
+export function formatTime(value: DateInput): string {
+  const d = toDate(value);
+  return d ? time.format(d) : EMPTY_VALUE;
 }
 
 export function formatMonthYear(value: DateInput): string {

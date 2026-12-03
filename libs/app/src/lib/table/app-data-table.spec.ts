@@ -73,6 +73,14 @@ function setup(mobile = false) {
 }
 
 describe('app-data-table', () => {
+  it('un dato de texto sin valor se pinta como «—»', async () => {
+    const { fixture, bodyRows } = setup();
+    fixture.componentInstance.columns = [col.accessor((f) => (f.id === 1 ? null : f.nombre), { id: 'apodo', header: 'Apodo' })] as typeof COLUMNS;
+    await fixture.whenStable();
+    expect(bodyRows()[0].querySelectorAll('td')[1].textContent?.trim()).toBe('—');
+    expect(bodyRows()[1].textContent).toContain('Cliente 02');
+  });
+
   it('pagina en el cliente (10 por página) y muestra el rango', async () => {
     const { fixture, el, bodyRows } = setup();
     await fixture.whenStable();

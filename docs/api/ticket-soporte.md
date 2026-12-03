@@ -165,7 +165,7 @@ Código: `src/modules/ticket-soporte/presentation/http/ticket-soporte.controller
     - `limit?`: `number` — IsInt, Min(1), Max(LIMITE_MAXIMO)
     - `search?`: `string` — Recortar, IsString, MaxLength(255)
     - `sortDir?`: `'asc' | 'desc'` — IsIn(['asc', 'desc'])
-- Responde: `{ data: ({ id: number; titulo: null | string; descripcion: null | string; estado: 'ABIERTA' | 'EN_PROCESO' | 'EN_REVISION' | 'RESUELTA' | 'CANCELADA'; prioridad: 'BAJA' | 'MEDIA' | 'ALTA' | 'URGENTE'; fijado: boolean; cliente: null | { id: number; nombre: string; telefono: null | string; direccion: null | string; sector: null | { id: number; nombre: string }; ubicacion: null | { latitud: number; longitud: number } }; tecnico: null | { id: number; nombre: string }; apoyos: { id: number; nombre: string }[]; etiquetas: { id: number; nombre: string }[]; creadoPor: null | { id: number; nombre: string }; abiertoEn: string; cerradoEn: null | string; ultimaActividadEn: string; totalComentarios: number; totalImagenes: number })[]; meta: { total: number; page: number; limit: number; totalPages: number } }`
+- Responde: `{ data: ({ id: number; titulo: null | string; descripcion: null | string; estado: 'ABIERTA' | 'EN_PROCESO' | 'EN_REVISION' | 'RESUELTA' | 'CANCELADA'; prioridad: 'BAJA' | 'MEDIA' | 'ALTA' | 'URGENTE'; fijado: boolean; cliente: null | { id: number; nombre: string; telefono: null | string; direccion: null | string; sector: null | { id: number; nombre: string }; ubicacion: null | { latitud: number; longitud: number } }; tecnico: null | { avatarUrl: null | string; id: number; nombre: string }; apoyos: ({ avatarUrl: null | string; id: number; nombre: string })[]; etiquetas: { id: number; nombre: string }[]; creadoPor: null | { id: number; nombre: string }; abiertoEn: string; cerradoEn: null | string; ultimaActividadEn: string; totalComentarios: number; totalImagenes: number })[]; meta: { total: number; page: number; limit: number; totalPages: number } }`
 
 ### GET /ticket-soporte/contadores
 
@@ -200,7 +200,7 @@ Código: `src/modules/ticket-soporte/presentation/http/ticket-soporte.controller
 
 - Acceso: cualquier sesión
 - Ruta `ticketId`: `number`
-- Responde: `{ cliente: null | { telefonoReferencia: null | string; municipio: null | string; departamento: null | string; observaciones: null | string; archivos: ({ id: number; url: string; titulo: null | string; descripcion: null | string; creadoEn: string })[]; id: number; nombre: string; telefono: null | string; direccion: null | string; sector: null | { id: number; nombre: string }; ubicacion: null | { latitud: number; longitud: number } }; descripcion: null | string; fechas: { asignadoEn: null | string; iniciadoEn: null | string; entregadoEn: null | string }; cancelacion: null | { fecha: string; motivo: null | string; por: null | { id: number; nombre: string } }; resumen: null | { solucion: null | { id: number; nombre: string }; resueltoComo: null | string; notasInternas: null | string; tiempoTotalMinutos: null | number; tiempoTecnicoMinutos: null | number; numeroReaperturas: number }; tiempoTrabajado: { minutos: null | number; corriendoDesde: null | string }; acciones: ('INICIAR' | 'ENVIAR_REVISION' | 'DEVOLVER' | 'RESOLVER' | 'CANCELAR' | 'REABRIR')[]; puedeEditar: boolean; puedeAsignar: boolean; id: number; titulo: null | string; estado: 'ABIERTA' | 'EN_PROCESO' | 'EN_REVISION' | 'RESUELTA' | 'CANCELADA'; prioridad: 'BAJA' | 'MEDIA' | 'ALTA' | 'URGENTE'; fijado: boolean; tecnico: null | { id: number; nombre: string }; apoyos: { id: number; nombre: string }[]; etiquetas: { id: number; nombre: string }[]; creadoPor: null | { id: number; nombre: string }; abiertoEn: string; cerradoEn: null | string; ultimaActividadEn: string; totalComentarios: number; totalImagenes: number }`
+- Responde: `{ cliente: null | { telefonoReferencia: null | string; municipio: null | string; departamento: null | string; observaciones: null | string; archivos: ({ id: number; url: string; titulo: null | string; descripcion: null | string; creadoEn: string })[]; id: number; nombre: string; telefono: null | string; direccion: null | string; sector: null | { id: number; nombre: string }; ubicacion: null | { latitud: number; longitud: number } }; descripcion: null | string; fechas: { asignadoEn: null | string; iniciadoEn: null | string; entregadoEn: null | string }; cancelacion: null | { fecha: string; motivo: null | string; por: null | { id: number; nombre: string } }; resumen: null | { solucion: null | { id: number; nombre: string }; resueltoComo: null | string; notasInternas: null | string; tiempoTotalMinutos: null | number; tiempoTecnicoMinutos: null | number; numeroReaperturas: number }; tiempoTrabajado: { minutos: null | number; corriendoDesde: null | string }; acciones: ('INICIAR' | 'ENVIAR_REVISION' | 'DEVOLVER' | 'RESOLVER' | 'CANCELAR' | 'REABRIR')[]; puedeEditar: boolean; puedeAsignar: boolean; id: number; titulo: null | string; estado: 'ABIERTA' | 'EN_PROCESO' | 'EN_REVISION' | 'RESUELTA' | 'CANCELADA'; prioridad: 'BAJA' | 'MEDIA' | 'ALTA' | 'URGENTE'; fijado: boolean; tecnico: null | { avatarUrl: null | string; id: number; nombre: string }; apoyos: ({ avatarUrl: null | string; id: number; nombre: string })[]; etiquetas: { id: number; nombre: string }[]; creadoPor: null | { id: number; nombre: string }; abiertoEn: string; cerradoEn: null | string; ultimaActividadEn: string; totalComentarios: number; totalImagenes: number }`
 
 ### GET /ticket-soporte/:ticketId/actividad
 
@@ -236,28 +236,28 @@ Código: `src/modules/ticket-soporte/presentation/http/ticket-soporte.controller
 
 ### POST /ticket-soporte/:ticketId/iniciar
 
-- Acceso: Roles: ROLES_OFICINA, ROLES_TECNICO
+- Acceso: cualquier sesión
 - Código: HttpStatus.OK
 - Ruta `ticketId`: `number`
 - Responde: `{ ticketId: number; estado: 'ABIERTA' | 'EN_PROCESO' | 'EN_REVISION' | 'RESUELTA' | 'CANCELADA' }`
 
 ### POST /ticket-soporte/:ticketId/enviar-revision
 
-- Acceso: Roles: ROLES_OFICINA, ROLES_TECNICO
+- Acceso: cualquier sesión
 - Código: HttpStatus.OK
 - Ruta `ticketId`: `number`
 - Responde: `{ ticketId: number; estado: 'ABIERTA' | 'EN_PROCESO' | 'EN_REVISION' | 'RESUELTA' | 'CANCELADA' }`
 
 ### POST /ticket-soporte/:ticketId/devolver
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_SIN_TECNICO
 - Código: HttpStatus.OK
 - Ruta `ticketId`: `number`
 - Responde: `{ ticketId: number; estado: 'ABIERTA' | 'EN_PROCESO' | 'EN_REVISION' | 'RESUELTA' | 'CANCELADA' }`
 
 ### POST /ticket-soporte/:ticketId/resolver
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_SIN_TECNICO
 - Código: HttpStatus.OK
 - Ruta `ticketId`: `number`
 - Body `ResolverTicketDto`:
@@ -268,7 +268,7 @@ Código: `src/modules/ticket-soporte/presentation/http/ticket-soporte.controller
 
 ### POST /ticket-soporte/:ticketId/cancelar
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_SIN_TECNICO
 - Código: HttpStatus.OK
 - Ruta `ticketId`: `number`
 - Body `CancelarTicketDto`:
@@ -277,7 +277,7 @@ Código: `src/modules/ticket-soporte/presentation/http/ticket-soporte.controller
 
 ### POST /ticket-soporte/:ticketId/reabrir
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_SIN_TECNICO
 - Código: HttpStatus.OK
 - Ruta `ticketId`: `number`
 - Responde: `{ ticketId: number; estado: 'ABIERTA' | 'EN_PROCESO' | 'EN_REVISION' | 'RESUELTA' | 'CANCELADA' }`

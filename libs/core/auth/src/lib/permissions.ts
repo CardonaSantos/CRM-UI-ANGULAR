@@ -19,8 +19,10 @@ export const CRM_PERMISSION = {
   PPPOE_HOMOLOGACIONES_VER: 'pppoe.homologaciones.ver',
 
   // Soporte
+  /** Lista general y alta de tickets: todos menos el técnico. */
   TICKETS_VER: 'tickets.ver',
   TICKETS_TECNICO_GESTIONAR: 'tickets.tecnico.gestionar',
+  /** Metas y métricas: todos menos el técnico. */
   SOPORTE_METAS_VER: 'soporte.metas.ver',
   SOPORTE_CATEGORIAS_VER: 'soporte.categorias.ver',
 
@@ -37,6 +39,8 @@ export const CRM_PERMISSION = {
   /** Modo de corte por mora: el servidor lo deja solo a SUPER_ADMIN y ADMIN. */
   FACTURACION_ZONA_CORTE: 'facturacion-zona.corte',
   PAGOS_GESTIONAR: 'pagos.gestionar',
+  /** Editar, anular, reactivar y eliminar facturas y pagos: todos menos cobrador y técnico. */
+  FACTURAS_ADMINISTRAR: 'facturas.administrar',
   SECTORES_VER: 'sectores.ver',
 
   // WhatsApp

@@ -1,6 +1,6 @@
 import { appColumns, dateColumn, moneyColumn, statusColumn } from '@nova/app';
-import { ESTADO_FACTURA, type FacturaCliente, METODO_PAGO } from '../data-access/clientes.models';
-import { periodoFecha } from './cliente-ficha-datos';
+import { ESTADO_FACTURA, METODO_PAGO, periodoFecha } from '@nova/core/facturacion';
+import type { FacturaCliente } from '../data-access/clientes.models';
 
 /** Una factura con lo que se calcula a partir de sus pagos. */
 export interface FilaFactura {

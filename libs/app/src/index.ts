@@ -68,6 +68,8 @@ export * from './lib/form/app-form-actions';
 export * from './lib/form/server-errors';
 export * from './lib/form/app-number-input';
 export * from './lib/form/unsaved-changes';
+export * from './lib/form/app-signature-pad';
+export * from './lib/surfaces/app-print-sheet';
 
 // Tabla
 export * from './lib/table/table-features';
@@ -88,6 +90,7 @@ export * from './lib/display/app-display';
 export * from './lib/display/app-secret-value';
 export * from './lib/display/app-icon-badge';
 export * from './lib/display/app-gallery';
+export * from './lib/display/app-activity-feed';
 export * from './lib/display/app-map';
 export * from './lib/chart/app-chart';
 

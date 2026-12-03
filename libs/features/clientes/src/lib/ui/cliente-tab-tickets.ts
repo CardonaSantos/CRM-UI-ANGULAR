@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 import { AppDataTable, AppStack } from '@nova/app';
 import { type ClienteFicha, TICKET_ACTIVO, type TicketCliente } from '../data-access/clientes.models';
 import { type Cifra, CifrasStrip } from './cifras-strip';
-import { TicketDrawer } from './ticket-drawer';
 import { ticketColumns } from './ticket.columns';
 
-/** Pestaña «Tickets»: el historial de soporte del cliente en tabla; al pulsar uno se abre su detalle con los comentarios. */
+/** Pestaña «Tickets»: el historial de soporte del cliente en tabla; al pulsar uno se abre su página, y «volver» regresa aquí. */
 @Component({
   selector: 'nv-cliente-tab-tickets',
-  imports: [AppStack, AppDataTable, CifrasStrip, TicketDrawer],
+  imports: [AppStack, AppDataTable, CifrasStrip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-stack gap="md">
@@ -26,7 +26,6 @@ import { ticketColumns } from './ticket.columns';
         emptyDescription="Cuando alguien reporte una falla de este cliente, aparecerá aquí."
       />
     </app-stack>
-    <nv-ticket-drawer [(open)]="abierto" [ticket]="seleccionado()" />
   `,
 })
 export class ClienteTabTickets {
@@ -34,8 +33,7 @@ export class ClienteTabTickets {
 
   protected readonly columns = ticketColumns();
   protected readonly rowId = (t: TicketCliente) => String(t.id);
-  protected readonly abierto = signal(false);
-  private readonly seleccion = signal<number | null>(null);
+  private readonly router = inject(Router);
 
   /** Los que siguen en trabajo primero; dentro de cada grupo, el más reciente arriba. */
   protected readonly tickets = computed(() =>
@@ -44,8 +42,6 @@ export class ClienteTabTickets {
       return activo || b.fechaApertura.localeCompare(a.fechaApertura);
     }),
   );
-  /** Se busca por id para que el panel siga al día si la ficha se recarga. */
-  protected readonly seleccionado = computed(() => this.cliente().ticketSoporte.find((t) => t.id === this.seleccion()) ?? null);
 
   protected readonly cifras = computed<Cifra[]>(() => {
     const tickets = this.cliente().ticketSoporte;
@@ -58,7 +54,6 @@ export class ClienteTabTickets {
   });
 
   protected abrir(ticket: TicketCliente): void {
-    this.seleccion.set(ticket.id);
-    this.abierto.set(true);
+    void this.router.navigate(['/tickets', ticket.id]);
   }
 }

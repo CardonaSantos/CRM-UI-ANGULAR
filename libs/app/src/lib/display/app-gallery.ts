@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucideChevronLeft, lucideChevronRight, lucideMaximize, lucideMinimize } from '@ng-icons/lucide';
+import { lucideChevronLeft, lucideChevronRight, lucideMaximize, lucideMinimize, lucideX } from '@ng-icons/lucide';
 import { AppBadge } from '../feedback/app-badge';
 import { AppDialog } from '../overlay/app-dialog';
 import { AppIconButton } from '../primitives/app-button';
@@ -23,7 +23,7 @@ export interface AppGalleryItem {
 @Component({
   selector: 'app-gallery',
   imports: [AppBadge, AppDialog, AppIconButton],
-  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucideMaximize, lucideMinimize })],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucideMaximize, lucideMinimize, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'block min-w-0',
@@ -34,7 +34,7 @@ export interface AppGalleryItem {
     <ul [class]="compact() ? 'flex flex-wrap gap-2' : 'grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4'">
       @for (item of items(); track item.id; let i = $index) {
         @if (compact()) {
-          <li class="shrink-0">
+          <li class="relative shrink-0">
             <button
               type="button"
               class="focus-visible:ring-ring/50 bg-muted block size-20 overflow-hidden rounded-lg border transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
@@ -43,6 +43,11 @@ export interface AppGalleryItem {
             >
               <img class="size-full object-cover" [src]="item.src" [alt]="item.title" loading="lazy" />
             </button>
+            @if (removable()) {
+              <span class="absolute -end-1.5 -top-1.5">
+                <app-icon-button variant="secondary" size="sm" icon="lucideX" [label]="'Quitar ' + item.title" (click)="removed.emit(item)" />
+              </span>
+            }
           </li>
         } @else {
         <li class="min-w-0">
@@ -133,6 +138,9 @@ export class AppGallery {
   readonly items = input.required<readonly AppGalleryItem[]>();
   /** Miniaturas pequeñas y sin texto, para dentro de un comentario; al pulsar se abre el mismo visor. */
   readonly compact = input(false);
+  /** Solo en compacto: un botón en cada miniatura para quitarla (`removed`). */
+  readonly removable = input(false);
+  readonly removed = output<AppGalleryItem>();
 
   protected readonly indice = signal(0);
   protected readonly abierto = signal(false);

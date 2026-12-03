@@ -6,13 +6,13 @@ Código: `src/modules/ticket-soporte-conformidad/presentation/http/ticket-soport
 
 ### POST /ticket-soporte-conformidad/tickets/:ticketId
 
-- Acceso: Roles: ROLES_OFICINA, ROLES_TECNICO
+- Acceso: cualquier sesión
 - Ruta `ticketId`: `number`
 - Responde: `{ id: number; ticketId: number; clienteId: null | number; tecnicoAsignadoId: null | number; creadoPorId: null | number; resultado: 'PENDIENTE' | 'CONFORME' | 'REQUIERE_RETRABAJO'; creadoEn: string; actualizadoEn: string; respondidoEn: null | string }`
 
 ### POST /ticket-soporte-conformidad/:conformidadId/firma-tecnico
 
-- Acceso: Roles: ROLES_OFICINA, ROLES_TECNICO
+- Acceso: cualquier sesión
 - Código: HttpStatus.OK
 - Multipart: `FileInterceptor('firma')`
 - Ruta `conformidadId`: `number`

@@ -6,13 +6,13 @@ Código: `src/modules/facturacion/presentation/http/factura-eliminacion.controll
 
 ### GET /factura-eliminacion
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_SIN_COBRADOR
 - Query `PaginacionQueryDto`:
     - `page?`: `number` — IsInt, Min(1)
     - `limit?`: `number` — IsInt, Min(1), Max(LIMITE_MAXIMO)
     - `search?`: `string` — Recortar, IsString, MaxLength(255)
     - `sortDir?`: `'asc' | 'desc'` — IsIn(['asc', 'desc'])
-- Responde: `{ data: ({ id: number; facturaId: null | number; clienteId: number; periodo: string; montoPago: number; fechaPagoEsperada: string; fechaEliminacion: string; motivo: null | string; usuario: null | { id: number; nombre: string; rol: string } })[]; meta: { total: number; page: number; limit: number; totalPages: number } }`
+- Responde: `{ data: ({ id: number; facturaId: null | number; clienteId: number; cliente: null | { id: number; nombre: string }; periodo: string; montoPago: number; fechaPagoEsperada: string; fechaEliminacion: string; motivo: null | string; usuario: null | { id: number; nombre: string; rol: string } })[]; meta: { total: number; page: number; limit: number; totalPages: number } }`
 
 ## `FacturacionController`
 
@@ -44,7 +44,7 @@ Código: `src/modules/facturacion/presentation/http/facturacion.controller.ts`
 
 ### DELETE /facturacion/delete-one-payment/:id
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_SIN_COBRADOR
 - Ruta `id`: `number`
 - Body `EliminarPagoDto`:
     - `motivo`: `string` — Recortar, IsString, IsNotEmpty, MaxLength(500)
@@ -71,7 +71,7 @@ Código: `src/modules/facturacion/presentation/http/facturacion.controller.ts`
 
 ### PATCH /facturacion/update-factura/:id
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_SIN_COBRADOR
 - Ruta `id`: `number`
 - Body `EditarFacturaDto`:
     - `montoPago?`: `number` — siLlega, IsNumber, Min(0)
@@ -82,7 +82,7 @@ Código: `src/modules/facturacion/presentation/http/facturacion.controller.ts`
 
 ### DELETE /facturacion/delete-one-factura
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_SIN_COBRADOR
 - Body `EliminarFacturaDto`:
     - `facturaId`: `number` — IsInt, Min(1)
     - `motivo`: `string` — Recortar, IsString, IsNotEmpty, MaxLength(500)
@@ -97,11 +97,34 @@ Código: `src/modules/facturacion/presentation/http/facturacion.controller.ts`
     - `departamentoId?`: `number` — IsInt, Min(1)
     - `sectorId?`: `number` — IsInt, Min(1)
     - `estado?`: `'PENDIENTE' | 'PARCIAL' | 'VENCIDA' | 'PAGADA' | 'ANULADA'` — IsEnum(EstadoFactura)
+    - `mes?`: `string` — Matches(/^\d{4}-(0[1-9]|1[0-2])$/)
+    - `cobradorId?`: `number` — IsInt, Min(1)
+    - `pagoDesde?`: `string` — Matches(/^\d{4}-\d{2}-\d{2}$/), IsISO8601
+    - `pagoHasta?`: `string` — Matches(/^\d{4}-\d{2}-\d{2}$/), IsISO8601
     - `page?`: `number` — IsInt, Min(1)
     - `limit?`: `number` — IsInt, Min(1), Max(LIMITE_MAXIMO)
     - `search?`: `string` — Recortar, IsString, MaxLength(255)
     - `sortDir?`: `'asc' | 'desc'` — IsIn(['asc', 'desc'])
-- Responde: `{ resumen: { facturadas: number; cobradas: number; porCobrar: number }; data: ({ id: number; estadoFacturaInternet: 'PENDIENTE' | 'PARCIAL' | 'VENCIDA' | 'PAGADA' | 'ANULADA'; cliente: { id: number; nombre: string; telefono: null | string }; direccionIp: null | string; sector: null | { id: number; nombre: string }; municipioId: null | number; departamentoId: null | number; facturacionZonaId: null | number; montoPago: number; saldoPendiente: number; creadoEn: string; fechaPagoEsperada: null | string; cobradores: string[] })[]; meta: { total: number; page: number; limit: number; totalPages: number } }`
+- Responde: `{ resumen: { facturadas: number; cobradas: number; porCobrar: number; montoFacturado: number; montoCobrado: number; montoPorCobrar: number; pagosFiltrados: null | { cantidad: number; monto: number } }; data: ({ id: number; estadoFacturaInternet: 'PENDIENTE' | 'PARCIAL' | 'VENCIDA' | 'PAGADA' | 'ANULADA'; cliente: { id: number; nombre: string; telefono: null | string }; direccionIp: null | string; sector: null | { id: number; nombre: string }; municipioId: null | number; departamentoId: null | number; facturacionZonaId: null | number; montoPago: number; saldoPendiente: number; creadoEn: string; fechaPagoEsperada: null | string; cobradores: string[] })[]; meta: { total: number; page: number; limit: number; totalPages: number } }`
+
+### GET /facturacion/facturas-excel
+
+- Acceso: Roles: ROLES_SIN_TECNICO
+- Query `ListarFacturasQueryDto`:
+    - `zonaId?`: `number` — IsInt, Min(1)
+    - `municipioId?`: `number` — IsInt, Min(1)
+    - `departamentoId?`: `number` — IsInt, Min(1)
+    - `sectorId?`: `number` — IsInt, Min(1)
+    - `estado?`: `'PENDIENTE' | 'PARCIAL' | 'VENCIDA' | 'PAGADA' | 'ANULADA'` — IsEnum(EstadoFactura)
+    - `mes?`: `string` — Matches(/^\d{4}-(0[1-9]|1[0-2])$/)
+    - `cobradorId?`: `number` — IsInt, Min(1)
+    - `pagoDesde?`: `string` — Matches(/^\d{4}-\d{2}-\d{2}$/), IsISO8601
+    - `pagoHasta?`: `string` — Matches(/^\d{4}-\d{2}-\d{2}$/), IsISO8601
+    - `page?`: `number` — IsInt, Min(1)
+    - `limit?`: `number` — IsInt, Min(1), Max(LIMITE_MAXIMO)
+    - `search?`: `string` — Recortar, IsString, MaxLength(255)
+    - `sortDir?`: `'asc' | 'desc'` — IsIn(['asc', 'desc'])
+- Responde: `StreamableFile`
 
 ### GET /facturacion/get-facturacion-with-payments/:id
 
@@ -117,6 +140,6 @@ Código: `src/modules/facturacion/presentation/http/facturacion.controller.ts`
 
 ### GET /facturacion/get-factura-to-edit/:id
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_SIN_COBRADOR
 - Ruta `id`: `number`
 - Responde: `{ id: number; estadoFacturaInternet: 'PENDIENTE' | 'PARCIAL' | 'VENCIDA' | 'PAGADA' | 'ANULADA'; montoPago: number; saldoPendiente: number; totalPagado: number; detalleFactura: null | string; creadoEn: string; actualizadoEn: string; fechaPagoEsperada: null | string; fechaPagada: null | string; cliente: { id: number; nombre: string; apellidos: null | string; estadoCliente: string } }`

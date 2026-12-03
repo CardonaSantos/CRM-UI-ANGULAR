@@ -4,10 +4,14 @@ import { HlmComboboxImports } from '@nova/ui/combobox';
 import { HlmSpinner } from '@nova/ui/spinner';
 import { type AppOption, AppControlBase } from './control-base';
 
+/** Texto comparable sin acentos ni mayúsculas. */
+const llano = (texto: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
 /**
  * Base común: opciones, búsqueda y modo de filtrado.
  * `filterMode="server"`: el componente no filtra; la página escucha
  * `(searchChange)` y pasa las opciones que devuelve el backend.
+ * `[limit]`: con catálogos enormes que llegan completos, solo pinta las primeras coincidencias.
  */
 @Directive()
 abstract class AppComboboxBase<T> extends AppControlBase {
@@ -17,6 +21,18 @@ abstract class AppComboboxBase<T> extends AppControlBase {
   readonly filterMode = input<'client' | 'server'>('client');
   readonly loading = input(false);
   readonly search = model('');
+  /** Máximo de opciones pintadas; el resto se alcanza escribiendo. */
+  readonly limit = input<number>();
+
+  private readonly coincidencias = computed(() => {
+    const todas = this.options();
+    const q = llano(this.search().trim());
+    return this.limit() === undefined || this.filterMode() === 'server' || !q
+      ? todas
+      : todas.filter((o) => llano(o.label).includes(q));
+  });
+  protected readonly shown = computed(() => this.coincidencias().slice(0, this.limit()));
+  protected readonly sobrantes = computed(() => this.coincidencias().length - this.shown().length);
 
   protected readonly toLabel = (v: T): string => this.options().find((o) => Object.is(o.value, v))?.label ?? '';
   private readonly matchAll = () => true;
@@ -30,7 +46,10 @@ abstract class AppComboboxBase<T> extends AppControlBase {
     }
     return false;
   };
-  protected readonly filterFn = computed(() => (this.filterMode() === 'server' ? this.matchAll : this.matchLabel));
+  /** Con `limit` la lista ya llega filtrada. */
+  protected readonly filterFn = computed(() =>
+    this.filterMode() === 'server' || this.limit() !== undefined ? this.matchAll : this.matchLabel,
+  );
 }
 
 /** Selección única con búsqueda (reemplaza react-select). */
@@ -65,7 +84,7 @@ abstract class AppComboboxBase<T> extends AppControlBase {
           <hlm-combobox-empty>{{ emptyText() }}</hlm-combobox-empty>
         }
         <div hlmComboboxList>
-          @for (opt of options(); track $index) {
+          @for (opt of shown(); track $index) {
             <hlm-combobox-item [value]="opt.value" [disabled]="!!opt.disabled">
               <span class="flex flex-col">
                 <span>{{ opt.label }}</span>
@@ -76,6 +95,9 @@ abstract class AppComboboxBase<T> extends AppControlBase {
             </hlm-combobox-item>
           }
         </div>
+        @if (sobrantes() > 0) {
+          <p class="text-muted-foreground border-t px-3 py-2 text-xs">Hay {{ sobrantes() }} más: escribe para acotar.</p>
+        }
       </div>
     </hlm-combobox>
   `,
@@ -117,7 +139,7 @@ export class AppCombobox<T> extends AppComboboxBase<T> implements FormValueContr
           <hlm-combobox-empty>{{ emptyText() }}</hlm-combobox-empty>
         }
         <div hlmComboboxList>
-          @for (opt of options(); track $index) {
+          @for (opt of shown(); track $index) {
             <hlm-combobox-item [value]="opt.value" [disabled]="!!opt.disabled">
               <span class="flex flex-col">
                 <span>{{ opt.label }}</span>
@@ -128,6 +150,9 @@ export class AppCombobox<T> extends AppComboboxBase<T> implements FormValueContr
             </hlm-combobox-item>
           }
         </div>
+        @if (sobrantes() > 0) {
+          <p class="text-muted-foreground border-t px-3 py-2 text-xs">Hay {{ sobrantes() }} más: escribe para acotar.</p>
+        }
       </div>
     </hlm-combobox-multiple>
   `,

@@ -1,4 +1,4 @@
-import { fromDayString } from '@nova/shared/util';
+import { fromDayString, fromMonthString } from '@nova/shared/util';
 
 /** Cómo un valor va y vuelve de la URL. Lo que no se entienda cae al valor por defecto. */
 export interface UrlParam<T> {
@@ -78,3 +78,6 @@ export const urlEnums = <T extends string>(allowed: readonly T[]): UrlParam<T[]>
 /** Día `YYYY-MM-DD` (`desde`, `hasta`). Con date-picker: `fromDayString` / `toDayString`. */
 export const urlDay = (): UrlParam<string | null> =>
   param<string | null>(null, (v) => (fromDayString(v[0]) ? v[0] : null), (value) => value);
+/** Mes `YYYY-MM` (`mes`). Con month-picker: `fromMonthString` / `toMonthString`. */
+export const urlMonth = (): UrlParam<string | null> =>
+  param<string | null>(null, (v) => (fromMonthString(v[0]) ? v[0] : null), (value) => value);

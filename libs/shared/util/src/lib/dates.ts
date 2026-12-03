@@ -21,3 +21,11 @@ export function fromDayString(value: string | null | undefined): Date | null {
   const date = new Date(y, m - 1, d);
   return date.getMonth() === m - 1 && date.getDate() === d ? date : null;
 }
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** `Date` → mes `YYYY-MM` con los componentes locales. */
+export const toMonthString = (date: Date): string => toDayString(date).slice(0, 7);
+
+/** `YYYY-MM` → el día 1 de ese mes a medianoche local; null si no es un mes. */
+export const fromMonthString = (value: string | null | undefined): Date | null =>
+  value && MONTH.test(value) ? fromDayString(`${value}-01`) : null;

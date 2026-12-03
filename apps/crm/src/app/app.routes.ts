@@ -28,6 +28,12 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('@nova/features/sectores').then((m) => m.SECTORES_ROUTES),
       },
       {
+        path: 'soporte/metas',
+        canMatch: [permissionGuard],
+        data: { permission: P.SOPORTE_METAS_VER },
+        loadChildren: () => import('@nova/features/soporte-metas').then((m) => m.SOPORTE_METAS_ROUTES),
+      },
+      {
         path: 'soporte/categorias',
         canMatch: [permissionGuard],
         data: { permission: P.SOPORTE_CATEGORIAS_VER },
@@ -38,6 +44,18 @@ export const appRoutes: Route[] = [
         canMatch: [permissionGuard],
         data: { permission: P.SERVICIOS_VER },
         loadChildren: () => import('@nova/features/servicios').then((m) => m.SERVICIOS_ROUTES),
+      },
+      {
+        path: 'facturas',
+        canMatch: [permissionGuard],
+        data: { permission: P.PAGOS_GESTIONAR },
+        loadChildren: () => import('@nova/features/facturacion').then((m) => m.FACTURAS_ROUTES),
+      },
+      {
+        path: 'facturas-eliminadas',
+        canMatch: [permissionGuard],
+        data: { permission: P.REGISTROS_ELIMINADOS_VER },
+        loadChildren: () => import('@nova/features/facturacion').then((m) => m.FACTURAS_ELIMINADAS_ROUTES),
       },
       {
         path: 'facturacion-zona',
@@ -57,6 +75,8 @@ export const appRoutes: Route[] = [
         data: { permission: P.CLIENTES_VER },
         loadChildren: () => import('@nova/features/clientes').then((m) => m.CLIENTES_ROUTES),
       },
+      // `/tickets` y `/tickets/tecnico`, cada una con su permiso.
+      { path: 'tickets', loadChildren: () => import('@nova/features/tickets').then((m) => m.TICKETS_ROUTES) },
       {
         path: 'empresa',
         canMatch: [permissionGuard],

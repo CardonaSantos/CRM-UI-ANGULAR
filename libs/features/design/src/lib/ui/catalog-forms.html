@@ -45,6 +45,7 @@
 
         <app-field label="Adjuntos" [field]="f.adjuntos">
           <app-file-upload accept="image/*,.pdf" [multiple]="true" [maxSizeMb]="5" [formField]="f.adjuntos" />
+          <app-file-upload label="Adjuntar fotos (compacto)" [compact]="true" accept="image/*,.pdf" [multiple]="true" [maxSizeMb]="5" [formField]="f.adjuntos" />
         </app-field>
 
         <app-switch label="Cliente activo" description="Los clientes inactivos no generan facturas" [formField]="f.activo" />
@@ -60,6 +61,18 @@
       <app-image-upload shape="avatar" label="foto" name="Ana Pérez" [src]="fotoDemo()" (picked)="fotoDemo.set('logo-nova.png')" (removed)="fotoDemo.set(null)" />
       <app-image-upload shape="banner" label="portada" name="Ana Pérez" />
     </app-grid>
+  </app-section>
+
+  <app-section title="app-signature-pad" description="Firma con el dedo o el ratón; entrega un PNG. app-signature-image muestra una ya guardada; app-print-sheet es la hoja que se imprime.">
+    <app-signature-pad [(value)]="firmaDemo" />
+    <app-print-sheet>
+      <p class="font-bold">app-print-sheet</p>
+      <p class="opacity-70">Se ve como papel en claro y en oscuro; al imprimir desaparecen el menú y las barras.</p>
+    </app-print-sheet>
+    <app-print-sheet format="ticket">
+      <p class="text-center">format="ticket"</p>
+      <p class="border-t border-dashed border-current pt-2 text-center">Rollo térmico de 80 mm</p>
+    </app-print-sheet>
   </app-section>
 
   <app-section title="Búsqueda" description="app-search-input (debounce) y app-combobox con búsqueda en servidor">
@@ -82,6 +95,9 @@
       </app-field>
       <app-field label="Lista larga (app-combobox)" for="fd-larga-combo">
         <app-combobox inputId="fd-larga-combo" placeholder="Departamento" [options]="departamentos" />
+      </app-field>
+      <app-field label="Catálogo enorme (limit)" for="fd-enorme" hint="Solo pinta 20; escribe para encontrar el resto">
+        <app-combobox inputId="fd-enorme" placeholder="Buscar registro…" [options]="muchos" [limit]="20" />
       </app-field>
     </app-grid>
   </app-section>

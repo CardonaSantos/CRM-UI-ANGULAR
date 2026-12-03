@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideIcons } from '@ng-icons/core';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
@@ -229,34 +229,34 @@ describe('Ficha del cliente', () => {
     expect(el.querySelector('nv-cifras-strip')).not.toBeNull();
   });
 
+  it('«Facturas»: pulsar una abre su detalle', async () => {
+    const el = await responder(await abrir('/clientes/7?tab=facturas'), { ...FICHA, facturaInternet: [FACTURA] });
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    (el.querySelector('tbody tr') as HTMLElement).click();
+    expect(navegar).toHaveBeenCalledWith(['/facturas', 90]);
+  });
+
+  it('«Facturas»: al técnico la fila no lo lleva a ninguna parte', async () => {
+    const el = await responder(await abrir('/clientes/7?tab=facturas', RolUsuario.TECNICO), { ...FICHA, facturaInternet: [FACTURA] });
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    (el.querySelector('tbody tr') as HTMLElement).click();
+    expect(navegar).not.toHaveBeenCalled();
+  });
+
   it('«Facturas» sin facturas explica cómo se generan', async () => {
     const el = await responder(await abrir('/clientes/7?tab=facturas'));
     expect(el.textContent).toContain('Todavía no tiene facturas');
   });
 
-  it('«Tickets» lista el historial y al pulsar uno abre su detalle con los comentarios', async () => {
+  it('«Tickets» lista el historial y al pulsar uno abre su página', async () => {
     const harness = await abrir('/clientes/7?tab=tickets');
     const el = await responder(harness, { ...FICHA, ticketSoporte: [TICKET] });
     expect(el.textContent).toContain('Sin internet');
     expect(el.textContent).toContain('En proceso');
     expect(el.textContent).toContain('Pedro Gil');
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     (el.querySelector('tbody tr') as HTMLElement).click();
-    harness.fixture.detectChanges();
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    http.expectOne('/api/ticket-soporte/12/actividad?page=1&limit=100&sortDir=asc').flush({
-      data: [
-        { tipo: 'EVENTO', id: 1, evento: 'ASIGNACION_CAMBIADA', texto: 'Técnico principal: — → Pedro', fecha: '2026-11-30T10:00:00Z', autor: { id: 1, nombre: 'Wilmar', avatarUrl: null }, puedeEditar: false, puedeEliminar: false },
-        { tipo: 'COMENTARIO', id: 2, texto: 'Ya revisé el equipo', editadoEn: null, imagenes: [{ id: 9, url: 'https://cdn.nova.gt/foto.jpg' }], eliminado: null, fecha: '2026-11-30T11:00:00Z', autor: { id: 2, nombre: 'Pedro Gil', avatarUrl: null }, puedeEditar: false, puedeEliminar: false },
-      ],
-      meta: { total: 2, page: 1, limit: 100, totalPages: 1 },
-    });
-    harness.fixture.detectChanges();
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(document.body.textContent).toContain('Ticket #12');
-    expect(document.body.textContent).toContain('Se fue la luz y no volvió');
-    expect(document.body.textContent).toContain('Cambió la asignación');
-    expect(document.body.textContent).toContain('Ya revisé el equipo');
-    expect(document.querySelectorAll('app-gallery img').length).toBeGreaterThan(0);
+    expect(navegar).toHaveBeenCalledWith(['/tickets', 12]);
   });
 
   it('«Archivos» pinta una miniatura por imagen', async () => {

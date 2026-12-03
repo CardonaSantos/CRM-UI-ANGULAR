@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL } from '@nova/core/http';
+import type { Referencia } from '@nova/shared/models';
 import { toHttpParams } from '@nova/shared/util';
 import type { PlanOpcion, RouterOpcion, SectorOpcion, ServicioOpcion, UsuarioOpcion, ZonaOpcion } from './opciones.models';
 
@@ -30,6 +31,11 @@ export class OpcionesApi {
 
   usuarios() {
     return this.http.get<UsuarioOpcion[]>(`${this.base}/usuarios/opciones`);
+  }
+
+  /** Todos los clientes, sin búsqueda en el servidor: el combo necesita `[limit]`. */
+  clientes() {
+    return this.http.get<Referencia[]>(`${this.base}/internet-customer/get-customers-to-ticket`);
   }
 
   /** El servidor devuelve cada router completo; aquí solo interesa elegirlo. */

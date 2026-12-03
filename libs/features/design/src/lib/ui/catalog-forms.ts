@@ -21,7 +21,9 @@ import {
   AppRadioGroup,
   AppSearchInput,
   AppSection,
+  AppPrintSheet,
   AppSelect,
+  AppSignaturePad,
   AppStack,
   AppSwitch,
   AppTextarea,
@@ -57,7 +59,7 @@ const EMPTY: FormDemo = {
   selector: 'nv-catalog-forms',
   imports: [
     FormField, AppCode, AppSection, AppStack, AppGrid, AppField, AppInput, AppTextarea, AppSelect, AppCombobox,
-    AppComboboxMulti, AppCheckbox, AppSwitch, AppRadioGroup, AppDatePicker, AppDateRange, AppMonthPicker,
+    AppComboboxMulti, AppSignaturePad, AppPrintSheet, AppCheckbox, AppSwitch, AppRadioGroup, AppDatePicker, AppDateRange, AppMonthPicker,
     AppSearchInput, AppMoneyInput, AppPhoneInput, AppFileUpload, AppImageUpload, AppFormActions,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +93,10 @@ export class CatalogForms {
     { value: 'residencial', label: 'Residencial', description: 'Casa de habitación' },
     { value: 'empresarial', label: 'Empresarial', description: 'Negocio o empresa' },
   ];
+  protected readonly muchos: AppOption<number>[] = Array.from({ length: 2000 }, (_, i) => ({
+    value: i + 1,
+    label: `Registro ${i + 1}`,
+  }));
   protected readonly sectores = SECTOR_OPTIONS;
   protected readonly departamentos = DEPARTAMENTO_OPTIONS;
   protected readonly planes = PLAN_OPTIONS;
@@ -106,6 +112,7 @@ export class CatalogForms {
   });
   protected readonly lastSearch = signal('');
   protected readonly fotoDemo = signal<string | null>(null);
+  protected readonly firmaDemo = signal<File | null>(null);
 
   protected onSubmit(event: Event): void {
     event.preventDefault();

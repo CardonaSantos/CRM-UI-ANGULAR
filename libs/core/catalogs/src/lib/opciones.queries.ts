@@ -11,6 +11,7 @@ export const opcionesKeys = {
   servicios: () => [...opcionesKeys.all, 'servicios'] as const,
   usuarios: () => [...opcionesKeys.all, 'usuarios'] as const,
   routers: () => [...opcionesKeys.all, 'routers'] as const,
+  clientes: () => [...opcionesKeys.all, 'clientes'] as const,
 };
 
 /** Cambian poco: cinco minutos sin volver a pedirlos. */
@@ -59,6 +60,17 @@ export function injectUsuariosOpciones() {
     queryKey: opcionesKeys.usuarios(),
     queryFn: () => lastValueFrom(api.usuarios()),
     staleTime: VIGENCIA,
+  }));
+}
+
+/** Pesa: solo se pide cuando el formulario que lo usa está a la vista. */
+export function injectClientesOpciones(activo: () => boolean) {
+  const api = inject(OpcionesApi);
+  return injectQuery(() => ({
+    queryKey: opcionesKeys.clientes(),
+    queryFn: () => lastValueFrom(api.clientes()),
+    staleTime: VIGENCIA,
+    enabled: activo(),
   }));
 }
 

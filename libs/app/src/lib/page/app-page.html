@@ -6,7 +6,7 @@
 }
 
 <!-- Una sola barra: volver y migas, filtros y acciones. Vacía no ocupa espacio. -->
-<header class="flex flex-wrap items-end justify-end gap-2 empty:hidden md:gap-3" [class.!items-center]="hasTrail()">
+<header class="flex flex-wrap items-end justify-end gap-2 empty:hidden md:gap-3 print:hidden" [class.!items-center]="hasTrail()">
   @if (hasTrail()) {
     <div class="flex min-w-0 items-center gap-2" [class]="inlineFilters() || (tabs() && !bp.isMobile()) ? '' : 'mr-auto flex-1'">
       @if (backLink(); as fallback) {

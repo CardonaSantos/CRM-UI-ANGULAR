@@ -3,6 +3,12 @@ import { HlmSheetImports } from '@nova/ui/sheet';
 import { AppConfirm } from './app-confirm';
 import { onOverlayState, requestClose } from './guard-close';
 
+const ANCHOS = {
+  menu: 'gap-0 p-0',
+  form: 'gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl',
+  wide: 'gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-3xl',
+};
+
 /**
  * Panel lateral (off-canvas). Controlado: `[(open)]="menuOpen"`.
  * En móvil lo usa el shell para el menú; en Fase 1 también filtros de `app-page`.
@@ -29,11 +35,9 @@ export class AppDrawer {
   readonly side = input<'left' | 'right' | 'top' | 'bottom'>('left');
   /** Padding interno (formularios, detalle). El menú del shell va sin padding. */
   readonly padded = input(false);
-  /** `form`: formularios laterales; `wide`: detalle con mucho contenido. En móvil ocupan todo el ancho. */
+  /** `form`: formularios cortos; `wide`: formularios largos o con dos columnas. En móvil ocupan todo el ancho. */
   readonly size = input<'menu' | 'form' | 'wide'>('menu');
-  protected readonly panelClass = computed(() =>
-    this.size() === 'form' ? 'gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl' : 'gap-0 p-0',
-  );
+  protected readonly panelClass = computed(() => ANCHOS[this.size()]);
   /** Con `true`, cerrar (X, Escape, fondo o `requestClose()`) pide confirmación. */
   readonly unsaved = input(false);
   private readonly confirm = inject(AppConfirm);

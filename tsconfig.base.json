@@ -46,6 +46,12 @@
       "@nova/shared/models": [
         "./libs/shared/models/src/index.ts"
       ],
+      "@nova/core/facturacion": [
+        "./libs/core/facturacion/src/index.ts"
+      ],
+      "@nova/features/facturacion": [
+        "./libs/features/facturacion/src/index.ts"
+      ],
       "@nova/core/tickets": [
         "./libs/core/tickets/src/index.ts"
       ],
@@ -67,6 +73,12 @@
       ],
       "@nova/features/soporte-categorias": [
         "./libs/features/soporte-categorias/src/index.ts"
+      ],
+      "@nova/features/soporte-metas": [
+        "./libs/features/soporte-metas/src/index.ts"
+      ],
+      "@nova/features/tickets": [
+        "./libs/features/tickets/src/index.ts"
       ],
       "@nova/features/sectores": [
         "./libs/features/sectores/src/index.ts"

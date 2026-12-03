@@ -7,7 +7,7 @@ export interface ServerEvents {
   'facturacion:cambiada': Record<string, never>;
   /** Para oficina. */
   'ruta-cobro:cambiada': { rutaId: number };
-  /** Para oficina. `estado` es el valor guardado (puede ser uno antiguo). */
+  /** Para todos menos el técnico. `estado` es el valor guardado (puede ser uno antiguo). */
   'ticket-soporte:estado-cambiado': {
     ticketId: number;
     estado: string;

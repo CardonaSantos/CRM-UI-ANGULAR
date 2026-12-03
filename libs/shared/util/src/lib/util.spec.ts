@@ -1,5 +1,5 @@
 import { describeError, toApiError } from './api-error';
-import { fromDayString, toDayString } from './dates';
+import { fromDayString, fromMonthString, toDayString, toMonthString } from './dates';
 import { toHttpParams, toPageQuery } from './http-params';
 
 const http = (status: number, error: unknown) => ({ status, error });
@@ -67,5 +67,13 @@ describe('toHttpParams', () => {
 
   it('traduce la paginación de la tabla y respeta el máximo', () => {
     expect(toPageQuery({ pageIndex: 2, pageSize: 500 })).toEqual({ page: 3, limit: 100 });
+  });
+});
+describe('meses', () => {
+  it('van y vuelven como YYYY-MM, sin saltar de mes', () => {
+    expect(toMonthString(new Date(2026, 11, 31, 23, 59))).toBe('2026-12');
+    expect(fromMonthString('2026-03')).toEqual(new Date(2026, 2, 1));
+    expect(fromMonthString('2026-13')).toBeNull();
+    expect(fromMonthString('2026-03-05')).toBeNull();
   });
 });

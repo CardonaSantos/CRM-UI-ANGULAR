@@ -1,15 +1,14 @@
 # CRM NOVA UI — Relevo entre chats
 
 > Dónde va el trabajo y cómo se trabaja. **Léelo al empezar un chat y actualízalo al cerrar cada módulo o antes de cambiar de chat.**
-> Última actualización: 2-dic-2026.
+> Última actualización: 3-dic-2026.
 
 ## Mensaje para abrir el siguiente chat
 
 ```
-Lee docs/relevo.md (en especial §2) y las guías que indica. El módulo 8 (Clientes) y la estética
-«Relieve» del kit están aprobados y comiteados. Sigue el módulo 9 (Tickets): el plan y las
-decisiones abiertas están en docs/checklist-modulos.md §9. Primero git fetch en ../SERVER_CRM_NOVA
-(solo lectura), confirma que el plan sigue vigente y espera mi visto bueno antes de escribir código.
+Lee docs/relevo.md (en especial §2) y las guías que indica. Los módulos 1 a 11 están aprobados y
+subidos. Sigue el módulo 12 (Rutas de cobro): mira su plan en el checklist §12. Primero git fetch en
+../SERVER_CRM_NOVA (solo lectura).
 Commits y push solo cuando yo lo pida; en el servidor nada a main y solo con mi autorización por
 cada cambio, mostrando el diff antes.
 ```
@@ -41,18 +40,21 @@ cada cambio, mostrando el diff antes.
 | **Módulo 7, Empresa** | ✅ 1-dic, revisado por el dueño (commit `e91a0ec`). Falta probarlo contra el servidor real |
 | **Módulo 8, Clientes** | ✅ 2-dic construido (8a lista, 8b alta/edición, 8c ficha), subido a las ramas y **aprobado por el dueño** (2-dic). Detalle en §2.1 |
 | **Estética «Relieve» del kit** | ✅ 2-dic, aprobada por el dueño en las páginas y comiteada (patrones §7). Detalle en §2.0 |
+| **Módulo 9, Tickets** | ✅ 9a, 9b y 9c (boleta y conformidad) aprobadas (3-dic). Servidor en `09edd93` (`ticket-soporte #7`). Falta probar contra el servidor real |
+| **Módulo 10, Metas y métricas** | ✅ 10a (metas) y 10b (métricas) aprobadas el 3-dic. Servidor en `a07a2c2` (`ticket-soporte-metrica #3` acceso sin técnico, `#4` foto, `#5` totales por estado). Falta probar contra el servidor real |
+| **Módulo 11, Facturación** | ✅ 11a (`/facturas` y `/facturas-eliminadas`), 11b (detalle, pagos, editar, anular y eliminar), ajustes de la lista (boleta, quién cobró, fechas de pago, Excel) y 11c (impresión A4 y 80 mm) aprobadas el 3-dic. Servidor en `203d197` (`facturacion #7` y `#8`). Falta probar contra el servidor real |
+| **Módulo 12, Rutas de cobro** | ⏳ en revisión del servidor y plan (3-dic) |
 | **Confirmar antes de guardar** | ✔ 1-dic: todo alta y edición pide un diálogo (`confirmCreate` / `confirmSave` del kit) después de validar y antes de enviar; sin cambios no se pregunta. Aplicado a clientes, planes, servicios, usuarios, empresa, zonas y perfil. Los diálogos de catálogo simple (sectores, etiquetas, soluciones, tipos) usan su botón «Guardar» como confirmación |
 
-Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control; ambas se mueven juntas y se suben solo cuando el dueño lo pide. UI en `origin/main` y `origin/checkpoints` (2-dic, módulo 8 completo; ver `git log`).
-Servidor revisado: `refactorizaciones-hexagonales` y `checkpoints-refactorizaciones` en `52236df` (`cliente #4`: la ficha trae `cuentaPppoe`, sin migración; el dueño debe reiniciar su servidor local). Antes: `cliente #1` amplía `customer-to-table`, `#2` busca por DPI e id, `#3` agrega contactos adicionales (migración `prisma migrate deploy`), `zona-facturacion #6`, contraseñas (`#7`, `cobranza #4`). Todos autorizados uno a uno y subidos solo a esas dos ramas; `main` del servidor (`108c6ef`) no se toca nunca.
+Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control; ambas se mueven juntas y se suben solo cuando el dueño lo pide. Subidas el 3-dic con los módulos 9, 10 y 11 (ver `git log`).
+Servidor revisado: `refactorizaciones-hexagonales` y `checkpoints-refactorizaciones` en `203d197` (`facturacion #7` búsqueda por boleta y filtros de pago, `#8` reporte en Excel; subidos el 3-dic, sin migración; el dueño debe reiniciar su servidor local). Antes: `c7d7268` (`facturacion #4–#6`: el cobrador no edita ni elimina, nombre del cliente en la bitácora, filtro `mes` y montos; subidos el 3-dic, sin migración; el dueño debe reiniciar su servidor local). Antes: `a07a2c2` (`ticket-soporte-metrica #4` y `#5`). Antes: `bc9d523` (`#3`). Antes: `09edd93` (`ticket-soporte #7`: foto del técnico y apoyos en lista y detalle). Antes: `92d39b5` (`ticket-soporte #6`, subido el 2-dic: todos los roles menos el técnico operan los tickets). Antes: `52236df` (`cliente #4`: la ficha trae `cuentaPppoe`, sin migración; el dueño debe reiniciar su servidor local). Antes: `cliente #1` amplía `customer-to-table`, `#2` busca por DPI e id, `#3` agrega contactos adicionales (migración `prisma migrate deploy`), `zona-facturacion #6`, contraseñas (`#7`, `cobranza #4`). Todos autorizados uno a uno y subidos solo a esas dos ramas; `main` del servidor (`108c6ef`) no se toca nunca.
 La rama `checkpoints-refactorizaciones` **local** está atrasada: mirar siempre `origin/`.
-El commit de «Relieve» (2-dic) está en `main` y `checkpoints` locales: comprobar con `git status -sb` si ya se subió. El servidor no cambió.
 El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y por qué, solo en la rama que corresponda y nunca en `main`.
 
 ### 2.0 Estética «Relieve» (2-dic)
 
 **Dónde está:** `libs/app/src/theme/app-relieve{,-controls,-data,-ambiente}.css` (importados en `apps/crm/src/styles.css`), avisos emergentes en `app-theme.css`, tema de gráficas en `app-chart.ts`. Reglas en patrones §7.
-**Pendiente:** (1) fuente: se recomendó **Inter** en lugar de IBM Plex Sans Condensed (dejando Plex Mono), ofreciendo antes un comparador en `/_design`; el dueño no ha decidido; (2) la prueba `ux.spec.ts` «el menú ilumina…» no simula la API: con el servidor del dueño encendido la sesión falsa recibe 401 y falla a ratos; (3) «IP» en la lista de clientes y «Tipo de pago» en la ficha salen en blanco en vez de «—»; (4) sin probar en un equipo modesto (el vidrio es lo que más puede costar); (5) ECharts no tiene activado el gráfico de pastel.
+**Pendiente:** (1) fuente: se recomendó **Inter** en lugar de IBM Plex Sans Condensed (dejando Plex Mono), ofreciendo antes un comparador en `/_design`; el dueño no ha decidido; (2) la prueba `ux.spec.ts` «el menú ilumina…» no simula la API: con el servidor del dueño encendido la sesión falsa recibe 401 y falla a ratos; (3) revisar «Tipo de pago» en la ficha (las celdas de tabla ya pintan «—»); (4) sin probar en un equipo modesto (el vidrio es lo que más puede costar); (5) ECharts no tiene activado el gráfico de pastel.
 
 ### 2.1 Módulo 8, Clientes: qué hay y qué falta
 
@@ -73,7 +75,8 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - **Kit:** lo visual y las animaciones se afinan después; pieza nueva = entrada en `/_design` + test.
 - **Formato:** no correr `prettier --write` sobre carpetas enteras (el repo no sigue el ancho por defecto y reescribe cientos de líneas); editar a mano.
 - **Servidor:** solo lectura salvo autorización explícita por cada cambio con el diff mostrado; solo a `refactorizaciones-hexagonales` y `checkpoints-refactorizaciones`, avance rápido, sin `--force`, sin merges, nunca `main`. Nunca leer su `.env` ni correrlo contra datos reales (URL falsa para prisma/jest).
-- **Trampas conocidas:** en Bash los heredocs con comillas fallan (usar Write); errores de plantilla solo salen en el dev-server o `ng build`, no en `tsc`; peticiones sin responder bloquean `whenStable` en pruebas; el puerto 4200 puede ser del servidor del dueño (comprobar la hora de inicio antes de matar nada); las suites de casos de uso del servidor no cargan por ESM (preexistente) y `tsc` del servidor falla en `test/app.e2e-spec.ts` (preexistente); `app:test` puede fallar una vez por lentitud: repetir.
+- **Pruebas del servidor:** las suites que fallan por ESM cargan con `NODE_OPTIONS=--experimental-vm-modules`.
+- **Trampas conocidas:** en Bash los heredocs con comillas fallan (usar Write); errores de plantilla solo salen en el dev-server o `ng build`, no en `tsc`; peticiones sin responder bloquean `whenStable` en pruebas; el puerto 4200 puede ser del servidor del dueño (comprobar la hora de inicio antes de matar nada); `tsc` del servidor falla en `test/app.e2e-spec.ts` (preexistente); `app:test` puede fallar una vez por lentitud: repetir.
 
 ### Lo que quedó construido
 
@@ -112,6 +115,15 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - **El servidor dice qué se pinta** (formas, gráficas, `acciones`, sockets); la UI decide cómo, idiomáticamente.
 - Pantallas legibles, seccionadas, sin desperdiciar espacio y que no se vean planas.
 - **Navegación** (1-dic): las pantallas de inicio no llevan retorno ni migas; las demás sí, sin gastar alto. Ver patrones §2.
+
+### De los módulos 9, 10 y 11
+
+- Librerías nuevas: `features/tickets`, `features/soporte-metas`, `features/facturacion` y `core/facturacion` (etiquetas de factura y método de pago, antes en `clientes`).
+- Kit nuevo: `app-activity-feed`, `app-signature-pad` y `app-signature-image`, `app-print-sheet` (`a4` y `ticket` de 80 mm), `app-date-range`, miniaturas y `compact` en `app-file-upload`, `removable` en `app-gallery`, `[limit]` en los combobox, contador en `app-segmented`.
+- Imprimir: una ruta `…/imprimir` o `…/boleta` con `app-print-sheet` y la impresión del navegador; sin `pdfmake`. El papel de 80 mm se comprueba generando el PDF con Playwright (ancho y número de páginas).
+- Botones de una ficha: salen de `acciones` y banderines del servidor (tickets); si el servidor no los manda, de un permiso (`FACTURAS_ADMINISTRAR`).
+- Descarga de reporte: `responseType: 'blob'`, `downloadBlob`, botón con `[loading]` y el error por `codigo`.
+- El dueño pide listas con celdas de dos líneas, foto del técnico y pestañas con total; si falta un dato para eso, se propone el cambio de servidor con su diff.
 
 ## 4. Lo que dejó el módulo 2 (patrón de CRUD a copiar)
 
@@ -155,9 +167,11 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 
 ## 5. Pendientes conocidos
 
+- Módulos 9, 10 y 11: ninguno probado contra el servidor real (lista en el checklist de cada uno).
+- La búsqueda de las tablas muestra dos «X» para limpiar (la del navegador y la del kit).
 - Módulo 6: avatar en la barra superior (el token no lo trae; saldría de `/usuarios/yo`).
 
-- Resuelto 1-dic (`zona-facturacion #7`, `cobranza #4`, subidos): el corte de zona y aprobar/reintentar lotes no comprobaban la contraseña. Al migrar cobranza (módulo 12), aprobar y reintentar envían `{ contrasenaActual }` con `passwordConfirmation()`. Probado solo con pruebas del servidor, no por HTTP.
+- Resuelto 1-dic (`zona-facturacion #7`, `cobranza #4`, subidos): el corte de zona y aprobar/reintentar lotes no comprobaban la contraseña. Al migrar cobranza (módulo 13), aprobar y reintentar envían `{ contrasenaActual }` con `passwordConfirmation()`. Probado solo con pruebas del servidor, no por HTTP.
 
 - Probar el dashboard y el tiempo real contra el backend local de pruebas y por rol (solo con datos simulados).
 - Campos del servidor que el dashboard no pinta: anotados en el checklist, módulo 1.
@@ -165,13 +179,15 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Enlaces del dashboard a módulos sin migrar caen en la página "pendiente".
 - Módulo 8: comprobar que `/clientes?estadoCobranza=` excluye desinstalados como el dashboard.
 - Relieve: sin probar en un equipo modesto (el vidrio de la barra y los paneles es lo que más puede costar). El kit no activa gráficas de pastel en ECharts.
-- Lista de clientes («IP») y ficha («Tipo de pago»): un dato vacío sale en blanco en vez de «—».
+- Ficha del cliente («Tipo de pago»): comprobar que no sale en blanco (las celdas de tabla vacías ya pintan «—» desde 9a).
 - `app-data-table` todavía reemplaza los datos por el error si falla una actualización; mide más de 250 líneas.
 - Bundle inicial ≈930 kB: sobre el aviso de 800 kB (error en 1.2 MB).
 - `eventos-tiempo-real.md` del servidor dice que Socket.IO reintenta tras rechazar el handshake; no lo hace (corregir allá).
 
 ## 6. Trampas de este equipo
 
+- Pruebas lanzadas desde una ruta con `c:` en minúscula (la terminal de VSCode) fallan con «Component 'AppPage' is not resolved»: en PowerShell, `Set-Location "C:\…"` antes de `npm run check`.
+- En Bash, un `cat > /dev/null` sin entrada se queda esperando para siempre.
 - Comandos Bash largos con heredoc fallan sin aplicar nada: escribir el script con la herramienta de archivos y ejecutarlo. No hay Python: los parches se hacen con scripts `.mjs`.
 - El generador de Nx reformatea `eslint.config.mjs` y `tsconfig.base.json`: copiarlos antes, restaurar y agregar solo el alias.
   Además crea un componente de ejemplo y README que se borran; una librería sin specs falla en `test`.

@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { QueryClient, injectMutation, injectQuery, keepPreviousData } from '@tanstack/angular-query';
+import { FACTURAS_KEY } from '@nova/core/facturacion';
 import { lastValueFrom } from 'rxjs';
 import { ClientesApi } from './clientes.api';
 import type { BitacoraQuery, ClienteBody, ClienteCambios, GenerarFacturasBody, ClientesQuery, ContactoDatos, EliminarClienteBody } from './clientes.models';
@@ -10,7 +11,6 @@ export const clientesKeys = {
   ficha: (id: number) => ['clientes', 'ficha', id] as const,
   historial: (id: number, query: BitacoraQuery) => ['clientes', 'historial', id, query] as const,
   comunicaciones: (id: number, query: BitacoraQuery) => ['clientes', 'comunicaciones', id, query] as const,
-  actividadTicket: (id: number) => ['clientes', 'ticket-actividad', id] as const,
   edicion: (id: number) => ['clientes', 'edicion', id] as const,
 };
 
@@ -50,16 +50,6 @@ export function injectComunicacionesCliente(id: () => number, query: () => Bitac
     queryFn: () => lastValueFrom(api.comunicaciones(id(), query())),
     enabled: activo(),
     placeholderData: keepPreviousData,
-  }));
-}
-
-/** Los cambios y comentarios de un ticket; solo se piden con el panel abierto. */
-export function injectActividadTicket(ticketId: () => number | null, activo: () => boolean) {
-  const api = inject(ClientesApi);
-  return injectQuery(() => ({
-    queryKey: clientesKeys.actividadTicket(ticketId() ?? 0),
-    queryFn: () => lastValueFrom(api.actividadTicket(ticketId()!)),
-    enabled: activo() && ticketId() !== null,
   }));
 }
 
@@ -127,5 +117,10 @@ export function injectQuitarContacto() {
 }
 
 export function injectGenerarFacturas() {
-  return injectClienteMutation((api, body: GenerarFacturasBody) => lastValueFrom(api.generarFacturas(body)));
+  const client = inject(QueryClient);
+  return injectClienteMutation(async (api, body: GenerarFacturasBody) => {
+    const generadas = await lastValueFrom(api.generarFacturas(body));
+    void client.invalidateQueries({ queryKey: FACTURAS_KEY });
+    return generadas;
+  });
 }

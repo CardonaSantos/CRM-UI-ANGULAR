@@ -34,6 +34,12 @@ describe('activeNavItem', () => {
     expect(at('/tickets/tecnico')).toBe('/tickets/tecnico');
   });
 
+  it('el detalle de un ticket ilumina la lista que ese rol tiene', () => {
+    const para = (rol: RolUsuario) => activeNavItem('/tickets/12', filterNav(NAV, canFor(rol)))?.path;
+    expect(para(RolUsuario.TECNICO)).toBe('/tickets/tecnico');
+    expect(para(RolUsuario.SUPER_ADMIN)).toBe('/tickets');
+  });
+
   it('no confunde rutas que solo empiezan igual', () => {
     expect(at('/facturas-eliminadas')).toBe('/facturas-eliminadas');
     expect(at('/no-existe')).toBeUndefined();
@@ -45,6 +51,7 @@ describe('filterNav', () => {
     const visible = paths(filterNav(NAV, canFor(RolUsuario.TECNICO)));
     expect(visible).toContain('/tecnico/inicio');
     expect(visible).toContain('/tickets/tecnico');
+    expect(visible).not.toContain('/tickets');
     expect(visible).not.toContain('/usuarios');
     expect(visible).not.toContain('/inicio');
     expect(firstNavPath(filterNav(NAV, canFor(RolUsuario.TECNICO)))).toBe('/tecnico/inicio');

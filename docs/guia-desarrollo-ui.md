@@ -190,7 +190,7 @@ Catálogos: planes, servicios, zonas, sectores, departamentos, municipios (`opci
 - Archivos: `POST /media/batch` (multipart; sin `empresaId` ni `subidoPorId`).
 - Contactos adicionales (1-dic, `cliente #3`): hasta 10 por cliente, además del teléfono principal y la referencia, que siguen en el cliente. En el alta viajan en `contactos` dentro del mismo POST; al editar se guardan al momento con `POST/PATCH/DELETE /internet-customer/:id/contactos`. `ActualizarClienteDto` acepta `contactos` pero lo ignora.
 - Sin router (`mkSelected`) en el formulario: el acceso lo gestiona PPPoE. En la edición, IP, puerta de enlace, máscara y router se ven de solo lectura. El contrato y los archivos van en la ficha (8c).
-- Ficha (2-dic): el panel del ticket pide `GET /ticket-soporte/:id/actividad` (cambios y comentarios con imágenes). Eliminar solo se ofrece al editar.
+- Ficha (3-dic): al pulsar un ticket se abre su página `/tickets/:id` (sustituye al panel lateral); «volver» regresa a la pestaña. Eliminar solo se ofrece al editar.
 - Ficha: la ubicación se ve con un mapa incrustado en vista satélite y atajos a Google Maps; la cuenta PPPoE (usuario y estado, sin credenciales) llega en `cuentaPppoe` desde `cliente #4`.
 - Coordenadas: un solo texto, como se copia de Google Maps; la UI lo separa en `coordenadas: [latitud, longitud]`.
 - Eliminar: `motivo` y `comentario` son opcionales.
@@ -210,7 +210,7 @@ Estados: `ABIERTA → EN_PROCESO → EN_REVISION → RESUELTA`, y `CANCELADA`. N
 
 **Detalle `/tickets/:id?tab=`** — `GET /ticket-soporte/:id`
 - Botones solo desde `acciones`: `INICIAR`, `ENVIAR_REVISION`, `DEVOLVER`, `RESOLVER` (solución opcional, notas), `CANCELAR` (motivo), `REABRIR`. Rutas `POST :id/<accion>`.
-- `puedeEditar` habilita título, descripción, prioridad, cliente y etiquetas; `puedeAsignar`, técnicos y fijar.
+- `puedeEditar` habilita título, descripción, prioridad, cliente y etiquetas; `puedeAsignar`, técnicos y fijar. Desde `ticket-soporte #6` todos los roles menos el técnico operan el ticket.
 - Reloj con `tiempoTrabajado` (`minutos: null` = sin registro, no cero).
 - Actividad (`:id/actividad`): una sola línea de tiempo de eventos y comentarios; `sortDir=asc` para chat. Editar, borrar comentario y quitar imagen según `puedeEditar` y `puedeEliminar`; mostrar "editado".
 - Comentar: multipart `texto?` + `imagenes` (≤5, ≤8 MB, JPG/PNG/WebP).

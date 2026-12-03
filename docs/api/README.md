@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `52236df refactorizacion cliente #4 — la ficha trae la cuenta PPPoE vigente (usuario y estado, sin credenciales)`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `203d197 refactorizacion facturacion #8 — reporte en Excel de la lista de facturas`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).
@@ -12,6 +12,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - `ROLES_SUPER_ADMIN` = `[RolUsuario.SUPER_ADMIN]`
 - `ROLES_TECNICO` = `[RolUsuario.TECNICO]`
 - `ROLES_SIN_TECNICO` = `Object.values(RolUsuario).filter( (rol) => rol !== RolUsuario.TECNICO, )`
+- `ROLES_SIN_COBRADOR` = `Object.values( RolUsuario, ).filter((rol) => rol !== RolUsuario.COBRADOR)`
 
 ## Módulos
 
@@ -27,7 +28,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [dashboard](dashboard.md) — 12 rutas
 - [empresa](empresa.md) — 3 rutas
 - [excel-reports](excel-reports.md) — 3 rutas
-- [facturacion](facturacion.md) — 12 rutas
+- [facturacion](facturacion.md) — 13 rutas
 - [generate-reports](generate-reports.md) — 4 rutas
 - [mensajeria-cliente](mensajeria-cliente.md) — 14 rutas
 - [mikro-tik](mikro-tik.md) — 7 rutas
@@ -44,7 +45,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [ticket-soporte](ticket-soporte.md) — 27 rutas
 - [ticket-soporte-conformidad](ticket-soporte-conformidad.md) — 5 rutas
 - [ticket-soporte-historial](ticket-soporte-historial.md) — 3 rutas
-- [ticket-soporte-metrica](ticket-soporte-metrica.md) — 7 rutas
+- [ticket-soporte-metrica](ticket-soporte-metrica.md) — 8 rutas
 - [ubicacion](ubicacion.md) — 8 rutas
 - [usuario](usuario.md) — 15 rutas
 - [zona-facturacion](zona-facturacion.md) — 7 rutas
