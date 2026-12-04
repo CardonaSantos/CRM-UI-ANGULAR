@@ -47,8 +47,8 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 10 | Metas y métricas de soporte | ✅ 10a y 10b aprobadas (3-dic); falta probar contra el servidor real | `soporte-metas` | `ticket-soporte-metrica` | — |
 | 11 | Facturación | ✅ 11a, 11b, ajustes de la lista y 11c aprobadas (3-dic); falta probar contra el servidor real | `facturacion` | `facturacion` | K17 |
 | 12 | Rutas de cobro | ✅ 4-dic aprobado | `rutas-cobro` | `ruta-cobro` | — |
-| 13 | Cobranza | ✅ 13a y 13b aprobadas (4-dic), sin comitear; falta probar contra el servidor real | `cobranza` | `cobranza` | — |
-| 14 | Instalaciones | ⬜ | `instalaciones` | `cliente-instalacion` | K10, K13 |
+| 13 | Cobranza | ✅ 13a y 13b aprobadas (4-dic); falta probar contra el servidor real | `cobranza` | `cobranza` | — |
+| 14 | Instalaciones | ✅ 4-dic | `instalaciones` | `cliente-instalacion` | K10, K13 |
 | 15 | Desinstalaciones | ⬜ | `desinstalaciones` | `cliente-desinstalacion` | K10 |
 | 16 | PPPoE | ⬜ | `pppoe` | `pppoe-*` | K13 |
 | 17 | Routers MikroTik | ⬜ | `routers` | `src/mikro-tik` | K13 |
@@ -390,6 +390,7 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 - Compartido: reglas del cobro en `@nova/core/facturacion` y enlaces de llamada y mapa en `@nova/shared/util`.
 - [ ] Probar contra el servidor real.
 - La ficha del cliente todavía muestra en «Archivos» las firmas de instalación (no se tocó).
+- 4-dic, impresión de facturas: el ticket cambia «precio: … Fecha: …» de las facturas antiguas por «del mes de …»; en ticket y A4, si un solo pago la cubrió, solo dice «Pagado completo».
 
 ### Rutas
 
@@ -421,6 +422,32 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 ## 14. Instalaciones
 
 **Toca routers reales.**
+
+### Estado (4-dic)
+
+| Entrega | Contenido | Estado |
+|---|---|---|
+| **14a** | `/instalaciones`: estados con conteo, técnico, tipo, fechas programadas y búsqueda; `/instalaciones/:id`: resumen y pestañas trabajo, técnicos, costos, evidencias e historial PPPoE; reprogramar, completar, cancelar (motivo) y subir evidencia. K10 `app-datetime-picker` | aprobada (4-dic) |
+| **14b** | `/instalaciones/nueva` (también desde la ficha, `?clienteId=`) y `/instalaciones/:id/editar`; en el detalle: preparar la cuenta PPPoE, activar el servicio (contraseña) y ver credenciales | aprobada (4-dic) |
+| **14c** | `/instalaciones/tecnico` y `/tecnico/:id`: mis asignadas por estado y la visita en el teléfono (llamar, cómo llegar, iniciar, completar, conexión y credenciales, cobro, evidencias, reprogramar, cancelar) | aprobada (4-dic) |
+
+- Los botones salen de `acciones` del detalle.
+- Completar no envía `activarServicio`: el servicio se activa desde la cuenta PPPoE del detalle, solo si `acciones.activar` de la cuenta lo asigna a esa instalación.
+- Fibra + PPPoE: el router se elige entre los que tienen perfil homologado para el plan (`GET /ppoe-perfil-homologacion/select`).
+- «Usar un acceso que ya tiene» solo ofrece accesos con cuenta PPPoE: el servidor no lista los demás.
+- La edición no cambia cliente, plan, conexión ni fecha (la fecha se reprograma). El alta no enlaza tickets todavía.
+- Decidido por el dueño (4-dic): alta y edición solo con lo esencial. No se piden referencia, motivo ni observaciones (si ya existen, se conservan y se ven en el detalle).
+- Permisos: activar, preparar y ver credenciales PPPoE ahora también para `ADMIN`; preparar, además, para `OFICINA` (así lo permite el servidor).
+- Técnico (14c): ahora tiene en la UI preparar la cuenta y ver credenciales (el servidor ya se lo permite). La opción «Instalaciones asignadas» del menú se oculta a la oficina: `mis-asignadas` es solo para el rol técnico.
+- La lista del técnico llega por fecha de registro (no de visita), sin conteos y con un solo estado por consulta.
+- Pendiente en el servidor (sin autorizar): `reprogramar` y `cancelar` no comprueban que el técnico esté asignado.
+- Servidor: `cliente-instalacion #4` (el técnico revela y sube evidencia solo si está asignado), `#5` (filtros de fecha por día de Guatemala) y `#6` (contadores, filtro por técnico, `acceso` y `acciones` en el detalle). Subidos el 4-dic a `refactorizaciones-hexagonales` y `checkpoints-refactorizaciones` (`031b31d`).
+- Probada solo con una API simulada: sin probar contra el servidor real (historial PPPoE, subida real de archivos).
+- Imprimir el contrato (`/contrato-cliente/documento`) queda para el módulo 18.
+
+### Rutas
+
+- `GET /cliente-instalaciones/contadores`
 - `GET /cliente-instalaciones`, `POST /cliente-instalaciones`, `GET /cliente-instalaciones/mis-asignadas`, `GET /cliente-instalaciones/:id`, `PATCH /cliente-instalaciones/:id`, `GET /cliente-instalaciones/:id/tecnica`
 - `PATCH /cliente-instalaciones/reprogramar/:id`, `POST /cliente-instalaciones/iniciar/:id`, `POST /cliente-instalaciones/completar/:id`, `POST /cliente-instalaciones/cancelar/:id`
 - `POST /cliente-instalaciones/:id/evidencias/upload`, `POST /cliente-instalaciones/:instalacionId/pppoe/activar`

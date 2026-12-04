@@ -22,3 +22,18 @@ export const ESTADO_COBRANZA: Record<EstadoCobranza, AppStatusStyle> = {
   ATRASADO: { label: 'Atrasado', tone: 'warning' },
   MOROSO: { label: 'Moroso', tone: 'danger' },
 };
+
+/** Estado de la cuenta PPPoE. Texto abierto: un estado nuevo del servidor se muestra tal cual. */
+export const ESTADO_PPPOE: Record<string, AppStatusStyle> = {
+  PENDIENTE_CREACION: { label: 'Por crear', tone: 'warning' },
+  EN_INSTALACION: { label: 'En instalación', tone: 'info' },
+  PENDIENTE_ACTIVACION: { label: 'Por activar', tone: 'warning' },
+  EN_ACTIVACION: { label: 'Activando', tone: 'info' },
+  ACTIVA: { label: 'Activa', tone: 'success' },
+  EN_SUSPENSION: { label: 'Suspendiendo', tone: 'warning' },
+  SUSPENDIDA: { label: 'Suspendida', tone: 'danger' },
+  EN_DESINSTALACION: { label: 'Desinstalando', tone: 'warning' },
+  ELIMINADA: { label: 'Eliminada', tone: 'neutral' },
+  CANCELADA: { label: 'Cancelada', tone: 'neutral' },
+  ERROR: { label: 'Con error', tone: 'danger' },
+};

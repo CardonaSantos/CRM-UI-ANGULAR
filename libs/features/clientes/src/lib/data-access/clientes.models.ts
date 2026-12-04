@@ -26,18 +26,6 @@ export const MODO_CORTE: Record<ModoCorte, AppStatusStyle> = {
   AUTOMATICO: { label: 'Automático', tone: 'danger' },
 };
 
-/** Estado de la cuenta PPPoE tal como lo guarda el servidor. */
-export const ESTADO_PPPOE: Record<string, AppStatusStyle> = {
-  PENDIENTE_CREACION: { label: 'Por crear', tone: 'warning' },
-  EN_INSTALACION: { label: 'En instalación', tone: 'info' },
-  PENDIENTE_ACTIVACION: { label: 'Por activar', tone: 'warning' },
-  EN_ACTIVACION: { label: 'Activando', tone: 'info' },
-  ACTIVA: { label: 'Activa', tone: 'success' },
-  EN_SUSPENSION: { label: 'Suspendiendo', tone: 'warning' },
-  SUSPENDIDA: { label: 'Suspendida', tone: 'danger' },
-  EN_DESINSTALACION: { label: 'Desinstalando', tone: 'warning' },
-};
-
 export const CUENTA_PPPOE = ['CON_CUENTA', 'SIN_CUENTA'] as const;
 export type CuentaPppoe = (typeof CUENTA_PPPOE)[number];
 

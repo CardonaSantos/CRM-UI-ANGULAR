@@ -29,3 +29,12 @@ export interface ServicioOpcion extends Referencia {
   precio: number;
   estado: 'ACTIVO' | 'INACTIVO';
 }
+
+/** Perfil activo de un router para un plan: sin él no se puede preparar la cuenta PPPoE. */
+export interface HomologacionOpcion {
+  id: number;
+  codigoPerfil: string;
+  mikrotikRouterId: number;
+  servicioInternetId: number;
+  mikrotikRouter: Referencia;
+}

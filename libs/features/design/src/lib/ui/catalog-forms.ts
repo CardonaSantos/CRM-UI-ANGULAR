@@ -8,6 +8,7 @@ import {
   AppDatePicker,
   AppDateRange,
   type AppDateRangeValue,
+  AppDatetimePicker,
   AppField,
   AppFileUpload,
   AppFormActions,
@@ -41,6 +42,7 @@ interface FormDemo {
   tipo: string | null;
   monto: number | null;
   fechaInstalacion: Date | null;
+  visita: Date | null;
   periodo: AppDateRangeValue;
   mesFacturacion: Date | null;
   notas: string;
@@ -51,7 +53,7 @@ interface FormDemo {
 
 const EMPTY: FormDemo = {
   nombre: '', correo: '', telefono: '', sector: null, plan: null, servicios: [], tipo: null, monto: null,
-  fechaInstalacion: null, periodo: null, mesFacturacion: null, notas: '', activo: true, acepta: false, adjuntos: [],
+  fechaInstalacion: null, visita: null, periodo: null, mesFacturacion: null, notas: '', activo: true, acepta: false, adjuntos: [],
 };
 
 /** Catálogo: todos los controles con Signal Forms, validación y `app-form-actions`. */
@@ -59,7 +61,7 @@ const EMPTY: FormDemo = {
   selector: 'nv-catalog-forms',
   imports: [
     FormField, AppCode, AppSection, AppStack, AppGrid, AppField, AppInput, AppTextarea, AppSelect, AppCombobox,
-    AppComboboxMulti, AppSignaturePad, AppPrintSheet, AppCheckbox, AppSwitch, AppRadioGroup, AppDatePicker, AppDateRange, AppMonthPicker,
+    AppComboboxMulti, AppSignaturePad, AppPrintSheet, AppCheckbox, AppSwitch, AppRadioGroup, AppDatePicker, AppDateRange, AppDatetimePicker, AppMonthPicker,
     AppSearchInput, AppMoneyInput, AppPhoneInput, AppFileUpload, AppImageUpload, AppFormActions,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,7 +1,7 @@
 import { type SchemaPath, type SchemaPathTree, maxLength, required, validate } from '@angular/forms/signals';
 import { fromDayString, toDayString } from '@nova/shared/util';
 import type { ClienteBody, ClienteCambios, ClienteEdicion, ContactoDatos, EstadoCliente } from '../data-access/clientes.models';
-import { coordenadasTexto, leerCoordenadas } from './coordenadas';
+import { coordenadasTexto, leerCoordenadas } from '@nova/shared/util';
 
 /** Los campos del cliente en el formulario. Los contactos adicionales van aparte: tienen su propio ciclo. */
 export interface ClienteFormValue {

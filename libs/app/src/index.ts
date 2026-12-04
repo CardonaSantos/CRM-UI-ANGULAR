@@ -59,6 +59,7 @@ export * from './lib/form/app-combobox';
 export * from './lib/form/app-checkbox';
 export * from './lib/form/app-radio-group';
 export * from './lib/form/app-date-picker';
+export * from './lib/form/app-datetime-picker';
 export * from './lib/form/app-special-inputs';
 export * from './lib/form/app-file-upload';
 export * from './lib/form/app-image-upload';

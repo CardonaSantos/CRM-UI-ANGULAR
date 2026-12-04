@@ -26,7 +26,7 @@ Código: `src/modules/cliente-instalacion/presentation/http/cliente-instalacion.
     - `coordenadas?`: `string` — transforma, IsString, MaxLength(100)
     - `costos?`: `{ costoInstalacion?: number; costoMateriales?: number; costoManoObra?: number; costoOtros?: number; montoCobradoCliente?: number; saldoPendiente?: number; notas?: string }` — ValidateNested
     - `tecnicos?`: `({ tecnicoId: number; rol?: 'RESPONSABLE' | 'APOYO' | 'SUPERVISOR' | 'COBRADOR' | 'OTRO'; esResponsable?: boolean; observaciones?: null | string })[]` — IsArray, ArrayMaxSize(20), ArrayUnique((tecnico: AsignarTecnicoInstalacionDto) => tecnico.tecnicoId), ValidateNested
-- Responde: `{ instalacion: { id: null | number }; detalle: { cliente: { id: number; nombre: string; apellidos: null | string; telefono: null | string; dpi: null | string; direccion: null | string }; cuentaPppoe: { id: number }; servicioInternet: null | { id: number; nombre: string; velocidad: null | string; precio: null | string | number }; participantes: { asesor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; creadoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; completadoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean } }; tecnicos: ({ id: number; instalacionId: number; tecnicoId: null | number; rol: 'RESPONSABLE' | 'APOYO' | 'SUPERVISOR' | 'COBRADOR' | 'OTRO'; esResponsable: boolean; tiempoMinutos: null | number; observaciones: null | string; tecnicoNombreSnapshot: null | string; tecnico: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; creadoEn: ISO; actualizadoEn: ISO })[]; evidencias: ({ id: number; instalacionId: number; mediaId: number; tipo: 'ANTES' | 'DESPUES' | 'EQUIPO' | 'ROUTER' | 'ONU' | 'ANTENA' | 'CABLEADO' | 'UBICACION' | 'FIRMA' | 'BOLETA' | 'RECIBO' | 'DOCUMENTO' | 'OTRO'; descripcion: null | string; orden: number; creadoEn: ISO; media: { id: number; cdnUrl: null | string; key: string; mimeType: null | string; extension: null | string; tamanioBytes: null | string; subidoPor: null | {…} } })[]; conteos: { tecnicos: number; evidencias: number; equipos: number }; ticket: null | { id: number; titulo: null | string; estado: string; priori…`
+- Responde: `{ instalacion: { id: null | number }; detalle: { cliente: { id: number; nombre: string; apellidos: null | string; telefono: null | string; dpi: null | string; direccion: null | string }; cuentaPppoe: null | { id: number }; acceso: null | { accesoInternetId: number; tecnologia: string; metodoAutenticacion: string; estado: string }; acciones: { editar: { habilitada: boolean; motivo: null | string }; reprogramar: { habilitada: boolean; motivo: null | string }; completar: { habilitada: boolean; motivo: null | string }; cancelar: { habilitada: boolean; motivo: null | string }; subirEvidencia: { habilitada: boolean; motivo: null | string }; revelarCredenciales: { habilitada: boolean; motivo: null | string }; reintentarPrealta: { habilitada: boolean; motivo: null | string } }; servicioInternet: null | { id: number; nombre: string; velocidad: null | string; precio: null | string | number }; participantes: { asesor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; creadoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; completadoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean } }; tecnicos: ({ id: number; instalacionId: number; tecnicoId: null | number; rol: 'RESPONSABLE' | 'APOYO' | 'SUPERVISOR' | 'COBRADOR' | 'OTRO'; esResponsable: boolean; tiempoMinutos: null | number; observaciones: null | string; tecnicoNombreSnapshot: null | string; tecnico: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; creadoEn: ISO; actualizadoEn: ISO })[]; evidencias: ({ id: …`
 
 ### POST /cliente-instalaciones/:instalacionId/accesos/:accesoInternetId/prealta-pppoe/reintentar
 
@@ -39,7 +39,7 @@ Código: `src/modules/cliente-instalacion/presentation/http/cliente-instalacion.
 
 ### POST /cliente-instalaciones/:instalacionId/credenciales-pppoe/revelar
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA, ROLES_TECNICO
 - Código: HttpStatus.OK
 - Ruta `instalacionId`: `number`
 - Responde: `{ instalacionId: number; credenciales: ({ cuentaPppoeId: number; accesoInternetId: number; perfilHomologacionId: number; mikrotikRouterId: number; servicioInternetId: number; codigoPerfil: string; usuario: string; contrasena: string; estadoCuenta: 'PENDIENTE_CREACION' | 'EN_INSTALACION' | 'PENDIENTE_ACTIVACION' | 'EN_ACTIVACION' | 'ACTIVA' | 'EN_SUSPENSION' | 'SUSPENDIDA' | 'EN_DESINSTALACION' | 'ELIMINADA' | 'CANCELADA' | 'ERROR'; generadoEn: string })[] }`
@@ -53,6 +53,7 @@ Código: `src/modules/cliente-instalacion/presentation/http/cliente-instalacion.
     - `limit?`: `number` — IsInt, Min(1), transforma
     - `search?`: `string` — IsString
     - `clienteId?`: `number` — IsInt, Min(1), transforma
+    - `tecnicoId?`: `number` — IsInt, Min(1), transforma
     - `servicioInternetId?`: `number` — IsInt, Min(1), transforma
     - `ticketId?`: `number` — IsInt, Min(1), transforma
     - `asesorId?`: `number` — IsInt, Min(1), transforma
@@ -65,6 +66,25 @@ Código: `src/modules/cliente-instalacion/presentation/http/cliente-instalacion.
     - `fechaFinalizacionDesde?`: `string` — IsDateString
     - `fechaFinalizacionHasta?`: `string` — IsDateString
 - Responde: `{ data: ({ cliente: { id: number; nombre: string; apellidos: null | string; telefono: null | string; dpi: null | string; direccion: null | string }; servicioInternet: null | { id: number; nombre: string; velocidad: null | string; precio: null | number }; tecnicoResponsable: null | { asignacionId: number; tecnicoId: null | number; nombre: string; avatarUrl: null | string }; asesor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; conteos: { tecnicos: number; evidencias: number; equipos: number }; id: null | number; empresaId: number; clienteId: number; servicioInternetId: null | number; ticketId: null | number; asesorId: null | number; creadoPorId: null | number; completadoPorId: null | number; tipo: 'NUEVA' | 'REINSTALACION' | 'TRASLADO' | 'CAMBIO_EQUIPO' | 'MIGRACION_PLAN' | 'MIGRACION_TECNOLOGIA' | 'OTRO'; estado: 'PROGRAMADA' | 'EN_PROCESO' | 'COMPLETADA' | 'CANCELADA' | 'FALLIDA' | 'REPROGRAMADA'; fechaProgramada: null | ISO; fechaInicio: null | ISO; fechaFinalizacion: null | ISO; fechaCancelacion: null | ISO; fechaActivacionServicio: null | ISO; motivo: null | string; descripcion: null | string; observaciones: null | string; resultado: null | string; ubicacion: { direccion: null | string; referencia: null | string; latitud: null | number; longitud: null | number }; costos: { costoInstalacion: number; costoMateriales: number; costoManoObra: number; costoOtros: number; montoCobradoCliente: number; notas: null | string }; creadoEn: null | ISO; actualizadoEn: null | ISO })[]; meta: { total: number; page: number; limit: number; totalPages: number } }`
+
+### GET /cliente-instalaciones/contadores
+
+- Acceso: cualquier sesión
+- Query `ContarClienteInstalacionesQueryDto`:
+    - `search?`: `string` — IsString
+    - `asesorId?`: `number` — IsInt, Min(1), transforma
+    - `servicioInternetId?`: `number` — IsInt, Min(1), transforma
+    - `clienteId?`: `number` — IsInt, Min(1), transforma
+    - `creadoPorId?`: `number` — IsInt, Min(1), transforma
+    - `tecnicoId?`: `number` — IsInt, Min(1), transforma
+    - `ticketId?`: `number` — IsInt, Min(1), transforma
+    - `tipo?`: `'NUEVA' | 'REINSTALACION' | 'TRASLADO' | 'CAMBIO_EQUIPO' | 'MIGRACION_PLAN' | 'MIGRACION_TECNOLOGIA' | 'OTRO'` — IsEnum(TipoInstalacionCliente)
+    - `completadoPorId?`: `number` — IsInt, Min(1), transforma
+    - `fechaProgramadaDesde?`: `string` — IsDateString
+    - `fechaProgramadaHasta?`: `string` — IsDateString
+    - `fechaFinalizacionDesde?`: `string` — IsDateString
+    - `fechaFinalizacionHasta?`: `string` — IsDateString
+- Responde: `{ porEstado: { PROGRAMADA: number; EN_PROCESO: number; COMPLETADA: number; CANCELADA: number; FALLIDA: number; REPROGRAMADA: number }; total: number }`
 
 ### GET /cliente-instalaciones/mis-asignadas
 
@@ -88,7 +108,7 @@ Código: `src/modules/cliente-instalacion/presentation/http/cliente-instalacion.
 
 - Acceso: cualquier sesión
 - Ruta `id`: `number`
-- Responde: `{ cliente: { id: number; nombre: string; apellidos: null | string; telefono: null | string; dpi: null | string; direccion: null | string }; cuentaPppoe: { id: number }; servicioInternet: null | { id: number; nombre: string; velocidad: null | string; precio: null | string | number }; participantes: { asesor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; creadoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; completadoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean } }; tecnicos: ({ id: number; instalacionId: number; tecnicoId: null | number; rol: 'RESPONSABLE' | 'APOYO' | 'SUPERVISOR' | 'COBRADOR' | 'OTRO'; esResponsable: boolean; tiempoMinutos: null | number; observaciones: null | string; tecnicoNombreSnapshot: null | string; tecnico: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; creadoEn: ISO; actualizadoEn: ISO })[]; evidencias: ({ id: number; instalacionId: number; mediaId: number; tipo: 'ANTES' | 'DESPUES' | 'EQUIPO' | 'ROUTER' | 'ONU' | 'ANTENA' | 'CABLEADO' | 'UBICACION' | 'FIRMA' | 'BOLETA' | 'RECIBO' | 'DOCUMENTO' | 'OTRO'; descripcion: null | string; orden: number; creadoEn: ISO; media: { id: number; cdnUrl: null | string; key: string; mimeType: null | string; extension: null | string; tamanioBytes: null | string; subidoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean } } })[]; conteos: { tecnicos: number; evidencias: number; equipos: number }; tic…`
+- Responde: `{ cliente: { id: number; nombre: string; apellidos: null | string; telefono: null | string; dpi: null | string; direccion: null | string }; cuentaPppoe: null | { id: number }; acceso: null | { accesoInternetId: number; tecnologia: string; metodoAutenticacion: string; estado: string }; acciones: { editar: { habilitada: boolean; motivo: null | string }; reprogramar: { habilitada: boolean; motivo: null | string }; completar: { habilitada: boolean; motivo: null | string }; cancelar: { habilitada: boolean; motivo: null | string }; subirEvidencia: { habilitada: boolean; motivo: null | string }; revelarCredenciales: { habilitada: boolean; motivo: null | string }; reintentarPrealta: { habilitada: boolean; motivo: null | string } }; servicioInternet: null | { id: number; nombre: string; velocidad: null | string; precio: null | string | number }; participantes: { asesor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; creadoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; completadoPor: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean } }; tecnicos: ({ id: number; instalacionId: number; tecnicoId: null | number; rol: 'RESPONSABLE' | 'APOYO' | 'SUPERVISOR' | 'COBRADOR' | 'OTRO'; esResponsable: boolean; tiempoMinutos: null | number; observaciones: null | string; tecnicoNombreSnapshot: null | string; tecnico: null | { id: number; nombre: string; correo: null | string; telefono: null | string; avatarUrl: null | string; activo: boolean }; creadoEn: ISO; actualizadoEn: ISO })[]; evidencias: ({ id: number; instalacionId: number; mediaId: number;…`
 
 ### PATCH /cliente-instalaciones/:id
 
@@ -160,7 +180,7 @@ Código: `src/modules/cliente-instalacion/presentation/http/cliente-instalacion.
 
 ### POST /cliente-instalaciones/:id/evidencias/upload
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA, ROLES_TECNICO
 - Multipart: `FileInterceptor('file')`
 - Ruta `id`: `number`
 - Archivo `file`: `unknown`

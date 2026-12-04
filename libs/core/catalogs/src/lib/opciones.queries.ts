@@ -12,6 +12,7 @@ export const opcionesKeys = {
   usuarios: () => [...opcionesKeys.all, 'usuarios'] as const,
   routers: () => [...opcionesKeys.all, 'routers'] as const,
   clientes: () => [...opcionesKeys.all, 'clientes'] as const,
+  homologaciones: () => [...opcionesKeys.all, 'homologaciones'] as const,
 };
 
 /** Cambian poco: cinco minutos sin volver a pedirlos. */
@@ -79,6 +80,15 @@ export function injectRoutersOpciones() {
   return injectQuery(() => ({
     queryKey: opcionesKeys.routers(),
     queryFn: () => lastValueFrom(api.routers()),
+    staleTime: VIGENCIA,
+  }));
+}
+
+export function injectHomologacionesOpciones() {
+  const api = inject(OpcionesApi);
+  return injectQuery(() => ({
+    queryKey: opcionesKeys.homologaciones(),
+    queryFn: () => lastValueFrom(api.homologaciones()),
     staleTime: VIGENCIA,
   }));
 }

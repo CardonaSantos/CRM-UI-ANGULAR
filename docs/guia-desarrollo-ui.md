@@ -115,7 +115,7 @@ Ojo: en `VALIDACION`, muchos mensajes por campo llegan **en inglés** (los de cl
 
 | # | Qué | Lo pide | Dependencia nueva |
 |---|---|---|---|
-| K10 | `app-datetime-picker` | instalaciones, desinstalaciones | no |
+| K10 ✅ 4-dic | `app-datetime-picker` | instalaciones, desinstalaciones | no |
 | K11 | Galería con miniaturas y visor; vista previa en `app-file-upload` | clientes, tickets, evidencias | no |
 | K12 | Paginación o "cargar más" fuera de tablas | actividad de ticket, notificaciones | no |
 | K13 | Campo secreto (revelar y copiar) | credenciales PPPoE y Wi-Fi | no |

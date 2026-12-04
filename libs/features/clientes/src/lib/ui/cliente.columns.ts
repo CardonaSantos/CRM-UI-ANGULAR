@@ -1,10 +1,10 @@
+import { ESTADO_PPPOE } from '@nova/core/catalogs';
 import { type AppMenuItem, actionsColumn, appColumns, dateColumn, moneyColumn, numberColumn, statusColumn } from '@nova/app';
 import {
   CLASIFICACION_CREDITO,
   type Cliente,
   ESTADO_CLIENTE,
   ESTADO_COBRANZA,
-  ESTADO_PPPOE,
   MODO_CORTE,
 } from '../data-access/clientes.models';
 

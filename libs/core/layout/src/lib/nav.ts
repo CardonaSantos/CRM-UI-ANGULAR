@@ -41,7 +41,7 @@ export const NAV: NavItem[] = [
     icon: 'lucideClipboardList',
     children: [
       { label: 'Instalaciones registradas', path: '/instalaciones', permission: P.INSTALACIONES_VER },
-      { label: 'Instalaciones asignadas', path: '/instalaciones/tecnico', permission: P.INSTALACIONES_TECNICO_VER },
+      { label: 'Instalaciones asignadas', path: '/instalaciones/tecnico', permission: P.INSTALACIONES_TECNICO_VER, hiddenWith: P.INSTALACIONES_VER },
     ],
   },
   {

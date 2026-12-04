@@ -52,6 +52,9 @@
       "@nova/features/cobranza": [
         "./libs/features/cobranza/src/index.ts"
       ],
+      "@nova/features/instalaciones": [
+        "./libs/features/instalaciones/src/index.ts"
+      ],
       "@nova/features/rutas-cobro": [
         "./libs/features/rutas-cobro/src/index.ts"
       ],

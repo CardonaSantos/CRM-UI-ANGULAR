@@ -27,6 +27,9 @@
           <app-field label="Fecha de instalación" for="fd-fecha" [field]="f.fechaInstalacion">
             <app-date-picker inputId="fd-fecha" [formField]="f.fechaInstalacion" />
           </app-field>
+          <app-field label="Visita (app-datetime-picker)" for="fd-visita" [field]="f.visita">
+            <app-datetime-picker inputId="fd-visita" [formField]="f.visita" />
+          </app-field>
           <app-field label="Periodo (app-date-range)" for="fd-periodo" [field]="f.periodo">
             <app-date-range inputId="fd-periodo" [formField]="f.periodo" />
           </app-field>

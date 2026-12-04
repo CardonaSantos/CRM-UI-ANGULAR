@@ -1,6 +1,6 @@
 import type { ClienteEdicion } from '../data-access/clientes.models';
 import { CLIENTE_VACIO, clienteBody, clienteCambios, clienteValue } from './cliente-form';
-import { coordenadasTexto, leerCoordenadas } from './coordenadas';
+import { coordenadasTexto, leerCoordenadas } from '@nova/shared/util';
 
 const EDICION: ClienteEdicion = {
   id: 7,

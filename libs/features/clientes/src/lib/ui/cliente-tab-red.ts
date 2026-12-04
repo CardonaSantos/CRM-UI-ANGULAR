@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { provideIcons } from '@ng-icons/core';
 import { lucideWifi } from '@ng-icons/lucide';
 import { AppEmptyState, AppKeyValue, type AppKeyValueItem, AppSecretValue, AppSection, AppStack } from '@nova/app';
-import { type ClienteFicha, ESTADO_PPPOE, estiloDe } from '../data-access/clientes.models';
+import { ESTADO_PPPOE } from '@nova/core/catalogs';
+import { type ClienteFicha, estiloDe } from '../data-access/clientes.models';
 
 /**
  * Pestaña «Red»: solo lo que el cliente tiene. La IP se ve pero no se cambia aquí (el acceso lo gestiona PPPoE,
