@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { AppPrintSheet, formatDate, formatDateTime, formatMoney } from '@nova/app';
 import type { FacturaImpresion } from '../data-access/facturacion.models';
 import { nombreCliente, periodoTexto } from './factura-detalle-datos';
-import { metodoTexto, totalPagado } from './impresion-datos';
+import { conceptoRecibo, metodoTexto, pagadaDeUna, totalPagado } from './impresion-datos';
 
 /** El recibo para la impresora térmica de 80 mm: una columna y poco texto. */
 @Component({
@@ -40,10 +40,10 @@ import { metodoTexto, totalPagado } from './impresion-datos';
         <p class="wrap-break-word uppercase">{{ cliente() }}</p>
       </div>
 
-      @if (f.detalleFactura) {
+      @if (concepto(); as texto) {
         <div class="border-b border-dashed border-current pb-2">
           <p>CONCEPTO:</p>
-          <p class="wrap-break-word whitespace-pre-line">{{ f.detalleFactura }}</p>
+          <p class="wrap-break-word whitespace-pre-line">{{ texto }}</p>
         </div>
       }
 
@@ -64,11 +64,15 @@ import { metodoTexto, totalPagado } from './impresion-datos';
         }
       </div>
 
-      <div class="border-t-2 border-dashed border-current pt-2 text-right tabular-nums">
-        <p>Monto: {{ dinero(f.montoPago) }}</p>
-        <p class="text-sm font-bold">PAGADO: {{ dinero(pagado()) }}</p>
-        <p>Saldo: {{ dinero(f.saldoPendiente) }}</p>
-      </div>
+      @if (completa()) {
+        <p class="border-t-2 border-dashed border-current pt-2 text-center text-sm font-bold">PAGADO COMPLETO</p>
+      } @else {
+        <div class="border-t-2 border-dashed border-current pt-2 text-right tabular-nums">
+          <p>Monto: {{ dinero(f.montoPago) }}</p>
+          <p class="text-sm font-bold">PAGADO: {{ dinero(pagado()) }}</p>
+          <p>Saldo: {{ dinero(f.saldoPendiente) }}</p>
+        </div>
+      }
 
       @if (f.pagos.length) {
         <p class="pt-2 text-center">*** GRACIAS POR SU PAGO ***</p>
@@ -86,4 +90,6 @@ export class FacturaTicket {
   protected readonly cliente = computed(() => nombreCliente(this.factura().cliente));
   protected readonly periodo = computed(() => periodoTexto(this.factura().periodo));
   protected readonly pagado = computed(() => totalPagado(this.factura()));
+  protected readonly completa = computed(() => pagadaDeUna(this.factura()));
+  protected readonly concepto = computed(() => conceptoRecibo(this.factura()));
 }

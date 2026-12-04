@@ -50,7 +50,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 13 | Cobranza | ✅ 13a y 13b aprobadas (4-dic); falta probar contra el servidor real | `cobranza` | `cobranza` | — |
 | 14 | Instalaciones | ✅ 4-dic | `instalaciones` | `cliente-instalacion` | K10, K13 |
 | 15 | Desinstalaciones | ✅ 4-dic | `desinstalaciones` | `cliente-desinstalacion` | K10 |
-| 16 | PPPoE | ⬜ | `pppoe` | `pppoe-*` | K13 |
+| 16 | PPPoE | ⏳ 16a en curso | `pppoe` | `pppoe-*` | K13 |
 | 17 | Routers MikroTik | ⬜ | `routers` | `src/mikro-tik` | K13 |
 | 18 | Plantillas de contrato | ⬜ | `contratos` | `contrato-cliente` | K18 |
 | 19 | WhatsApp: campañas y plantillas | ⬜ | `whatsapp` | `mensajeria-cliente` | — |
@@ -490,6 +490,28 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 ## 16. PPPoE
 
 **Toca routers reales.** `/pppoe/cuentas`, `/pppoe/operaciones`, `/pppoe/homologaciones`, `/pppoe/auditoria`.
+
+### Estado (4-dic)
+
+| Entrega | Contenido | Estado |
+|---|---|---|
+| **16a** | `/pppoe/homologaciones` (alta y código de perfil en diálogo, activar y desactivar) y `/pppoe/auditoria` | en curso |
+| **16b** | `/pppoe/cuentas` y `/pppoe/cuentas/:id`: resumen, conexión, operaciones, historial, revelar contraseña; enlace desde la ficha | pendiente |
+| **16c** | suspender, reactivar, dar de baja, reintentar, recuperar; `/pppoe/operaciones` y detalle con pasos; cancelar | pendiente |
+| **16d** | alta manual (prealta → provisionar) y adopción (verificar → adoptar) | pendiente |
+
+- No se construye «autorizar»: ningún flujo actual deja operaciones esperando autorización.
+- Permisos (dueño, 4-dic): PPPoE lo administran `SUPER_ADMIN`, `ADMIN` y `COORDINADOR_OPERACIONES`, que pueden hacer todo con la cuenta.
+
+### Experiencia (pedido del dueño: apartado muy usado)
+
+- Activar, suspender y reactivar se hacen cómodos desde el teléfono: acción principal visible en el detalle, no escondida en «⋯».
+- El router tarda: botón con `[loading]` hasta la respuesta; no se muestra un error antes de tiempo ni se invita a repetir mientras la operación sigue en curso.
+- El resultado se lee de la respuesta (`estadoOperacion`, `errorMensaje`): una operación fallida o parcial se queda escrita en la pantalla, no solo en un aviso emergente.
+- Probar a 360 px y escritorio. Solo datos simulados: nunca contra un router real.
+
+### Rutas
+
 - `GET /pppoe-cuentas`, `GET /pppoe-cuentas/:cuentaPppoeId`, `POST /pppoe-cuentas/:cuentaPppoeId/revelar-credenciales`
 - `POST /pppoe-cuentas/prealta`, `POST /pppoe-cuentas/:cuentaPppoeId/provisionar`, `POST /pppoe-cuentas/:cuentaPppoeId/suspender`, `POST /pppoe-cuentas/:cuentaPppoeId/reactivar`, `POST /pppoe-cuentas/:cuentaPppoeId/dar-de-baja`
 - `POST /pppoe-cuentas/adopcion/verificar`, `POST /pppoe-cuentas/adopcion`

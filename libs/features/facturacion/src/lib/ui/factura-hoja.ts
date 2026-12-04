@@ -3,7 +3,7 @@ import { AppPrintSheet, formatDate, formatDateTime, formatMoney } from '@nova/ap
 import { ESTADO_FACTURA } from '@nova/core/facturacion';
 import type { FacturaImpresion } from '../data-access/facturacion.models';
 import { nombreCliente, periodoTexto } from './factura-detalle-datos';
-import { contactoEmpresa, metodoTexto, totalPagado } from './impresion-datos';
+import { contactoEmpresa, metodoTexto, pagadaDeUna, totalPagado } from './impresion-datos';
 
 /** La factura en hoja carta o A4. */
 @Component({
@@ -70,11 +70,15 @@ import { contactoEmpresa, metodoTexto, totalPagado } from './impresion-datos';
         }
       </section>
 
-      <dl class="ms-auto flex w-full max-w-xs break-inside-avoid flex-col gap-1 tabular-nums">
-        <div class="flex justify-between"><dt class="opacity-70">Monto</dt><dd>{{ dinero(f.montoPago) }}</dd></div>
-        <div class="flex justify-between"><dt class="opacity-70">Pagado</dt><dd>{{ dinero(pagado()) }}</dd></div>
-        <div class="flex justify-between border-t border-current pt-1 text-base font-bold"><dt>Saldo</dt><dd>{{ dinero(f.saldoPendiente) }}</dd></div>
-      </dl>
+      @if (completa()) {
+        <p class="ms-auto w-full max-w-xs break-inside-avoid border-t border-current pt-1 text-right text-base font-bold">Pagado completo</p>
+      } @else {
+        <dl class="ms-auto flex w-full max-w-xs break-inside-avoid flex-col gap-1 tabular-nums">
+          <div class="flex justify-between"><dt class="opacity-70">Monto</dt><dd>{{ dinero(f.montoPago) }}</dd></div>
+          <div class="flex justify-between"><dt class="opacity-70">Pagado</dt><dd>{{ dinero(pagado()) }}</dd></div>
+          <div class="flex justify-between border-t border-current pt-1 text-base font-bold"><dt>Saldo</dt><dd>{{ dinero(f.saldoPendiente) }}</dd></div>
+        </dl>
+      }
 
       <footer class="border-t border-current/20 pt-3 text-center text-xs opacity-70">
         @if (f.empresa.telefono) {
@@ -98,4 +102,5 @@ export class FacturaHoja {
   protected readonly periodo = computed(() => periodoTexto(this.factura().periodo));
   protected readonly estado = computed(() => ESTADO_FACTURA[this.factura().estadoFacturaInternet].label);
   protected readonly pagado = computed(() => totalPagado(this.factura()));
+  protected readonly completa = computed(() => pagadaDeUna(this.factura()));
 }
