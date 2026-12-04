@@ -5,6 +5,7 @@ import { lucideExternalLink, lucideNavigation, lucidePhone } from '@ng-icons/luc
 import { AppButton, AppGallery, AppInline, AppKeyValue, type AppKeyValueItem, AppMap, AppSection } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import type { ClienteDetalleTicket } from '@nova/core/tickets';
+import { comoLlegarUrl, telefonoUrl } from '@nova/shared/util';
 
 /** A quién se atiende: cómo llamarle, cómo llegar y las fotos de su casa o equipos. */
 @Component({
@@ -60,11 +61,11 @@ export class TicketCliente {
   );
   protected readonly rutaUrl = computed(() => {
     const u = this.cliente().ubicacion;
-    return u ? `https://www.google.com/maps/dir/?api=1&destination=${u.latitud},${u.longitud}` : null;
+    return u ? comoLlegarUrl(u) : null;
   });
 
   protected llamar(telefono: string): void {
-    window.open(`tel:${telefono.replace(/[^\d+]/g, '')}`, '_self');
+    window.open(telefonoUrl(telefono), '_self');
   }
 
   protected abrir(url: string): void {

@@ -1,29 +1,10 @@
+import { ESTADOS_CLIENTE, ESTADOS_COBRANZA, ESTADO_CLIENTE, ESTADO_COBRANZA, type EstadoCliente, type EstadoCobranza } from '@nova/core/catalogs';
 import type { EstadoFactura } from '@nova/core/facturacion';
 import type { AppStatusStyle } from '@nova/app';
 import type { ListQuery, Referencia } from '@nova/shared/models';
 
-/** Estado operativo del cliente: lo definen PPPoE, las desinstalaciones y el ajuste manual. */
-export const ESTADOS_CLIENTE = ['ACTIVO', 'SUSPENDIDO', 'DESINSTALADO', 'PENDIENTE_ACTIVO', 'EN_INSTALACION'] as const;
-export type EstadoCliente = (typeof ESTADOS_CLIENTE)[number];
-
-/** Cobranza: la calcula el servidor a partir de las facturas. */
-export const ESTADOS_COBRANZA = ['AL_DIA', 'PAGO_PENDIENTE', 'ATRASADO', 'MOROSO'] as const;
-export type EstadoCobranza = (typeof ESTADOS_COBRANZA)[number];
-
-export const ESTADO_CLIENTE: Record<EstadoCliente, AppStatusStyle> = {
-  ACTIVO: { label: 'Activo', tone: 'success' },
-  SUSPENDIDO: { label: 'Suspendido', tone: 'danger' },
-  DESINSTALADO: { label: 'Desinstalado', tone: 'neutral' },
-  PENDIENTE_ACTIVO: { label: 'Pendiente de activar', tone: 'warning' },
-  EN_INSTALACION: { label: 'En instalación', tone: 'info' },
-};
-
-export const ESTADO_COBRANZA: Record<EstadoCobranza, AppStatusStyle> = {
-  AL_DIA: { label: 'Al día', tone: 'success' },
-  PAGO_PENDIENTE: { label: 'Pago pendiente', tone: 'warning' },
-  ATRASADO: { label: 'Atrasado', tone: 'warning' },
-  MOROSO: { label: 'Moroso', tone: 'danger' },
-};
+// Los comparten clientes y rutas de cobro: viven en el catálogo.
+export { ESTADOS_CLIENTE, ESTADOS_COBRANZA, ESTADO_CLIENTE, ESTADO_COBRANZA, type EstadoCliente, type EstadoCobranza };
 
 export const CLASIFICACIONES_CREDITO = ['CONFIABLE', 'RIESGO_MEDIO', 'RIESGO_ALTO', 'NO_APROBABLE'] as const;
 export type ClasificacionCredito = (typeof CLASIFICACIONES_CREDITO)[number];

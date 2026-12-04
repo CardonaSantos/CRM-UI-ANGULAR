@@ -39,7 +39,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [pppoe-perfil-homologacion](pppoe-perfil-homologacion.md) — 7 rutas
 - [real-time-location](real-time-location.md) — 9 rutas
 - [reports](reports.md) — 1 rutas
-- [ruta-cobro](ruta-cobro.md) — 9 rutas
+- [ruta-cobro](ruta-cobro.md) — 11 rutas
 - [servicio](servicio.md) — 15 rutas
 - [tareas-programadas](tareas-programadas.md) — 3 rutas
 - [ticket-soporte](ticket-soporte.md) — 27 rutas

@@ -1,5 +1,5 @@
-import { maxLength, required, validate, type SchemaPathTree } from '@angular/forms/signals';
-import type { MetodoCobro } from '@nova/core/facturacion';
+import { required, type SchemaPathTree } from '@angular/forms/signals';
+import { type MetodoCobro, reglasDeCobro } from '@nova/core/facturacion';
 import { toDayString } from '@nova/shared/util';
 import type { PagoNuevo } from '../data-access/facturacion.models';
 
@@ -21,15 +21,7 @@ export const pagoInicial = (saldo: number, hoy = new Date()): PagoValor => ({
 export const instanteDelDia = (dia: Date): string => new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), 12).toISOString();
 
 export const pagoReglas = (saldo: () => number) => (p: SchemaPathTree<PagoValor>) => {
-  validate(p.montoPagado, ({ value }) => {
-    const monto = value();
-    if (monto === null || monto <= 0) return { kind: 'monto', message: 'Escribe cuánto se pagó' };
-    return monto > saldo() ? { kind: 'saldo', message: 'No puede superar el saldo pendiente' } : null;
-  });
-  validate(p.numeroBoleta, ({ value, valueOf }) =>
-    valueOf(p.metodoPago) === 'DEPOSITO' && !value().trim() ? { kind: 'boleta', message: 'El depósito necesita número de boleta' } : null,
-  );
-  maxLength(p.numeroBoleta, 100, { message: 'Máximo 100 caracteres' });
+  reglasDeCobro(p, saldo);
   required(p.fecha, { message: 'Elige la fecha del pago' });
 };
 

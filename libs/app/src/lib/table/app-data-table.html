@@ -22,7 +22,7 @@
   </div>
 }
 
-@if (selectedCount()) {
+@if (bulkBar() && selectedCount()) {
   <app-table-bulk-actions [count]="selectedCount()" [actions]="bulkViews()" (clear)="clearSelection()" />
 }
 
@@ -55,6 +55,7 @@
         <app-table-cards
           [rows]="anyRows()"
           [selectable]="selectable()"
+          [rowLabel]="$any(rowLabel())"
           [clickable]="clickableRows()"
           [ariaLabel]="ariaLabel()"
           [templateFor]="templateFn"
@@ -117,7 +118,7 @@
                 >
                   @if (selectable()) {
                     <td [class]="densityClass().cell" (click)="$event.stopPropagation()">
-                      <app-checkbox ariaLabel="Seleccionar fila" [checked]="row.getIsSelected()" (checkedChange)="row.toggleSelected($event)" />
+                      <app-checkbox [ariaLabel]="rowLabel() ? 'Seleccionar ' + rowLabel()!(row.original) : 'Seleccionar fila'" [checked]="row.getIsSelected()" (checkedChange)="row.toggleSelected($event)" />
                     </td>
                   }
                   @for (cell of row.getVisibleCells(); track cell.id) {

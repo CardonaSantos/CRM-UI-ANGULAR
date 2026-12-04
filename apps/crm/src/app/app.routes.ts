@@ -46,6 +46,12 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('@nova/features/servicios').then((m) => m.SERVICIOS_ROUTES),
       },
       {
+        path: 'rutas-cobro',
+        canMatch: [permissionGuard],
+        data: { permission: P.RUTAS_COBRO_VER },
+        loadChildren: () => import('@nova/features/rutas-cobro').then((m) => m.RUTAS_COBRO_ROUTES),
+      },
+      {
         path: 'facturas',
         canMatch: [permissionGuard],
         data: { permission: P.PAGOS_GESTIONAR },

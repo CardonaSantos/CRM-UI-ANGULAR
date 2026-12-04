@@ -46,7 +46,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 9 | Tickets | ✅ 9a, 9b y 9c aprobadas (3-dic) | `tickets` | `ticket-soporte*` | K11, K12, K14 |
 | 10 | Metas y métricas de soporte | ✅ 10a y 10b aprobadas (3-dic); falta probar contra el servidor real | `soporte-metas` | `ticket-soporte-metrica` | — |
 | 11 | Facturación | ✅ 11a, 11b, ajustes de la lista y 11c aprobadas (3-dic); falta probar contra el servidor real | `facturacion` | `facturacion` | K17 |
-| 12 | Rutas de cobro | ⬜ | `rutas-cobro` | `ruta-cobro` | — |
+| 12 | Rutas de cobro | ✅ 4-dic aprobado | `rutas-cobro` | `ruta-cobro` | — |
 | 13 | Cobranza | ⬜ | `cobranza` | `cobranza` | — |
 | 14 | Instalaciones | ⬜ | `instalaciones` | `cliente-instalacion` | K10, K13 |
 | 15 | Desinstalaciones | ⬜ | `desinstalaciones` | `cliente-desinstalacion` | K10 |
@@ -365,6 +365,34 @@ Hallazgos del servidor:
 ## 12. Rutas de cobro
 
 `/rutas-cobro`, `/rutas-cobro/asignadas` (móvil).
+
+### Plan aprobado el 3-dic (revisado sobre `203d197`)
+
+| Entrega (pausa entre cada una) | Contenido |
+|---|---|
+| **12a** | `/rutas-cobro`: vistas Abiertas, Cerradas y Todas, búsqueda, cobrador, orden y totales; `/rutas-cobro/:id`: totales, clientes con su deuda, cerrar, reabrir y Excel |
+| **12b** | `/rutas-cobro/nuevo` y `/:id/editar`: elegir clientes (búsqueda, zonas, sectores, estado, cobranza, orden por saldo), selección que se conserva entre páginas y «agregar todos»; eliminar |
+| **12c** | `/rutas-cobro/asignadas` y `/asignadas/:id` (teléfono): llamar, cómo llegar, cobrar en drawer y comprobante de 80 mm (reutiliza 11c) |
+
+Decidido (3-dic):
+- Servidor: solo se le quita al técnico crear, editar, cerrar, eliminar y exportar; lo demás queda igual.
+- Servidor: `cobradoEnRuta` por cliente, totales por pestaña, foto del cobrador y pagos de cada ruta.
+- En el cobro, junto a «Cómo llegar», las fotos del cliente; sin firmas ni documentos. Sin mapa por ahora.
+- Pocos tests.
+
+Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el monto no pasa del saldo; `DEPOSITO` exige boleta y no se repite; lo que no llega en el `PATCH` no cambia; eliminar es borrado lógico; `ruta-cobro:cambiada` solo llega a oficina; no hay orden manual de clientes. Las firmas de instalación se guardan como `CLIENTE_GENERAL` e `IMAGEN`: solo las distingue el tipo de evidencia (`FIRMA`).
+
+- [x] 12a (3-dic, aprobada el 4-dic): `libs/features/rutas-cobro`; lista con vistas y totales, cobrador, Excel, cerrar, reabrir y eliminar; detalle con clientes (cobrado en la ruta) y pagos por días con total por método.
+- [x] Servidor `ruta-cobro #3–#6` (3-dic, autorizado): `67c7500` en las dos ramas, sin migración.
+- [x] 12b (3-dic, aprobada el 4-dic): `/rutas-cobro/nuevo` y `/:id/editar` con un mismo armado (`ui/ruta-editor.ts`): datos arriba, clientes debajo, y lo elegido con total y botón a la derecha (abajo en el teléfono). La selección sobrevive a páginas y filtros; «Agregar los N» confirma si pasan de 100; en la edición se ve qué es nuevo, qué se quitó y quién ya pagó. Sin cambios de servidor.
+- Kit: `app-data-table` suma `[bulkBar]` y `[rowLabel]`. Las etiquetas de estado y cobranza del cliente pasaron a `@nova/core/catalogs`.
+- [x] 12c (4-dic, aprobada el 4-dic): `/rutas-cobro/asignadas` y `/asignadas/:id`, primero para el teléfono. Vistas Faltan, Cobrados y Todos; la búsqueda mira toda la ruta; llamar (cliente o referencia), cómo llegar y fotos; cobrar en drawer (propone la factura más vieja y su saldo) y comprobante de 80 mm, también desde lo ya cobrado (`GET :id/pagos`). Si el cobro falla sin respuesta clara, se avisa que revise el saldo antes de repetir. Sin cambios de servidor (`67c7500`).
+- Compartido: reglas del cobro en `@nova/core/facturacion` y enlaces de llamada y mapa en `@nova/shared/util`.
+- [ ] Probar contra el servidor real.
+- La ficha del cliente todavía muestra en «Archivos» las firmas de instalación (no se tocó).
+
+### Rutas
+
 - `GET /ruta-cobro`, `POST /ruta-cobro`, `GET /ruta-cobro/:rutaId`, `PATCH /ruta-cobro/:rutaId`, `PATCH /ruta-cobro/:rutaId/cerrar`, `DELETE /ruta-cobro/:rutaId`, `GET /ruta-cobro/:rutaId/excel`
 - `GET /ruta-cobro/rutas-cobros-asignadas`, `GET /ruta-cobro/get-one-ruta-cobro/:rutaId`, `POST /facturacion/create-new-payment-for-ruta`, `GET /internet-customer/get-customers-ruta`
 

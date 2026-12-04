@@ -1,4 +1,4 @@
-import type { EstadoFactura, MetodoCobro } from '@nova/core/facturacion';
+import type { EstadoFactura, PagoBase } from '@nova/core/facturacion';
 import type { ListQuery, Paginated, Referencia } from '@nova/shared/models';
 
 /** Una fila de `GET /facturacion/facturacion-to-table`. */
@@ -147,13 +147,7 @@ export interface FacturaCambios {
 }
 
 /** `POST /facturacion/create-new-payment`. */
-export interface PagoNuevo {
-  facturaInternetId: number;
-  clienteId: number;
-  montoPagado: number;
-  metodoPago: MetodoCobro;
-  /** Obligatorio en depósito. */
-  numeroBoleta?: string;
+export interface PagoNuevo extends PagoBase {
   /** ISO 8601 con hora; sin enviarla es ahora. */
   fechaPago?: string;
 }

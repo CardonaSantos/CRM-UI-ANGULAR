@@ -80,6 +80,10 @@ export class AppDataTable<T extends RowData> {
   readonly selectable = input(false);
   readonly rowSelection = model<RowSelectionState>({});
   readonly bulkActions = input<readonly AppBulkAction<T>[]>([]);
+  /** `false` si la página ya muestra lo elegido: la barra no aparece ni mueve las filas. */
+  readonly bulkBar = input(true);
+  /** Nombre de la fila para la casilla (lectores de pantalla). */
+  readonly rowLabel = input<(row: T) => string>();
 
   // Presentación
   readonly density = input<AppTableDensity>();

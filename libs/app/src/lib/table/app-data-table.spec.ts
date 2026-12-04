@@ -44,6 +44,8 @@ const COLUMNS = [
       [searchable]="true"
       [selectable]="true"
       [bulkActions]="bulk"
+      [bulkBar]="barra()"
+      [rowLabel]="nombre"
       emptyTitle="Nada por aquí"
     >
       <ng-template appCell="nombre" let-row><strong class="nombre">{{ row.nombre }}</strong></ng-template>
@@ -53,6 +55,8 @@ const COLUMNS = [
 class Host {
   data = signal<Fila[]>(FILAS);
   loading = signal(false);
+  barra = signal(true);
+  nombre = (f: Fila) => f.nombre;
   columns = COLUMNS;
   rowId = (f: Fila) => String(f.id);
   selected: Fila[] = [];
@@ -133,6 +137,17 @@ describe('app-data-table', () => {
     const suspender = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Suspender') as HTMLButtonElement;
     suspender.click();
     expect(fixture.componentInstance.selected.map((f) => f.id)).toEqual([1, 2]);
+  });
+
+  it('sin barra de selección, y cada casilla dice de quién es', async () => {
+    const { fixture, el } = setup();
+    fixture.componentInstance.barra.set(false);
+    await fixture.whenStable();
+    const casilla = el.querySelector('tbody [role="checkbox"]') as HTMLElement;
+    expect(casilla.getAttribute('aria-label')).toBe('Seleccionar Zoila Méndez');
+    casilla.click();
+    await fixture.whenStable();
+    expect(el.textContent).not.toContain('1 seleccionado');
   });
 
   it('muestra skeleton al cargar y el estado vacío sin datos', async () => {

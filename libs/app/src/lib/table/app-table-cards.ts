@@ -28,7 +28,7 @@ type AnyRow = Row<AppTableFeatures, any>;
         >
           <div class="flex items-start gap-3">
             @if (selectable()) {
-              <app-checkbox ariaLabel="Seleccionar fila" [checked]="row.getIsSelected()" (checkedChange)="row.toggleSelected($event)" />
+              <app-checkbox [ariaLabel]="rowLabel() ? 'Seleccionar ' + rowLabel()!(row.original) : 'Seleccionar fila'" [checked]="row.getIsSelected()" (checkedChange)="row.toggleSelected($event)" />
             }
             <div
               class="flex min-w-0 flex-1 flex-col gap-0.5 font-medium"
@@ -70,6 +70,7 @@ type AnyRow = Row<AppTableFeatures, any>;
 export class AppTableCards {
   readonly rows = input.required<readonly AnyRow[]>();
   readonly selectable = input(false);
+  readonly rowLabel = input<(row: unknown) => string>();
   /** El título de la card abre el detalle. */
   readonly clickable = input(false);
   readonly ariaLabel = input<string>();
