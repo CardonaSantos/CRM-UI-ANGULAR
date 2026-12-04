@@ -35,6 +35,8 @@ const PPPOE_OFICINA_PERMISSIONS: readonly CrmPermission[] = [
 
 const ADMIN_PERMISSIONS: readonly CrmPermission[] = [
   CRM_PERMISSION.DASHBOARD_VER,
+  // Solo super admin, admin y coordinador (4-dic).
+  CRM_PERMISSION.COBRANZA_VER,
 
   CRM_PERMISSION.CLIENTES_VER,
   CRM_PERMISSION.CLIENTES_CREAR,

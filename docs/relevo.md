@@ -1,13 +1,13 @@
 # CRM NOVA UI — Relevo entre chats
 
 > Dónde va el trabajo y cómo se trabaja. **Léelo al empezar un chat y actualízalo al cerrar cada módulo o antes de cambiar de chat.**
-> Última actualización: 3-dic-2026.
+> Última actualización: 4-dic-2026.
 
 ## Mensaje para abrir el siguiente chat
 
 ```
 Lee docs/relevo.md (en especial §2) y las guías que indica. Los módulos 1 a 12 están aprobados y
-comiteados. Sigue el módulo 13 (Cobranza, checklist §13). Primero git fetch en
+comiteados. El módulo 13 (Cobranza) está aprobado y sin comitear; su servidor (`cobranza #5–#7`) ya está subido (`a9b68e3`). Sigue el módulo 14 (Instalaciones): plan presentado el 4-dic, espera visto bueno. Primero git fetch en
 ../SERVER_CRM_NOVA (solo lectura).
 Commits y push solo cuando yo lo pida; en el servidor nada a main y solo con mi autorización por
 cada cambio, mostrando el diff antes.

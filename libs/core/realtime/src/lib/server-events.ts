@@ -3,6 +3,10 @@
  * que la UI ya escucha; cada módulo agrega los suyos con los mismos nombres.
  */
 export interface ServerEvents {
+  /** Solo super admin, admin y coordinador. */
+  'cobranza:caso-cambiado': { casoId: number; clienteId: number };
+  /** Solo super admin, admin y coordinador. */
+  'cobranza:lote-cambiado': { loteId: number };
   /** Para oficina. */
   'facturacion:cambiada': Record<string, never>;
   /** Para oficina. */

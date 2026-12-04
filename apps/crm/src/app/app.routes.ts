@@ -52,6 +52,12 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('@nova/features/rutas-cobro').then((m) => m.RUTAS_COBRO_ROUTES),
       },
       {
+        path: 'cobranza',
+        canMatch: [permissionGuard],
+        data: { permission: P.COBRANZA_VER },
+        loadChildren: () => import('@nova/features/cobranza').then((m) => m.COBRANZA_ROUTES),
+      },
+      {
         path: 'facturas',
         canMatch: [permissionGuard],
         data: { permission: P.PAGOS_GESTIONAR },

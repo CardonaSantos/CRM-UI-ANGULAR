@@ -57,6 +57,9 @@ export const CRM_PERMISSION = {
   RUTAS_COBRO_VER: 'rutas-cobro.ver',
   RUTAS_ASIGNADAS_VER: 'rutas-asignadas.ver',
 
+  /** Casos y lotes de corte por mora: verlos y operarlos. */
+  COBRANZA_VER: 'cobranza.ver',
+
   // Red
   OPTICO_VER: 'optico.ver',
 

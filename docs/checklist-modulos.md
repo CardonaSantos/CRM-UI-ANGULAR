@@ -47,7 +47,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 10 | Metas y métricas de soporte | ✅ 10a y 10b aprobadas (3-dic); falta probar contra el servidor real | `soporte-metas` | `ticket-soporte-metrica` | — |
 | 11 | Facturación | ✅ 11a, 11b, ajustes de la lista y 11c aprobadas (3-dic); falta probar contra el servidor real | `facturacion` | `facturacion` | K17 |
 | 12 | Rutas de cobro | ✅ 4-dic aprobado | `rutas-cobro` | `ruta-cobro` | — |
-| 13 | Cobranza | ⬜ | `cobranza` | `cobranza` | — |
+| 13 | Cobranza | ✅ 13a y 13b aprobadas (4-dic), sin comitear; falta probar contra el servidor real | `cobranza` | `cobranza` | — |
 | 14 | Instalaciones | ⬜ | `instalaciones` | `cliente-instalacion` | K10, K13 |
 | 15 | Desinstalaciones | ⬜ | `desinstalaciones` | `cliente-desinstalacion` | K10 |
 | 16 | PPPoE | ⬜ | `pppoe` | `pppoe-*` | K13 |
@@ -397,6 +397,21 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 - `GET /ruta-cobro/rutas-cobros-asignadas`, `GET /ruta-cobro/get-one-ruta-cobro/:rutaId`, `POST /facturacion/create-new-payment-for-ruta`, `GET /internet-customer/get-customers-ruta`
 
 ## 13. Cobranza
+
+### Estado (4-dic)
+
+| Entrega | Contenido | Estado |
+|---|---|---|
+| **13a** | `/cobranza`: etapas con conteo, lo vencido por etapa, zona, solo lista, fechas, búsqueda y orden; `/cobranza/casos/:id`: datos, lotes en que estuvo y cancelar con motivo. Permiso `cobranza.ver` y menú | aprobada (4-dic) |
+| **13b** | `?tab=lotes` y `/cobranza/lotes/:id`: conteo por estado, aviso si el corte está apagado, clientes del lote, bitácora, cancelar, excluir (motivo), aprobar y reintentar (contraseña) | aprobada (4-dic) |
+
+- Decidido por el dueño (4-dic): ver y operar Cobranza, incluidos aprobar y reintentar, **solo `SUPER_ADMIN`, `ADMIN` y `COORDINADOR_OPERACIONES`**.
+- Servidor: `cobranza #5` (roles), `#6` (nombres junto a los ids) y `#7` (contadores, monto por lote, corte encendido). Comiteados y subidos el 4-dic a `refactorizaciones-hexagonales` y `checkpoints-refactorizaciones` (`a9b68e3`).
+- Aprobar no corta al momento: lo hace el repaso (10:00–18:00) y solo con `COBRANZA_CORTE_ACTIVO=true`.
+- La lista de lotes no admite búsqueda (se ignora): no enviarla.
+- «Excluir del corte» desde la ficha del cliente sigue abierto a todos menos el técnico (no se pidió cambiarlo).
+
+### Rutas
 
 `/cobranza?tab=casos|lotes`. Pantalla nueva: falta permiso y entrada en el menú.
 - `GET /cobranza/casos-mora`, `GET /cobranza/casos-mora/:id`, `POST /cobranza/casos-mora/:id/cancelar`

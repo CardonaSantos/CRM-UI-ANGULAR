@@ -72,6 +72,7 @@ export const NAV: NavItem[] = [
     ],
   },
   { label: 'Facturas', icon: 'lucideReceipt', path: '/facturas', permission: P.PAGOS_GESTIONAR },
+  { label: 'Cobranza', icon: 'lucideHandCoins', path: '/cobranza', permission: P.COBRANZA_VER },
   { label: 'Facturación por zona', icon: 'lucideMapPinned', path: '/facturacion-zona', permission: P.FACTURACION_ZONA_VER },
   { label: 'Sectores', icon: 'lucideMapPin', path: '/sectores', permission: P.SECTORES_VER },
   {
