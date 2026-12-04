@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { FormField, form, maxLength, required, submit, validate } from '@angular/forms/signals';
 import { AppConfirm, AppDrawer, AppField, AppFileUpload, AppFormActions, AppInput, AppSelect, AppToast, serverFieldErrors } from '@nova/app';
-import { TIPOS_EVIDENCIA, TIPO_EVIDENCIA, type TipoEvidencia } from '../data-access/instalaciones.models';
-import { injectSubirEvidencia } from '../data-access/instalaciones.queries';
+import { type NuevaEvidencia, TIPOS_EVIDENCIA, TIPO_EVIDENCIA, type TipoEvidencia } from './operacion.models';
 
 interface EvidenciaValue {
   archivos: File[];
@@ -14,7 +13,7 @@ const VACIO: EvidenciaValue = { archivos: [], tipo: null, descripcion: '' };
 
 /** Una foto o documento por vez, con qué muestra. */
 @Component({
-  selector: 'nv-evidencia-subida',
+  selector: 'app-evidencia-subida',
   imports: [AppDrawer, AppField, AppFileUpload, AppSelect, AppInput, AppFormActions, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -29,18 +28,17 @@ const VACIO: EvidenciaValue = { archivos: [], tipo: null, descripcion: '' };
         <app-field label="Descripción" for="evidencia-descripcion" hint="Opcional" [field]="f.descripcion">
           <app-input inputId="evidencia-descripcion" [formField]="f.descripcion" />
         </app-field>
-        <app-form-actions submitLabel="Subir evidencia" [loading]="subir.isPending()" (cancelled)="drawer.requestClose()" />
+        <app-form-actions submitLabel="Subir evidencia" [loading]="f().submitting()" (cancelled)="drawer.requestClose()" />
       </form>
     </app-drawer>
   `,
 })
 export class EvidenciaSubida {
   readonly open = model(false);
-  readonly instalacionId = input.required<number>();
+  readonly subir = input.required<(evidencia: NuevaEvidencia) => Promise<unknown>>();
 
   private readonly confirm = inject(AppConfirm);
   private readonly toast = inject(AppToast);
-  protected readonly subir = injectSubirEvidencia();
   protected readonly tipos = TIPOS_EVIDENCIA.map((t) => ({ value: t, label: TIPO_EVIDENCIA[t] }));
 
   private readonly model = signal<EvidenciaValue>(VACIO);
@@ -64,7 +62,7 @@ export class EvidenciaSubida {
       const confirmado = await this.confirm.ask({ title: `¿Subir «${archivos[0].name}»?`, description: 'Las evidencias no se pueden quitar.', confirmLabel: 'Subir evidencia' });
       if (!confirmado) return undefined;
       try {
-        await this.subir.mutateAsync({ id: this.instalacionId(), evidencia: { archivo: archivos[0], tipo, descripcion: descripcion.trim() || undefined } });
+        await this.subir()({ archivo: archivos[0], tipo, descripcion: descripcion.trim() || undefined });
       } catch (error) {
         return serverFieldErrors(this.f, error);
       }

@@ -1,5 +1,6 @@
+import type { Accion, RolTecnico, TipoEvidencia } from '@nova/core/operaciones';
 import type { ListQuery, Paginated } from '@nova/shared/models';
-import type { AccionesInstalacion, Accion, EstadoInstalacion, RolTecnico, TipoEvidencia, TipoInstalacion } from './instalaciones.models';
+import type { AccionesInstalacion, EstadoInstalacion, TipoInstalacion } from './instalaciones.models';
 
 export interface UbicacionInstalacion {
   direccion: string | null;

@@ -1,9 +1,10 @@
 import { inject } from '@angular/core';
 import { CLIENTES_KEY } from '@nova/core/facturacion';
+import type { NuevaEvidencia } from '@nova/core/operaciones';
 import { QueryClient, injectMutation, injectQuery, keepPreviousData } from '@tanstack/angular-query';
 import { lastValueFrom } from 'rxjs';
 import type { CambiosInstalacion, NuevaInstalacion } from './alta.models';
-import { InstalacionesApi, type NuevaEvidencia } from './instalaciones.api';
+import { InstalacionesApi } from './instalaciones.api';
 import type { Cierre, InstalacionesFiltros, InstalacionesQuery, Reprogramacion } from './instalaciones.models';
 import type { AsignadasQuery } from './tecnico.models';
 

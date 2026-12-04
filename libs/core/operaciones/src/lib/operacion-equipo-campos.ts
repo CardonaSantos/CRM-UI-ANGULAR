@@ -3,26 +3,26 @@ import { type FieldTree, FormField } from '@angular/forms/signals';
 import { AppCombobox, AppComboboxMulti, AppField, AppGrid } from '@nova/app';
 import { RolUsuario } from '@nova/core/auth';
 import { injectUsuariosOpciones } from '@nova/core/catalogs';
-import type { InstalacionFormValue } from './instalacion-form';
 
 /** Un responsable y los apoyos que hagan falta. */
 @Component({
-  selector: 'nv-instalacion-equipo-campos',
+  selector: 'app-operacion-equipo-campos',
   imports: [AppGrid, AppField, AppCombobox, AppComboboxMulti, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-grid [cols]="{ base: 1, md: 2 }">
-      <app-field label="Técnico responsable" for="instalacion-responsable" [field]="f().responsableId">
-        <app-combobox inputId="instalacion-responsable" placeholder="Sin asignar" [options]="tecnicos()" [loading]="usuarios.isLoading()" [formField]="f().responsableId" />
+      <app-field label="Técnico responsable" for="operacion-responsable" [field]="responsable()">
+        <app-combobox inputId="operacion-responsable" placeholder="Sin asignar" [options]="tecnicos()" [loading]="usuarios.isLoading()" [formField]="responsable()" />
       </app-field>
-      <app-field label="Apoyo" for="instalacion-apoyo" [field]="f().apoyoIds">
-        <app-combobox-multi inputId="instalacion-apoyo" placeholder="Agregar técnicos…" [options]="apoyos()" [formField]="f().apoyoIds" />
+      <app-field label="Apoyo" for="operacion-apoyo" [field]="apoyos()">
+        <app-combobox-multi inputId="operacion-apoyo" placeholder="Agregar técnicos…" [options]="candidatos()" [formField]="apoyos()" />
       </app-field>
     </app-grid>
   `,
 })
-export class InstalacionEquipoCampos {
-  readonly f = input.required<FieldTree<InstalacionFormValue>>();
+export class OperacionEquipoCampos {
+  readonly responsable = input.required<FieldTree<number | null>>();
+  readonly apoyos = input.required<FieldTree<number[]>>();
   /** Ya asignados: se muestran aunque no estén en el catálogo. */
   readonly asignados = input<readonly { value: number; label: string }[]>([]);
 
@@ -31,5 +31,5 @@ export class InstalacionEquipoCampos {
     const catalogo = (this.usuarios.data() ?? []).filter((u) => u.rol === RolUsuario.TECNICO).map((u) => ({ value: u.id, label: u.nombre }));
     return [...catalogo, ...this.asignados().filter((a) => !catalogo.some((c) => c.value === a.value))];
   });
-  protected readonly apoyos = computed(() => this.tecnicos().filter((t) => t.value !== this.f().responsableId().value()));
+  protected readonly candidatos = computed(() => this.tecnicos().filter((t) => t.value !== this.responsable()().value()));
 }

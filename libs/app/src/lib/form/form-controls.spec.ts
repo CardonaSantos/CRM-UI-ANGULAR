@@ -69,6 +69,18 @@ describe('controles de formulario del kit', () => {
     expect(input.value).toBe('1,250.46');
   });
 
+  it('app-money-input no reformatea mientras se escribe tecla por tecla', async () => {
+    const fixture = TestBed.createComponent(FormHost);
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector('#m') as HTMLInputElement;
+    for (const tecla of ['1', '2', '5']) {
+      type(input, input.value + tecla);
+      await fixture.whenStable();
+    }
+    expect(fixture.componentInstance.model().monto).toBe(125);
+    expect(input.value).toBe('125');
+  });
+
   it('app-phone-input guarda solo 8 dígitos y muestra 5555-1234', async () => {
     const fixture = TestBed.createComponent(FormHost);
     await fixture.whenStable();

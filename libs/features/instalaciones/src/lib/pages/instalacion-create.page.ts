@@ -3,11 +3,11 @@ import { form, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppConfirm, AppFormActions, AppNavigationHistory, AppPage, AppSection, AppStack, AppToast, confirmCreate, injectUnsavedChanges, serverFieldErrors } from '@nova/app';
 import { injectClientesOpciones } from '@nova/core/catalogs';
+import { OperacionEquipoCampos } from '@nova/core/operaciones';
 import { injectCrearInstalacion } from '../data-access/instalaciones.queries';
 import { InstalacionClienteCampos } from '../ui/instalacion-cliente-campos';
 import { InstalacionConexionCampos } from '../ui/instalacion-conexion-campos';
 import { InstalacionCostosCampos } from '../ui/instalacion-costos-campos';
-import { InstalacionEquipoCampos } from '../ui/instalacion-equipo-campos';
 import { INSTALACION_VACIA, type InstalacionFormValue, instalacionNueva, instalacionRules, preparaCuenta } from '../ui/instalacion-form';
 import { InstalacionVisitaCampos } from '../ui/instalacion-visita-campos';
 
@@ -16,7 +16,7 @@ const LISTA = '/instalaciones';
 /** Alta de una instalación. Desde la ficha llega con el cliente elegido (`?clienteId=`). */
 @Component({
   selector: 'nv-instalacion-create-page',
-  imports: [AppPage, AppStack, AppSection, AppFormActions, InstalacionClienteCampos, InstalacionConexionCampos, InstalacionVisitaCampos, InstalacionEquipoCampos, InstalacionCostosCampos],
+  imports: [AppPage, AppStack, AppSection, AppFormActions, InstalacionClienteCampos, InstalacionConexionCampos, InstalacionVisitaCampos, OperacionEquipoCampos, InstalacionCostosCampos],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page title="Nueva instalación" [backLink]="lista" [breadcrumbs]="migas">
@@ -32,7 +32,7 @@ const LISTA = '/instalaciones';
             <nv-instalacion-visita-campos [f]="f" [conFecha]="true" />
           </app-section>
           <app-section title="4. Técnicos">
-            <nv-instalacion-equipo-campos [f]="f" />
+            <app-operacion-equipo-campos [responsable]="f.responsableId" [apoyos]="f.apoyoIds" />
           </app-section>
           <app-section title="5. Costos y cobro">
             <nv-instalacion-costos-campos [f]="f" />

@@ -52,6 +52,9 @@
       "@nova/features/cobranza": [
         "./libs/features/cobranza/src/index.ts"
       ],
+      "@nova/features/desinstalaciones": [
+        "./libs/features/desinstalaciones/src/index.ts"
+      ],
       "@nova/features/instalaciones": [
         "./libs/features/instalaciones/src/index.ts"
       ],
@@ -63,6 +66,9 @@
       ],
       "@nova/core/tickets": [
         "./libs/core/tickets/src/index.ts"
+      ],
+      "@nova/core/operaciones": [
+        "./libs/core/operaciones/src/index.ts"
       ],
       "@nova/core/catalogs": [
         "./libs/core/catalogs/src/index.ts"

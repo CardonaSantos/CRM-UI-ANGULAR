@@ -1,4 +1,5 @@
-import { type RegistroPppoe, TIPO_OPERACION } from '../data-access/auditoria.models';
+import { TIPO_OPERACION } from '@nova/core/operaciones';
+import type { RegistroPppoe } from '../data-access/auditoria.models';
 
 export function queDe(r: RegistroPppoe): string {
   if (r.tipoRegistro === 'AUDITORIA') return r.auditoria.descripcion;

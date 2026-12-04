@@ -1,5 +1,5 @@
 import type { AppKeyValueItem } from '@nova/app';
-import type { Evidencia } from '../data-access/instalaciones.models';
+import type { Evidencia } from '@nova/core/operaciones';
 import type { AccesoTecnico, EvidenciaTecnica, InstalacionTecnica } from '../data-access/tecnico.models';
 
 const conValor = (items: AppKeyValueItem[]) => items.filter((i) => i.value !== null && i.value !== undefined && i.value !== '');
@@ -55,7 +55,7 @@ export function evidenciasDe(evidencias: readonly EvidenciaTecnica[]): Evidencia
     descripcion,
     orden,
     creadoEn,
-    media: { id: mediaId, cdnUrl: url, key: '', mimeType, subidoPor: null },
+    media: { id: mediaId, cdnUrl: url, mimeType },
   }));
 }
 

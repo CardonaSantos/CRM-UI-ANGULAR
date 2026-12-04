@@ -1,5 +1,5 @@
 import type { AppKeyValueItem, AppSegmentOption } from '@nova/app';
-import { ESTADOS_INSTALACION, ESTADO_INSTALACION, type EstadoInstalacion, type Instalacion, type InstalacionDetalle, type InstalacionesContadores, type TecnicoAsignado, TIPO_INSTALACION } from '../data-access/instalaciones.models';
+import { ESTADOS_INSTALACION, ESTADO_INSTALACION, type EstadoInstalacion, type Instalacion, type InstalacionDetalle, type InstalacionesContadores, TIPO_INSTALACION } from '../data-access/instalaciones.models';
 
 export type VistaInstalaciones = 'todas' | EstadoInstalacion;
 
@@ -8,14 +8,6 @@ export function vistas(contadores: InstalacionesContadores | undefined): AppSegm
     { value: 'todas', label: 'Todas', badge: contadores?.total },
     ...ESTADOS_INSTALACION.map((estado) => ({ value: estado, label: ESTADO_INSTALACION[estado].label ?? estado, badge: contadores?.porEstado[estado] })),
   ];
-}
-
-export function nombreCliente(c: { nombre: string; apellidos: string | null }): string {
-  return [c.nombre, c.apellidos].filter(Boolean).join(' ');
-}
-
-export function nombreTecnico(t: TecnicoAsignado): string {
-  return t.tecnico?.nombre ?? t.tecnicoNombreSnapshot ?? 'Usuario eliminado';
 }
 
 export function totalCostos(i: Instalacion): number {

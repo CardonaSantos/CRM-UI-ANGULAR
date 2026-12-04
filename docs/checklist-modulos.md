@@ -49,7 +49,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 12 | Rutas de cobro | ✅ 4-dic aprobado | `rutas-cobro` | `ruta-cobro` | — |
 | 13 | Cobranza | ✅ 13a y 13b aprobadas (4-dic); falta probar contra el servidor real | `cobranza` | `cobranza` | — |
 | 14 | Instalaciones | ✅ 4-dic | `instalaciones` | `cliente-instalacion` | K10, K13 |
-| 15 | Desinstalaciones | ⬜ | `desinstalaciones` | `cliente-desinstalacion` | K10 |
+| 15 | Desinstalaciones | ✅ 4-dic | `desinstalaciones` | `cliente-desinstalacion` | K10 |
 | 16 | PPPoE | ⬜ | `pppoe` | `pppoe-*` | K13 |
 | 17 | Routers MikroTik | ⬜ | `routers` | `src/mikro-tik` | K13 |
 | 18 | Plantillas de contrato | ⬜ | `contratos` | `contrato-cliente` | K18 |
@@ -456,6 +456,32 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 
 ## 15. Desinstalaciones
 
+**Toca routers reales** (aprobar corta el servicio).
+
+### Estado (4-dic)
+
+| Entrega | Contenido | Estado |
+|---|---|---|
+| **15a** | `/desinstalaciones`: estados con conteo, motivo, tipo, fechas programadas y búsqueda; `/desinstalaciones/:id`: aviso de lo que falta y pestañas trabajo, técnicos, costos, evidencias, autorización e historial PPPoE; reprogramar, completar, marcar fallida, cancelar y subir evidencia | aprobada |
+| **15b** | `/desinstalaciones/nueva` (también desde la ficha, `?clienteId=`): cliente, servicio, tipo, motivo, fecha, equipo, observaciones y técnicos; `/desinstalaciones/:id/editar`: datos, técnicos y costos, cada sección según `acciones` | aprobada |
+| **15c** | pedir autorización, bandeja `/desinstalaciones/autorizaciones`, aprobar (contraseña y comentario en un diálogo) y rechazar (motivo), desde el detalle y la bandeja | aprobada |
+
+- Aprobar corta el servicio. Con equipo por retirar queda **en proceso** hasta completarla indicando si se recuperó; el cliente deja de facturarse desde el corte.
+- Un acceso sin PPPoE se da de baja sin tocar el router (el servidor antes no dejaba aprobarlo).
+- Botones desde `acciones` del detalle. Sin vista de técnico: el servidor no lista sus asignadas.
+- Piezas comunes con Instalaciones en `libs/core/operaciones` (etiquetas, técnicos, evidencias).
+- Servidor (`cliente-desinstalacion #4`): filtros por día de Guatemala, `contadores`, `acciones` y `bajaConfirmada`, aprobar con equipo, completar validado, sin cancelar ni fallar tras el corte. Subido (`be4a9cc`) a las dos ramas autorizadas.
+- El alta no pide ticket ni ubicación. El servidor registra el saldo del cliente en 0 (no lo calcula): la UI solo lo muestra si tiene valor y no lo edita.
+- No hay ruta para modificar un técnico: cambiar su papel lo quita y lo vuelve a asignar.
+- `autorizaciones/pendientes` devolvía todas las solicitudes; desde `cliente-desinstalacion #5` (`1cf5060`) devuelve solo las pendientes de desinstalaciones programadas.
+- Si falla la aprobación por algo distinto de la contraseña, el diálogo se cierra y se muestra cómo quedó (puede quedar en proceso sin baja confirmada).
+- Selector de técnicos compartido con Instalaciones (`app-operacion-equipo-campos`).
+- Corregido en el kit: `app-money-input` reformateaba en cada tecla («125» quedaba en Q 1.00). Afectaba a los costos de Instalaciones ya comiteados.
+- Probada solo con una API simulada.
+
+### Rutas
+
+- `GET /cliente-desinstalaciones/contadores`
 - `GET /cliente-desinstalaciones`, `POST /cliente-desinstalaciones`, `GET /cliente-desinstalaciones/contexto-creacion/:clienteId`, `GET /cliente-desinstalaciones/:id`, `PATCH /cliente-desinstalaciones/:id`
 - `PATCH /cliente-desinstalaciones/:id/reprogramar`, `PATCH /cliente-desinstalaciones/:id/costos`, `PATCH /cliente-desinstalaciones/:id/iniciar`, `PATCH /cliente-desinstalaciones/:id/completar`, `PATCH /cliente-desinstalaciones/:id/cancelar`, `PATCH /cliente-desinstalaciones/:id/fallar`
 - `POST /cliente-desinstalaciones/:id/evidencias/upload`, `POST /cliente-desinstalaciones/:id/tecnicos`, `GET /cliente-desinstalaciones/:id/tecnicos`, `DELETE /cliente-desinstalaciones/:id/tecnicos/:tecnicoOperacionId`

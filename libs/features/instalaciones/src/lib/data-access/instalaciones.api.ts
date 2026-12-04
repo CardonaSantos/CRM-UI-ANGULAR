@@ -1,18 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL, passwordConfirmation } from '@nova/core/http';
+import { type NuevaEvidencia, formularioEvidencia } from '@nova/core/operaciones';
 import { toHttpParams } from '@nova/shared/util';
 import type { CambiosInstalacion, InstalacionCreada, NuevaInstalacion, Prealta } from './alta.models';
 import type { HistorialPppoe } from './auditoria.models';
 import type { CredencialesInstalacion, CuentaDelCliente, CuentaPppoe } from './pppoe.models';
 import type { AsignadasPagina, AsignadasQuery, InstalacionTecnica } from './tecnico.models';
-import type { Cierre, InstalacionDetalle, InstalacionesContadores, InstalacionesFiltros, InstalacionesPagina, InstalacionesQuery, Reprogramacion, TipoEvidencia } from './instalaciones.models';
-
-export interface NuevaEvidencia {
-  archivo: File;
-  tipo: TipoEvidencia;
-  descripcion?: string;
-}
+import type { Cierre, InstalacionDetalle, InstalacionesContadores, InstalacionesFiltros, InstalacionesPagina, InstalacionesQuery, Reprogramacion } from './instalaciones.models';
 
 @Injectable({ providedIn: 'root' })
 export class InstalacionesApi {
@@ -89,12 +84,8 @@ export class InstalacionesApi {
     return this.http.post<unknown>(`${this.url}/cancelar/${id}`, { motivo });
   }
 
-  subirEvidencia(id: number, { archivo, tipo, descripcion }: NuevaEvidencia) {
-    const form = new FormData();
-    form.append('file', archivo);
-    form.append('tipo', tipo);
-    if (descripcion) form.append('descripcion', descripcion);
-    return this.http.post<unknown>(`${this.url}/${id}/evidencias/upload`, form);
+  subirEvidencia(id: number, evidencia: NuevaEvidencia) {
+    return this.http.post<unknown>(`${this.url}/${id}/evidencias/upload`, formularioEvidencia(evidencia));
   }
 
   historialPppoe(id: number, pagina: { page: number; limit: number }) {

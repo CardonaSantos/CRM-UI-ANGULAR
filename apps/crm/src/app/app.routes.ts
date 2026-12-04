@@ -51,6 +51,13 @@ export const appRoutes: Route[] = [
         data: { permission: P.RUTAS_COBRO_VER },
         loadChildren: () => import('@nova/features/rutas-cobro').then((m) => m.RUTAS_COBRO_ROUTES),
       },
+      // La bandeja de autorizaciones aún no está: va antes de `:id`.
+      {
+        path: 'desinstalaciones',
+        canMatch: [permissionGuard],
+        data: { permission: P.DESINSTALACIONES_VER },
+        loadChildren: () => import('@nova/features/desinstalaciones').then((m) => m.DESINSTALACIONES_ROUTES),
+      },
       // `/instalaciones` y `/instalaciones/tecnico`, cada una con su permiso.
       { path: 'instalaciones', loadChildren: () => import('@nova/features/instalaciones').then((m) => m.INSTALACIONES_ROUTES) },
       {

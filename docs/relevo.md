@@ -7,7 +7,7 @@
 
 ```
 Lee docs/relevo.md (en especial §2) y las guías que indica. Los módulos 1 a 12 están aprobados y
-comiteados. El módulo 13 (Cobranza) está aprobado y comiteado (`fbf6d95`, sin push); su servidor (`cobranza #5–#7`) ya está subido (`a9b68e3`). Módulo 14 (Instalaciones, 14a oficina → 14b alta y PPPoE → 14c técnico): servidor `cliente-instalacion #4–#6` subido (`031b31d`); aprobado y comiteado (sin push). Sigue el módulo 15. Sin comitear queda solo el ajuste de impresión térmica de facturas, pendiente de mi revisión. Primero git fetch en
+comiteados. El módulo 13 (Cobranza) está aprobado y comiteado (`fbf6d95`, sin push); su servidor (`cobranza #5–#7`) ya está subido (`a9b68e3`). Módulo 14 (Instalaciones, 14a oficina → 14b alta y PPPoE → 14c técnico): servidor `cliente-instalacion #4–#6` subido (`031b31d`); aprobado y comiteado (sin push). Módulo 15 (Desinstalaciones): servidor `cliente-desinstalacion #4–#5` subido (`1cf5060`); aprobado y comiteado (sin push). Sigue el módulo 16 (PPPoE). Sin comitear queda solo el ajuste de impresión térmica de facturas, pendiente de mi revisión. Primero git fetch en
 ../SERVER_CRM_NOVA (solo lectura).
 Commits y push solo cuando yo lo pida; en el servidor nada a main y solo con mi autorización por
 cada cambio, mostrando el diff antes.
@@ -46,6 +46,7 @@ cada cambio, mostrando el diff antes.
 | **Módulo 12, Rutas de cobro** | ✅ 12a (lista y detalle), 12b (nueva ruta y edición) y 12c (mis rutas y cobro en el teléfono) aprobadas el 4-dic. Servidor en `67c7500` (`ruta-cobro #3–#6`). Falta probar contra el servidor real |
 | **Módulo 13, Cobranza** | ✅ 13a (casos) y 13b (lotes de corte) aprobadas y comiteadas el 4-dic (`fbf6d95`, sin push). Servidor en `a9b68e3` (`cobranza #5–#7`). Falta probar contra el servidor real |
 | **Módulo 14, Instalaciones** | ✅ 14a (lista y detalle de oficina), 14b (alta, edición y PPPoE) y 14c (vistas del técnico) aprobadas y comiteadas el 4-dic, sin push. Falta probar contra el servidor real. Servidor en `031b31d` (`cliente-instalacion #4–#6`). Detalle en la checklist §14 |
+| **Módulo 15, Desinstalaciones** | ✅ Aprobado y comiteado el 4-dic (sin push); servidor `#4–#5` subido (`1cf5060`). Sin probar contra el servidor real. Incluye la corrección de `app-money-input`. Detalle en la checklist §15 |
 | **Confirmar antes de guardar** | ✔ 1-dic: todo alta y edición pide un diálogo (`confirmCreate` / `confirmSave` del kit) después de validar y antes de enviar; sin cambios no se pregunta. Aplicado a clientes, planes, servicios, usuarios, empresa, zonas y perfil. Los diálogos de catálogo simple (sectores, etiquetas, soluciones, tipos) usan su botón «Guardar» como confirmación |
 
 Git: `main` es la rama de trabajo; `checkpoints` guarda puntos de control; ambas se mueven juntas y se suben solo cuando el dueño lo pide. Subidas el 3-dic con los módulos 9, 10 y 11 (ver `git log`).

@@ -1,6 +1,6 @@
 import { appColumns, dateColumn, numberColumn, statusColumn } from '@nova/app';
 import { ESTADO_INSTALACION, type InstalacionFila, TIPO_INSTALACION } from '../data-access/instalaciones.models';
-import { nombreCliente } from './instalacion-datos';
+import { nombreCliente } from '@nova/core/operaciones';
 
 export function instalacionColumns() {
   const col = appColumns<InstalacionFila>();

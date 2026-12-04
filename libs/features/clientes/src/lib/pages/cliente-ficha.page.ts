@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
-import { lucideBanknote, lucideHardHat, lucideHistory, lucideImage, lucideLifeBuoy, lucideMessageCircle, lucidePencil, lucideReceipt, lucideScissors, lucideTrash2, lucideUser, lucideWifi } from '@ng-icons/lucide';
+import { lucideBanknote, lucideHardHat, lucideHistory, lucideImage, lucideLifeBuoy, lucideMessageCircle, lucidePencil, lucideReceipt, lucideScissors, lucideTrash2, lucideUnplug, lucideUser, lucideWifi } from '@ng-icons/lucide';
 import {
   AppAlert,
   AppDataReady,
@@ -58,6 +58,7 @@ const PESTANAS = ['resumen', 'facturas', 'tickets', 'red', 'archivos', 'historia
   providers: [provideIcons({
       lucideBanknote,
       lucideHardHat,
+      lucideUnplug,
       lucideHistory,
       lucideImage,
       lucideLifeBuoy,
@@ -109,6 +110,7 @@ export class ClienteFichaPage {
   private readonly generar = injectGenerarFacturas();
   protected readonly puedeEditar = signal(inject(Authorization).can(CRM_PERMISSION.CLIENTES_EDITAR));
   private readonly puedeInstalar = inject(Authorization).can(CRM_PERMISSION.INSTALACIONES_CREAR);
+  private readonly puedeDesinstalar = inject(Authorization).can(CRM_PERMISSION.DESINSTALACIONES_CREAR);
 
   /** `:id` de la ruta. */
   readonly id = input.required({ transform: numberAttribute });
@@ -149,6 +151,7 @@ export class ClienteFichaPage {
       { label: 'Editar', icon: 'lucidePencil', primary: true, hidden: oculto, run: () => void this.router.navigate(['/clientes', c.id, 'editar']) },
       { label: 'Generar factura', icon: 'lucideBanknote', hidden: oculto, run: () => this.facturaAbierta.set(true) },
       { label: 'Nueva instalación', icon: 'lucideHardHat', hidden: !this.puedeInstalar, run: () => void this.router.navigate(['/instalaciones/nueva'], { queryParams: { clienteId: c.id } }) },
+      { label: 'Nueva desinstalación', icon: 'lucideUnplug', hidden: !this.puedeDesinstalar, run: () => void this.router.navigate(['/desinstalaciones/nueva'], { queryParams: { clienteId: c.id } }) },
       {
         label: ref.excluidoDelCorte ? 'Incluir en el corte' : 'Excluir del corte',
         icon: 'lucideScissors',

@@ -1,4 +1,5 @@
-import type { InstalacionDetalle, RolTecnico, TipoInstalacion } from './instalaciones.models';
+import type { TecnicoNuevo } from '@nova/core/operaciones';
+import type { InstalacionDetalle, TipoInstalacion } from './instalaciones.models';
 
 export const TECNOLOGIAS = ['FIBRA_GPON', 'INALAMBRICO', 'ETHERNET', 'OTRO'] as const;
 export type Tecnologia = (typeof TECNOLOGIAS)[number];
@@ -31,12 +32,6 @@ export interface CostosNuevos {
   costoOtros?: number;
   montoCobradoCliente?: number;
   notas?: string;
-}
-
-export interface TecnicoNuevo {
-  tecnicoId: number;
-  rol: RolTecnico;
-  esResponsable: boolean;
 }
 
 export interface NuevaInstalacion {

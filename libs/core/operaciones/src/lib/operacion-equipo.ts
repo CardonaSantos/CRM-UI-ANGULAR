@@ -2,12 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { provideIcons } from '@ng-icons/core';
 import { lucideUsers } from '@ng-icons/lucide';
 import { type AppListItem, AppEmptyState, AppItemList, AppSection } from '@nova/app';
-import { ROL_TECNICO, type TecnicoAsignado } from '../data-access/instalaciones.models';
-import { nombreTecnico } from './instalacion-datos';
+import { ROL_TECNICO, type TecnicoAsignado, nombreTecnico } from './operacion.models';
 
-/** Quiénes van a la instalación. */
+/** Quiénes van al trabajo. */
 @Component({
-  selector: 'nv-instalacion-equipo',
+  selector: 'app-operacion-equipo',
   imports: [AppSection, AppItemList, AppEmptyState],
   providers: [provideIcons({ lucideUsers })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,7 +20,7 @@ import { nombreTecnico } from './instalacion-datos';
     }
   `,
 })
-export class InstalacionEquipo {
+export class OperacionEquipo {
   readonly tecnicos = input.required<readonly TecnicoAsignado[]>();
 
   protected readonly items = computed<AppListItem[]>(() =>

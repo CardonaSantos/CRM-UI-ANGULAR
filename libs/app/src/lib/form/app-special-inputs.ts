@@ -72,6 +72,13 @@ export class AppSearchInput extends AppControlBase implements FormValueControl<s
 
 const money = new Intl.NumberFormat('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/** El número que representa un texto de monto, con o sin separadores. */
+function toAmount(text: string): number | null {
+  const clean = text.replace(/[^\d.]/g, '');
+  const n = clean === '' ? NaN : Number(clean);
+  return Number.isNaN(n) ? null : Math.round(n * 100) / 100;
+}
+
 /** Monto en quetzales. Valor `number | null`; se muestra con separadores al salir. */
 @Component({
   selector: 'app-money-input',
@@ -92,7 +99,7 @@ const money = new Intl.NumberFormat('es-GT', { minimumFractionDigits: 2, maximum
         [readOnly]="readonly()"
         [required]="required()"
         [attr.aria-invalid]="showInvalid() || null"
-        (focus)="text.set(value() === null ? '' : String(value()))"
+        (focus)="onFocus($event)"
         (input)="onInput($any($event.target).value)"
         (blur)="text.set(display(value())); touch.emit()"
       />
@@ -102,19 +109,29 @@ const money = new Intl.NumberFormat('es-GT', { minimumFractionDigits: 2, maximum
 export class AppMoneyInput extends AppControlBase implements FormValueControl<number | null> {
   readonly value = model<number | null>(null);
   readonly placeholder = input('0.00');
-  protected readonly String = String;
-
-  protected readonly text = linkedSignal(() => this.display(this.value()));
+  protected readonly text = linkedSignal<number | null, string>({
+    source: this.value,
+    // Mientras se escribe, lo tecleado no se reemplaza por el monto formateado.
+    computation: (value, previous) => (previous && toAmount(previous.value) === value ? previous.value : this.display(value)),
+  });
 
   protected display(v: number | null): string {
     return v === null ? '' : money.format(v);
   }
 
+  /** Sin separadores y seleccionado: escribir reemplaza el monto en vez de añadirle cifras. */
+  protected onFocus(event: Event): void {
+    const el = event.target as HTMLInputElement;
+    const sinFormato = this.value() === null ? '' : String(this.value());
+    this.text.set(sinFormato);
+    el.value = sinFormato;
+    el.select();
+  }
+
   protected onInput(raw: string): void {
     const clean = raw.replace(/[^\d.]/g, '');
     this.text.set(clean);
-    const n = clean === '' ? null : Number(clean);
-    this.value.set(n === null || Number.isNaN(n) ? null : Math.round(n * 100) / 100);
+    this.value.set(toAmount(clean));
   }
 }
 

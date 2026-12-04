@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { AppDataTable, appColumns, dateColumn, statusColumn } from '@nova/app';
-import { ESTADO_OPERACION, type RegistroPppoe } from '../data-access/auditoria.models';
+import { ESTADO_OPERACION } from '@nova/core/operaciones';
+import type { RegistroPppoe } from '../data-access/auditoria.models';
 import { injectHistorialPppoe } from '../data-access/instalaciones.queries';
 import { estadoDeRegistro, quienDe, queDe } from './historial-datos';
 

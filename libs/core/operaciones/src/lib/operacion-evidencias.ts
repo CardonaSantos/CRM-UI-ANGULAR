@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 import { provideIcons } from '@ng-icons/core';
 import { lucideImage, lucideUpload } from '@ng-icons/lucide';
 import { type AppGalleryItem, type AppListItem, AppButton, AppEmptyState, AppGallery, AppItemList, AppSection, AppStack, formatDateTime } from '@nova/app';
-import { type Evidencia, TIPO_EVIDENCIA } from '../data-access/instalaciones.models';
 import { EvidenciaSubida } from './evidencia-subida';
+import { type Evidencia, type NuevaEvidencia, TIPO_EVIDENCIA } from './operacion.models';
 
 const esImagen = (e: Evidencia) => !!e.media.cdnUrl && (e.media.mimeType?.startsWith('image/') ?? false);
 
@@ -11,7 +11,7 @@ const pie = (e: Evidencia) => [e.media.subidoPor?.nombre, formatDateTime(e.cread
 
 /** Fotos y documentos del trabajo. */
 @Component({
-  selector: 'nv-instalacion-evidencias',
+  selector: 'app-operacion-evidencias',
   imports: [AppStack, AppSection, AppGallery, AppItemList, AppEmptyState, AppButton, EvidenciaSubida],
   providers: [provideIcons({ lucideImage, lucideUpload })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,12 +40,13 @@ const pie = (e: Evidencia) => [e.media.subidoPor?.nombre, formatDateTime(e.cread
       }
     </app-stack>
     @if (puedeSubir()) {
-      <nv-evidencia-subida [instalacionId]="instalacionId()" [(open)]="subiendo" />
+      <app-evidencia-subida [subir]="subir()" [(open)]="subiendo" />
     }
   `,
 })
-export class InstalacionEvidencias {
-  readonly instalacionId = input.required<number>();
+export class OperacionEvidencias {
+  /** Cada módulo sube a su propia ruta. */
+  readonly subir = input.required<(evidencia: NuevaEvidencia) => Promise<unknown>>();
   readonly evidencias = input.required<readonly Evidencia[]>();
   readonly puedeSubir = input(false);
 

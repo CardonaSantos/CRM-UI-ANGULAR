@@ -5,8 +5,7 @@ import { injectUsuariosOpciones } from '@nova/core/catalogs';
 import { type InstalacionDetalle, TIPO_INSTALACION, TIPOS_INSTALACION } from '../data-access/instalaciones.models';
 import { injectActualizarInstalacion, injectInstalacion } from '../data-access/instalaciones.queries';
 import { InstalacionCostosCampos } from '../ui/instalacion-costos-campos';
-import { nombreCliente, nombreTecnico } from '../ui/instalacion-datos';
-import { InstalacionEquipoCampos } from '../ui/instalacion-equipo-campos';
+import { OperacionEquipoCampos, nombreCliente, nombreTecnico } from '@nova/core/operaciones';
 import { INSTALACION_VACIA, type InstalacionFormValue, instalacionCambios, instalacionRules, instalacionValue } from '../ui/instalacion-form';
 import { InstalacionVisitaCampos } from '../ui/instalacion-visita-campos';
 
@@ -15,7 +14,7 @@ const LISTA = '/instalaciones';
 /** Editar lo que no es estado: el cliente, el plan y la conexión no cambian; la fecha se reprograma. */
 @Component({
   selector: 'nv-instalacion-edit-page',
-  imports: [AppPage, AppStack, AppSection, AppAlert, AppDataState, AppDataReady, AppField, AppSelect, AppCombobox, AppFormActions, FormField, InstalacionVisitaCampos, InstalacionEquipoCampos, InstalacionCostosCampos],
+  imports: [AppPage, AppStack, AppSection, AppAlert, AppDataState, AppDataReady, AppField, AppSelect, AppCombobox, AppFormActions, FormField, InstalacionVisitaCampos, OperacionEquipoCampos, InstalacionCostosCampos],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page [title]="titulo()" [backLink]="enlace()" [breadcrumbs]="migas()">
@@ -36,7 +35,7 @@ const LISTA = '/instalaciones';
                   <nv-instalacion-visita-campos [f]="f" />
                 </app-section>
                 <app-section title="3. Técnicos">
-                  <nv-instalacion-equipo-campos [f]="f" [asignados]="asignados()" />
+                  <app-operacion-equipo-campos [responsable]="f.responsableId" [apoyos]="f.apoyoIds" [asignados]="asignados()" />
                 </app-section>
                 <app-section title="4. Costos y cobro">
                   <nv-instalacion-costos-campos [f]="f" />

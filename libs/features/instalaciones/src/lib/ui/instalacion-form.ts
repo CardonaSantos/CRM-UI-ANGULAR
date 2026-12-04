@@ -1,6 +1,7 @@
 import { type SchemaPathTree, maxLength, min, required, validate } from '@angular/forms/signals';
+import { equipoNuevo } from '@nova/core/operaciones';
 import { leerCoordenadas } from '@nova/shared/util';
-import type { CambiosInstalacion, CostosEditados, CostosNuevos, MetodoAutenticacion, NuevaInstalacion, TecnicoEditado, TecnicoNuevo, Tecnologia } from '../data-access/alta.models';
+import type { CambiosInstalacion, CostosEditados, CostosNuevos, MetodoAutenticacion, NuevaInstalacion, TecnicoEditado, Tecnologia } from '../data-access/alta.models';
 import type { InstalacionDetalle, TipoInstalacion } from '../data-access/instalaciones.models';
 
 /** Alta y edición comparten formulario; la edición no toca cliente, plan, conexión ni fecha. */
@@ -77,12 +78,6 @@ function coordenadas(valor: string): [number, number] | null {
   return par ? [Number(par[0]), Number(par[1])] : null;
 }
 
-function equipo(v: InstalacionFormValue): TecnicoNuevo[] {
-  if (v.responsableId === null) return [];
-  const apoyos = v.apoyoIds.filter((id) => id !== v.responsableId);
-  return [{ tecnicoId: v.responsableId, rol: 'RESPONSABLE', esResponsable: true }, ...apoyos.map((tecnicoId): TecnicoNuevo => ({ tecnicoId, rol: 'APOYO', esResponsable: false }))];
-}
-
 function costosNuevos(v: InstalacionFormValue): CostosNuevos | undefined {
   const costos: CostosNuevos = {
     costoInstalacion: v.costoInstalacion ?? undefined,
@@ -98,7 +93,7 @@ function costosNuevos(v: InstalacionFormValue): CostosNuevos | undefined {
 /** Lo vacío no viaja: la validación del servidor es estricta. */
 export function instalacionNueva(v: InstalacionFormValue): NuevaInstalacion {
   const punto = coordenadas(v.coordenadas);
-  const tecnicos = equipo(v);
+  const tecnicos = equipoNuevo(v.responsableId, v.apoyoIds);
   return {
     clienteId: v.clienteId as number,
     acceso:
@@ -141,7 +136,7 @@ export function instalacionValue(i: InstalacionDetalle): InstalacionFormValue {
 
 /** Quien sigue en el equipo conserva su rol, su tiempo y sus notas. */
 function equipoEditado(original: InstalacionDetalle, v: InstalacionFormValue): TecnicoEditado[] {
-  return equipo(v).map((t) => {
+  return equipoNuevo(v.responsableId, v.apoyoIds).map((t) => {
     const antes = original.tecnicos.find((x) => x.tecnicoId === t.tecnicoId);
     if (!antes) return t;
     const rol = t.esResponsable ? 'RESPONSABLE' : antes.rol === 'RESPONSABLE' ? 'APOYO' : antes.rol;

@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { AppBadge, AppKeyValue, AppSection } from '@nova/app';
 import { ESTADO_INSTALACION, type InstalacionDetalle } from '../data-access/instalaciones.models';
-import { datosAgenda, nombreCliente } from './instalacion-datos';
+import { nombreCliente } from '@nova/core/operaciones';
+import { datosAgenda } from './instalacion-datos';
 
 const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm font-semibold wrap-break-word underline-offset-4 outline-none hover:underline focus-visible:ring-2';
 

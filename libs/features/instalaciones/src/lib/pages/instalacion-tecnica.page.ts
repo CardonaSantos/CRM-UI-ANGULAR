@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttr
 import { provideIcons } from '@ng-icons/core';
 import { lucideCalendarClock, lucideCheck, lucideCircleX, lucideNavigation, lucidePhone, lucidePlay } from '@ng-icons/lucide';
 import { AppBadge, AppButton, AppConfirm, AppDataReady, AppDataState, AppKeyValue, AppPage, AppSection, AppStack, AppToast, formatDateTime } from '@nova/app';
-import { ESTADO_INSTALACION, ROL_TECNICO, TIPO_INSTALACION } from '../data-access/instalaciones.models';
-import { injectCancelar, injectIniciar, injectInstalacionTecnica } from '../data-access/instalaciones.queries';
+import { type NuevaEvidencia, OperacionEvidencias, ROL_TECNICO } from '@nova/core/operaciones';
+import { ESTADO_INSTALACION, TIPO_INSTALACION } from '../data-access/instalaciones.models';
+import { injectCancelar, injectIniciar, injectInstalacionTecnica, injectSubirEvidencia } from '../data-access/instalaciones.queries';
 import type { InstalacionTecnica, Participante } from '../data-access/tecnico.models';
 import { InstalacionCompletar } from '../ui/instalacion-completar';
-import { InstalacionEvidencias } from '../ui/instalacion-evidencias';
 import { InstalacionReprogramar } from '../ui/instalacion-reprogramar';
 import { TecnicoConexion } from '../ui/tecnico-conexion';
 import { datosClienteTecnico, datosCobro, datosTrabajoTecnico, enlaceLlamada, evidenciasDe } from '../ui/tecnico-datos';
@@ -14,7 +14,7 @@ import { datosClienteTecnico, datosCobro, datosTrabajoTecnico, enlaceLlamada, ev
 /** Una visita vista por el técnico: a quién ir, qué hacer y el siguiente paso, en una columna. */
 @Component({
   selector: 'nv-instalacion-tecnica-page',
-  imports: [AppPage, AppStack, AppSection, AppDataState, AppDataReady, AppBadge, AppButton, AppKeyValue, InstalacionEvidencias, InstalacionReprogramar, InstalacionCompletar, TecnicoConexion],
+  imports: [AppPage, AppStack, AppSection, AppDataState, AppDataReady, AppBadge, AppButton, AppKeyValue, OperacionEvidencias, InstalacionReprogramar, InstalacionCompletar, TecnicoConexion],
   providers: [provideIcons({ lucidePhone, lucideNavigation, lucidePlay, lucideCheck, lucideCalendarClock, lucideCircleX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -61,7 +61,7 @@ import { datosClienteTecnico, datosCobro, datosTrabajoTecnico, enlaceLlamada, ev
               <nv-tecnico-conexion [instalacion]="i" />
               <app-section title="Cobro"><app-key-value [items]="cobro(i)" /></app-section>
               <app-section title="Evidencias">
-                <nv-instalacion-evidencias [instalacionId]="i.id" [evidencias]="evidencias()" [puedeSubir]="i.acciones.subirEvidencia.habilitada" />
+                <app-operacion-evidencias [subir]="subirEvidencia" [evidencias]="evidencias()" [puedeSubir]="i.acciones.subirEvidencia.habilitada" />
               </app-section>
               <app-section title="Equipo asignado">
                 @for (p of i.participantes; track p.asignacionId) {
@@ -92,6 +92,7 @@ export class InstalacionTecnicaPage {
   private readonly confirm = inject(AppConfirm);
   private readonly toast = inject(AppToast);
   private readonly cancelar = injectCancelar();
+  private readonly evidencia = injectSubirEvidencia();
   protected readonly iniciar = injectIniciar();
 
   /** `:id` de la ruta. */
@@ -101,6 +102,7 @@ export class InstalacionTecnicaPage {
   protected readonly reprogramando = signal(false);
   protected readonly completando = signal(false);
 
+  protected readonly subirEvidencia = (evidencia: NuevaEvidencia) => this.evidencia.mutateAsync({ id: this.id(), evidencia });
   protected readonly rol = (p: Participante) => ROL_TECNICO[p.rol];
   protected readonly cliente = datosClienteTecnico;
   protected readonly trabajo = datosTrabajoTecnico;

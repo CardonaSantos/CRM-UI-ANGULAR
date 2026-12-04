@@ -8,7 +8,7 @@ import type { InstalacionDetalle } from '../data-access/instalaciones.models';
 import { injectActivarPppoe, injectCuentaPppoe } from '../data-access/instalaciones.queries';
 import type { CuentaPppoe } from '../data-access/pppoe.models';
 import { CredencialesPppoe } from './credenciales-pppoe';
-import { nombreCliente } from './instalacion-datos';
+import { nombreCliente } from '@nova/core/operaciones';
 
 /** La cuenta PPPoE de la instalación: en qué va, sus credenciales y la primera activación. */
 @Component({

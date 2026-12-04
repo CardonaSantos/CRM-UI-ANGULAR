@@ -5,11 +5,10 @@ import { lucideCalendarClock, lucideCheck, lucideCircleX, lucideHistory, lucideI
 import { AppAlert, AppButton, AppConfirm, AppDataReady, AppDataState, AppDetailLayout, AppKeyValue, AppPage, type AppPageAction, AppSection, AppStack, AppTab, type AppTabItem, AppToast, injectUrlTab } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import type { InstalacionDetalle } from '../data-access/instalaciones.models';
-import { injectCancelar, injectInstalacion } from '../data-access/instalaciones.queries';
+import { injectCancelar, injectInstalacion, injectSubirEvidencia } from '../data-access/instalaciones.queries';
 import { InstalacionCompletar } from '../ui/instalacion-completar';
-import { datosCostos, nombreCliente } from '../ui/instalacion-datos';
-import { InstalacionEquipo } from '../ui/instalacion-equipo';
-import { InstalacionEvidencias } from '../ui/instalacion-evidencias';
+import { nombreCliente, type NuevaEvidencia, OperacionEquipo, OperacionEvidencias } from '@nova/core/operaciones';
+import { datosCostos } from '../ui/instalacion-datos';
 import { InstalacionHistorial } from '../ui/instalacion-historial';
 import { InstalacionPrealta } from '../ui/instalacion-prealta';
 import { InstalacionReprogramar } from '../ui/instalacion-reprogramar';
@@ -21,7 +20,7 @@ const PESTANAS = ['trabajo', 'tecnicos', 'costos', 'evidencias', 'historial'] as
 /** Una instalación: su estado siempre a la vista y, en pestañas, el trabajo. */
 @Component({
   selector: 'nv-instalacion-detail-page',
-  imports: [AppPage, AppStack, AppAlert, AppDataState, AppDataReady, AppDetailLayout, AppTab, AppSection, AppKeyValue, InstalacionResumen, InstalacionTrabajo, InstalacionEquipo, InstalacionEvidencias, InstalacionHistorial, InstalacionReprogramar, InstalacionCompletar, InstalacionPrealta, AppButton],
+  imports: [AppPage, AppStack, AppAlert, AppDataState, AppDataReady, AppDetailLayout, AppTab, AppSection, AppKeyValue, InstalacionResumen, InstalacionTrabajo, OperacionEquipo, OperacionEvidencias, InstalacionHistorial, InstalacionReprogramar, InstalacionCompletar, InstalacionPrealta, AppButton],
   providers: [provideIcons({ lucideCalendarClock, lucideCheck, lucideCircleX, lucideHistory, lucideImage, lucidePencil, lucideUsers, lucideWallet, lucideWrench })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -40,12 +39,12 @@ const PESTANAS = ['trabajo', 'tecnicos', 'costos', 'evidencias', 'historial'] as
             <app-detail-layout [tabs]="pestanas(i)" [tab]="tab.value()" (tabChange)="tab.set($event)" ariaLabel="Secciones de la instalación">
               <nv-instalacion-resumen appDetailSummary [instalacion]="i" />
               <ng-template appTab="trabajo"><nv-instalacion-trabajo [instalacion]="i" /></ng-template>
-              <ng-template appTab="tecnicos"><nv-instalacion-equipo [tecnicos]="i.tecnicos" /></ng-template>
+              <ng-template appTab="tecnicos"><app-operacion-equipo [tecnicos]="i.tecnicos" /></ng-template>
               <ng-template appTab="costos">
                 <app-section title="Costos y cobro"><app-key-value [items]="costos(i)" /></app-section>
               </ng-template>
               <ng-template appTab="evidencias">
-                <nv-instalacion-evidencias [instalacionId]="i.id" [evidencias]="i.evidencias" [puedeSubir]="puedeEditar && i.acciones.subirEvidencia.habilitada" />
+                <app-operacion-evidencias [subir]="subirEvidencia" [evidencias]="i.evidencias" [puedeSubir]="puedeEditar && i.acciones.subirEvidencia.habilitada" />
               </ng-template>
               <ng-template appTab="historial"><nv-instalacion-historial [instalacionId]="i.id" /></ng-template>
             </app-detail-layout>
@@ -64,6 +63,7 @@ export class InstalacionDetailPage {
   private readonly confirm = inject(AppConfirm);
   private readonly toast = inject(AppToast);
   private readonly cancelar = injectCancelar();
+  private readonly evidencia = injectSubirEvidencia();
   private readonly router = inject(Router);
   private readonly authz = inject(Authorization);
   protected readonly puedeEditar = this.authz.can(CRM_PERMISSION.INSTALACIONES_EDITAR);
@@ -78,6 +78,7 @@ export class InstalacionDetailPage {
   protected readonly completando = signal(false);
   protected readonly preparando = signal(false);
   protected readonly costos = datosCostos;
+  protected readonly subirEvidencia = (evidencia: NuevaEvidencia) => this.evidencia.mutateAsync({ id: this.id(), evidencia });
   protected readonly titulo = computed(() => `Instalación #${this.id()}`);
   protected readonly migas = computed(() => {
     const i = this.instalacion.data();

@@ -68,6 +68,26 @@ Código: `src/modules/cliente-desinstalacion/presentation/http/cliente-desinstal
     - `search?`: `string` — IsString
 - Responde: `{ data: ({ cliente: { id: number; nombre: string; apellidos: null | string; telefono: null | string; dpi: null | string; direccion: null | string }; servicioInternet: null | { id: number; nombre: string; velocidad: null | string; precio: number }; ticket: null | { id: number; titulo: null | string; descripcion: null | string; estado: string; prioridad: string; fechaApertura: ISO; fechaCierre: null | ISO }; solicitadoPor: null | { id: number; nombre: string; correo: string; telefono: null | string; activo: boolean; avatarUrl: null | string }; ejecutadoPor: null | { id: number; nombre: string; correo: string; telefono: null | string; activo: boolean; avatarUrl: null | string }; creadoPor: null | { id: number; nombre: string; correo: string; telefono: null | string; activo: boolean; avatarUrl: null | string }; accesoInternet: null | { id: number; clienteId: number; servicioInternetId: null | number; tecnologia: string; metodoAutenticacion: string; estado: string; activadoEn: null | ISO; suspendidoEn: null | ISO; dadoDeBajaEn: null | ISO; creadoEn: ISO; actualizadoEn: ISO; cuentaPppoe: null | { id: number; usuario: string; estado: string; perfilHomologacionId: number; generadoEn: ISO; secretCreadoEn: null | ISO; activadoEn: null | ISO; suspendidoEn: null | ISO; eliminadoEn: null | ISO; ultimaSincronizacionEn: null | ISO; ultimoError: null | string } }; tecnicoResponsable: null | { asignacionId: number; tecnicoId: null | number; nombre: string; avatarUrl: null | string }; ultimaAutorizacion: null | { id: number; estado: string; motivoSolicitud: null | string; comentarioAutorizador: null | string; fechaSolicitud: ISO; fechaRespuesta: null | ISO; solicitadoPor: null | { id: number; nombre: string; correo: string; telefono: null | string; activo: boolean; avatarUrl: null | stri…`
 
+### GET /cliente-desinstalaciones/contadores
+
+- Acceso: cualquier sesión
+- Query `ContarClienteDesinstalacionesQueryDto`:
+    - `search?`: `string` — IsString
+    - `servicioInternetId?`: `number` — IsInt, Min(1), transforma
+    - `clienteId?`: `number` — IsInt, Min(1), transforma
+    - `accesoInternetId?`: `number` — IsInt, Min(1)
+    - `creadoPorId?`: `number` — IsInt, Min(1), transforma
+    - `ticketId?`: `number` — IsInt, Min(1), transforma
+    - `motivo?`: `'VOLUNTARIA' | 'MORA' | 'CAMBIO_DOMICILIO' | 'MAL_SERVICIO' | 'FRAUDE' | 'FALLA_TECNICA' | 'CAMBIO_PROVEEDOR' | 'CLIENTE_NO_LOCALIZADO' | 'OTRO'` — IsEnum(MotivoDesinstalacionCliente)
+    - `tipo?`: `'COMPLETA' | 'PARCIAL' | 'RETIRO_EQUIPO' | 'CAMBIO_DOMICILIO' | 'CANCELACION_SERVICIO' | 'OTRO'` — IsEnum(TipoDesinstalacionCliente)
+    - `fechaProgramadaDesde?`: `string` — IsDateString
+    - `fechaProgramadaHasta?`: `string` — IsDateString
+    - `fechaFinalizacionDesde?`: `string` — IsDateString
+    - `fechaFinalizacionHasta?`: `string` — IsDateString
+    - `solicitadoPorId?`: `number` — IsInt, Min(1), transforma
+    - `ejecutadoPorId?`: `number` — IsInt, Min(1), transforma
+- Responde: `{ porEstado: { PROGRAMADA: number; EN_PROCESO: number; COMPLETADA: number; CANCELADA: number; FALLIDA: number }; total: number }`
+
 ### GET /cliente-desinstalaciones/contexto-creacion/:clienteId
 
 - Acceso: cualquier sesión
@@ -78,7 +98,7 @@ Código: `src/modules/cliente-desinstalacion/presentation/http/cliente-desinstal
 
 - Acceso: cualquier sesión
 - Ruta `id`: `number`
-- Responde: `{ tecnicos: ({ id: number; desinstalacionId: number; tecnicoId: null | number; rol: string; esResponsable: boolean; tiempoMinutos: null | number; observaciones: null | string; tecnicoNombreSnapshot: null | string; creadoEn: ISO; actualizadoEn: ISO; tecnico: null | { id: number; nombre: string; correo: string; telefono: null | string; activo: boolean; avatarUrl: null | string } })[]; evidencias: ({ id: number; desinstalacionId: number; mediaId: number; tipo: string; descripcion: null | string; orden: number; creadoEn: ISO; media: { id: number; categoria: string; tipo: string; estado: string; cdnUrl: null | string; mimeType: null | string; extension: null | string; tamanioBytes: null | string; ancho: null | number; alto: null | number; titulo: null | string; descripcion: null | string; tomadoEn: null | ISO; creadoEn: ISO } })[]; equipos: ({ id: number; desinstalacionId: number; productoId: null | number; serialProductoId: null | number; movimientoInventarioId: null | number; bodegaDestinoId: null | number; accesoEquipoId: null | number; descripcion: null | string; cantidad: number; estadoRetiro: string; costoRecuperacion: number; serialSnapshot: null | string; notas: null | string; creadoEn: ISO; actualizadoEn: ISO; producto: null | { id: number; nombre: string }; serialProducto: null | { id: number; serial: string }; bodegaDestino: null | { id: number; nombre: string } })[]; gastosOperativos: ({ id: number; tipoGasto: string; subtipo: null | string; descripcion: null | string; montoTotal: number; esRecuperable: boolean; estado: string; fechaGasto: ISO; aprobadoEn: null | ISO; registradoPor: null | { id: number; nombre: string; correo: string; telefono: null | string; activo: boolean; avatarUrl: null | string }; aprobadoPor: null | { id: number; nombre: string; correo: st…`
+- Responde: `{ bajaConfirmada: boolean; acciones: { editar: { habilitada: boolean; motivo: null | string }; reprogramar: { habilitada: boolean; motivo: null | string }; completar: { habilitada: boolean; motivo: null | string }; cancelar: { habilitada: boolean; motivo: null | string }; subirEvidencia: { habilitada: boolean; motivo: null | string }; editarCostos: { habilitada: boolean; motivo: null | string }; gestionarTecnicos: { habilitada: boolean; motivo: null | string }; solicitarAutorizacion: { habilitada: boolean; motivo: null | string }; aprobar: { habilitada: boolean; motivo: null | string }; rechazar: { habilitada: boolean; motivo: null | string }; fallar: { habilitada: boolean; motivo: null | string } }; tecnicos: ({ id: number; desinstalacionId: number; tecnicoId: null | number; rol: string; esResponsable: boolean; tiempoMinutos: null | number; observaciones: null | string; tecnicoNombreSnapshot: null | string; creadoEn: ISO; actualizadoEn: ISO; tecnico: null | { id: number; nombre: string; correo: string; telefono: null | string; activo: boolean; avatarUrl: null | string } })[]; evidencias: ({ id: number; desinstalacionId: number; mediaId: number; tipo: string; descripcion: null | string; orden: number; creadoEn: ISO; media: { id: number; categoria: string; tipo: string; estado: string; cdnUrl: null | string; mimeType: null | string; extension: null | string; tamanioBytes: null | string; ancho: null | number; alto: null | number; titulo: null | string; descripcion: null | string; tomadoEn: null | ISO; creadoEn: ISO } })[]; equipos: ({ id: number; desinstalacionId: number; productoId: null | number; serialProductoId: null | number; movimientoInventarioId: null | number; bodegaDestinoId: null | number; accesoEquipoId: null | number; descripcion: null | string; cantidad: num…`
 
 ### PATCH /cliente-desinstalaciones/:id
 
@@ -137,7 +157,7 @@ Código: `src/modules/cliente-desinstalacion/presentation/http/cliente-desinstal
 - Acceso: Roles: ROLES_OFICINA, ROLES_TECNICO
 - Ruta `id`: `number`
 - Body `CompletarClienteDesinstalacionDto`:
-    - `ejecutadoPorId`: `number` — IsInt, Min(1)
+    - `ejecutadoPorId?`: `number` — IsInt, Min(1)
     - `resultado?`: `null | string` — IsString
     - `observaciones?`: `null | string` — IsString
     - `fechaFinalizacion?`: `string` — IsDateString
