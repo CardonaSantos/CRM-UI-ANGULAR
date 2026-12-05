@@ -1,6 +1,7 @@
 import type { Route } from '@angular/router';
 import { unsavedChangesGuard } from '@nova/app';
 import { CRM_PERMISSION as P, permissionGuard } from '@nova/core/auth';
+import { CampanaCreatePage } from './pages/campana-create.page';
 import { PlantillaWaCreatePage } from './pages/plantilla-create.page';
 import { PlantillaWaListPage } from './pages/plantilla-list.page';
 
@@ -17,5 +18,13 @@ export const WHATSAPP_ROUTES: Route[] = [
     canMatch: [permissionGuard],
     canDeactivate: [unsavedChangesGuard],
     data: { permission: P.WHATSAPP_PLANTILLAS_ADMINISTRAR },
+  },
+  { path: 'campanas', pathMatch: 'full', redirectTo: 'campanas/nueva' },
+  {
+    path: 'campanas/nueva',
+    component: CampanaCreatePage,
+    canMatch: [permissionGuard],
+    canDeactivate: [unsavedChangesGuard],
+    data: { permission: P.WHATSAPP_CAMPANAS_VER },
   },
 ];

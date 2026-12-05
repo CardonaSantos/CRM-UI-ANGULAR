@@ -23,6 +23,11 @@ Código: `src/modules/mensajeria-cliente/presentation/http/comunicacion-cliente.
 
 Código: `src/modules/mensajeria-cliente/presentation/http/campania-whatsapp.controller.ts`
 
+### GET /whatsapp-campaigns/tarifas
+
+- Acceso: Roles: ROLES_OFICINA
+- Responde: `{ moneda: string; marketing: null | number; servicio: null | number }`
+
 ### POST /whatsapp-campaigns/send-massive-message
 
 - Acceso: Roles: ROLES_OFICINA

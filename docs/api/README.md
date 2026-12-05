@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `4bcbea9 refactorizacion cliente #5 — agregar contacto rechaza los datos inválidos como promesa`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `4103f58 refactorizacion mensajeria-cliente #6 — ruta de tarifas aproximadas para estimar una campaña`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).
@@ -32,7 +32,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [excel-reports](excel-reports.md) — 3 rutas
 - [facturacion](facturacion.md) — 13 rutas
 - [generate-reports](generate-reports.md) — 4 rutas
-- [mensajeria-cliente](mensajeria-cliente.md) — 14 rutas
+- [mensajeria-cliente](mensajeria-cliente.md) — 15 rutas
 - [mikro-tik](mikro-tik.md) — 7 rutas
 - [notificacion](notificacion.md) — 8 rutas
 - [pppoe-auditoria](pppoe-auditoria.md) — 2 rutas
