@@ -45,9 +45,8 @@ export const CRM_PERMISSION = {
 
   // WhatsApp
   BOT_VER: 'bot.ver',
-  WHATSAPP_VER: 'whatsapp.ver',
-  WHATSAPP_GALERIA_VER: 'whatsapp.galeria.ver',
   WHATSAPP_PLANTILLAS_VER: 'whatsapp.plantillas.ver',
+  WHATSAPP_PLANTILLAS_ADMINISTRAR: 'whatsapp.plantillas.administrar',
   WHATSAPP_CAMPANAS_VER: 'whatsapp.campanas.ver',
 
   // Contratos

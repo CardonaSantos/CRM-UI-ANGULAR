@@ -141,7 +141,7 @@ Los permisos son copia del React. Antes de cada módulo se alinean con los `Acce
 | Editar usuarios, empresa, ejecutar tareas | `SUPER_ADMIN` | usuarios: `usuarios.crear`, `.editar` y `.contrasena` solo `SUPER_ADMIN` (1-dic). Faltan empresa y tareas |
 | Plantillas de contrato | editar `SUPER_ADMIN`/`ADMIN`; leer oficina | un solo permiso de ver |
 
-Menú: **quitar OLT** (retirado). **Bot, chats y galería no están en este servidor** (el React los pedía a un servidor de bot aparte). Faltan Cobranza, Facturación (facturas), Tareas programadas, Etiquetas y soluciones, Empresa.
+Menú: **quitar OLT** (retirado). **Bot, chats y galería no están en este servidor** (el React los pedía a un servidor de bot aparte); chats y galería salieron del menú el 5-dic. Faltan Cobranza, Facturación (facturas), Tareas programadas, Etiquetas y soluciones, Empresa.
 
 ## 5. Orden de trabajo
 

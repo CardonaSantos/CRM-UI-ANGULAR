@@ -25,7 +25,7 @@ Código: `src/modules/mensajeria-cliente/presentation/http/campania-whatsapp.con
 
 ### POST /whatsapp-campaigns/send-massive-message
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA
 - Código: HttpStatus.ACCEPTED
 - Body `EnviarCampaniaDto`:
     - `plantilla`: `string` — IsString, IsNotEmpty, MaxLength(512)
@@ -36,7 +36,7 @@ Código: `src/modules/mensajeria-cliente/presentation/http/campania-whatsapp.con
 
 ### GET /whatsapp-campaigns
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA
 - Query `PaginacionQueryDto`:
     - `page?`: `number` — IsInt, Min(1)
     - `limit?`: `number` — IsInt, Min(1), Max(LIMITE_MAXIMO)
@@ -46,13 +46,13 @@ Código: `src/modules/mensajeria-cliente/presentation/http/campania-whatsapp.con
 
 ### GET /whatsapp-campaigns/:campaniaId
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA
 - Ruta `campaniaId`: `number`
 - Responde: `{ id: number; plantilla: string; idioma: string; imagenUrl: null | string; estado: 'EN_CURSO' | 'COMPLETADA' | 'INTERRUMPIDA'; creadaEn: string; finalizadaEn: null | string; creadaPor: null | { id: number; nombre: string }; totales: { total: number; pendientes: number; enviados: number; fallidos: number; omitidos: number; sinConfirmar: number } }`
 
 ### GET /whatsapp-campaigns/:campaniaId/envios
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA
 - Ruta `campaniaId`: `number`
 - Query `ListarEnviosCampaniaQueryDto`:
     - `estado?`: `'PENDIENTE' | 'ENVIANDO' | 'ENVIADO' | 'FALLIDO' | 'OMITIDO' | 'SIN_CONFIRMAR'` — IsEnum(EstadoEnvio)
@@ -64,7 +64,7 @@ Código: `src/modules/mensajeria-cliente/presentation/http/campania-whatsapp.con
 
 ### POST /whatsapp-campaigns/:campaniaId/reanudar
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA
 - Código: HttpStatus.ACCEPTED
 - Ruta `campaniaId`: `number`
 - Responde: `{ id: number; plantilla: string; idioma: string; imagenUrl: null | string; estado: 'EN_CURSO' | 'COMPLETADA' | 'INTERRUMPIDA'; creadaEn: string; finalizadaEn: null | string; creadaPor: null | { id: number; nombre: string }; totales: { total: number; pendientes: number; enviados: number; fallidos: number; omitidos: number; sinConfirmar: number } }`
@@ -87,7 +87,7 @@ Código: `src/modules/mensajeria-cliente/presentation/http/plantilla-whatsapp.co
 
 ### GET /whatsapp-template
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA
 - Query `ListarPlantillasQueryDto`:
     - `name?`: `string` — IsString
     - `language?`: `string` — IsString
@@ -99,7 +99,7 @@ Código: `src/modules/mensajeria-cliente/presentation/http/plantilla-whatsapp.co
 
 ### POST /whatsapp-template
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_ADMINISTRACION
 - Body `CrearPlantillaDto`:
     - `name`: `string` — IsString, Matches(/^[a-z0-9_]+$/)
     - `language?`: `string` — IsString
@@ -109,7 +109,7 @@ Código: `src/modules/mensajeria-cliente/presentation/http/plantilla-whatsapp.co
 
 ### POST /whatsapp-template/utility/image
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_ADMINISTRACION
 - Body `CrearPlantillaImagenDto`:
     - `name`: `string` — IsString, Matches(/^[a-z0-9_]+$/)
     - `language?`: `string` — IsString
@@ -121,14 +121,14 @@ Código: `src/modules/mensajeria-cliente/presentation/http/plantilla-whatsapp.co
 
 ### POST /whatsapp-template/media-handle
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_ADMINISTRACION
 - Multipart: `FileInterceptor('file', { limits: { fileSize: TAMANO_MAXIMO_IMAGEN } })`
 - Archivo `file`: `unknown`
 - Responde: `{ handle: string; fileName: string; mimeType: string; size: number }`
 
 ### DELETE /whatsapp-template/meta/name/:name
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_ADMINISTRACION
 - Ruta `name`: `string`
 - Responde: `{ name: string; eliminada: boolean }`
 

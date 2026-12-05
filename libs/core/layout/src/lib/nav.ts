@@ -80,8 +80,6 @@ export const NAV: NavItem[] = [
     icon: 'lucideBot',
     children: [
       { label: 'Bot', path: '/bot', permission: P.BOT_VER },
-      { label: 'Mensajería WhatsApp', path: '/whatsapp', permission: P.WHATSAPP_VER },
-      { label: 'Galería', path: '/whatsapp/galeria', permission: P.WHATSAPP_GALERIA_VER },
       { label: 'Plantillas Meta', path: '/whatsapp/plantillas', permission: P.WHATSAPP_PLANTILLAS_VER },
       { label: 'Enviar campaña', path: '/whatsapp/campanas', permission: P.WHATSAPP_CAMPANAS_VER },
     ],

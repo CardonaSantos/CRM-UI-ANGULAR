@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `8596189 refactorizacion mikro-tik #1 — seguridad: administrar routers solo super admin, admin y coordinador; contraseña al cambiar la conexión; sin huellas en el log`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `4bcbea9 refactorizacion cliente #5 — agregar contacto rechaza los datos inválidos como promesa`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).

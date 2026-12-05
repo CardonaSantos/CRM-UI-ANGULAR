@@ -57,7 +57,7 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
 
 ### GET /internet-customer/whatsapp-campaing
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA
 - Query `ListarClientesCampaniaQueryDto`:
     - `nombre?`: `string` — Recortar, IsString, MaxLength(255)
     - `zonaId?`: `number` — IsInt, Min(1)
