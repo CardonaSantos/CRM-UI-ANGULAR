@@ -552,6 +552,7 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 - Decidido por el dueño (5-dic) para 18b: solo hoja carta; las notas de costos de la instalación **no** se imprimen.
 - Pendiente en el servidor: no se guarda el contrato emitido (reimprimir usa el texto actual); el técnico no puede imprimirlo.
 - Probada solo con una API simulada.
+- Error visto en producción (4-dic): una instalación sin cuenta PPPoE responde 500 al abrirla **y al crearla** (ya guardada, por eso se repite al reintentar). Producción corre el código anterior (`cuentaPppoe.id`); en `refactorizaciones-hexagonales` está corregido desde `cliente-instalacion #6` (`031b31d`) y el alta es una sola transacción. El React de producción tampoco admite la cuenta vacía: se arregla al desplegar servidor y UI nuevos.
 
 - `GET /contrato-plantilla`, `POST /contrato-plantilla`, `GET /contrato-plantilla/:plantillaId`, `PATCH /contrato-plantilla/:plantillaId`, `DELETE /contrato-plantilla/:plantillaId`
 
