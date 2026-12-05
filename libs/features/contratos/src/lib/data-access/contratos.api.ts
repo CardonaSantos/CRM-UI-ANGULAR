@@ -4,6 +4,7 @@ import { API_BASE_URL } from '@nova/core/http';
 import type { Paginated } from '@nova/shared/models';
 import { toHttpParams } from '@nova/shared/util';
 import type {
+  DocumentoContrato,
   Plantilla,
   PlantillaBody,
   PlantillaResumen,
@@ -13,7 +14,8 @@ import type {
 @Injectable({ providedIn: 'root' })
 export class PlantillasContratoApi {
   private readonly http = inject(HttpClient);
-  private readonly url = `${inject(API_BASE_URL)}/contrato-plantilla`;
+  private readonly base = inject(API_BASE_URL);
+  private readonly url = `${this.base}/contrato-plantilla`;
 
   lista(query: PlantillasQuery) {
     return this.http.get<Paginated<PlantillaResumen>>(this.url, {
@@ -23,6 +25,13 @@ export class PlantillasContratoApi {
 
   detalle(id: number) {
     return this.http.get<Plantilla>(`${this.url}/${id}`);
+  }
+
+  documento(instalacionId: number, plantillaId: number) {
+    return this.http.get<DocumentoContrato>(
+      `${this.base}/contrato-cliente/documento`,
+      { params: toHttpParams({ instalacionId, plantillaId }) },
+    );
   }
 
   crear(body: PlantillaBody) {

@@ -39,6 +39,24 @@ export function injectPlantilla(id: () => number | null) {
   });
 }
 
+/** Sin caché: lo que se imprime es lo que el servidor arma en ese momento. */
+export function injectDocumentoContrato(
+  instalacionId: () => number,
+  plantillaId: () => number | null,
+) {
+  const api = inject(PlantillasContratoApi);
+  return injectQuery(() => {
+    const instalacion = instalacionId();
+    const plantilla = plantillaId();
+    return {
+      queryKey: [...plantillasKeys.all, 'documento', instalacion, plantilla],
+      queryFn: () => lastValueFrom(api.documento(instalacion, plantilla ?? 0)),
+      enabled: plantilla !== null,
+      gcTime: 0,
+    };
+  });
+}
+
 export function injectCrearPlantilla() {
   const api = inject(PlantillasContratoApi);
   const client = inject(QueryClient);

@@ -52,7 +52,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 15 | Desinstalaciones | ✅ 4-dic | `desinstalaciones` | `cliente-desinstalacion` | K10 |
 | 16 | PPPoE | ✅ 5-dic; falta probar contra el servidor y un router reales | `pppoe` | `pppoe-*` | K13 |
 | 17 | Routers MikroTik | ✅ 5-dic; falta probar contra el servidor y un router reales | `routers` | `src/mikro-tik` | K13 |
-| 18 | Plantillas de contrato | ⏳ 18a aprobada; falta 18b | `contratos` | `contrato-cliente` | — |
+| 18 | Plantillas de contrato | ✅ 5-dic; falta probar contra el servidor y plantillas reales | `contratos` | `contrato-cliente` | — |
 | 19 | WhatsApp: campañas y plantillas | ⬜ | `whatsapp` | `mensajeria-cliente` | — |
 | 20 | Jornadas y ubicación | ⬜ | `tracking` | `real-time-location` | K14, K16 |
 | 21 | Notificaciones | ⬜ | `notificaciones` | `notificacion` | K12, K14, K15 |
@@ -543,11 +543,12 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 | Entrega | Qué | Estado |
 |---|---|---|
 | **18a** | `/contratos/plantillas`: lista con búsqueda y orden; ficha, alta, edición y duplicar; variables que se insertan donde está el cursor, vista previa y aviso de lo que saldría sin rellenar | aprobada (5-dic) |
-| **18b** | Imprimir el contrato desde la instalación (`GET /contrato-cliente/documento`) | pendiente |
+| **18b** | Botón «Contrato» en la instalación → `/contratos/instalacion/:id`: se elige la plantilla (`?plantilla=`) y se imprime o guarda como PDF desde el navegador | aprobada (5-dic) |
 
 - La plantilla es texto plano: **no** se usa `ngx-tiptap` (K18 descartado). El kit ganó `app-textarea` con `[autoGrow]="false"` e `insert()`.
 - El servidor solo reemplaza `[variable]`. La lista de variables está copiada en `contratos/ui/plantilla-datos.ts` (no hay ruta que las liste).
 - Oficina y coordinador leen; crear, editar y eliminar: super admin y admin (`plantillas-contrato.administrar`).
+- La hoja imprime las observaciones de la instalación, como el sistema anterior.
 - Decidido por el dueño (5-dic) para 18b: solo hoja carta; las notas de costos de la instalación **no** se imprimen.
 - Pendiente en el servidor: no se guarda el contrato emitido (reimprimir usa el texto actual); el técnico no puede imprimirlo.
 - Probada solo con una API simulada.

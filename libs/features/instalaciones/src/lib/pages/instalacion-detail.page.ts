@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
-import { lucideCalendarClock, lucideCheck, lucideCircleX, lucideHistory, lucideImage, lucidePencil, lucideUsers, lucideWallet, lucideWrench } from '@ng-icons/lucide';
+import { lucideCalendarClock, lucideCheck, lucideCircleX, lucideFileText, lucideHistory, lucideImage, lucidePencil, lucideUsers, lucideWallet, lucideWrench } from '@ng-icons/lucide';
 import { AppAlert, AppButton, AppConfirm, AppDataReady, AppDataState, AppDetailLayout, AppKeyValue, AppPage, type AppPageAction, AppSection, AppStack, AppTab, type AppTabItem, AppToast, injectUrlTab } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import type { InstalacionDetalle } from '../data-access/instalaciones.models';
@@ -21,7 +21,7 @@ const PESTANAS = ['trabajo', 'tecnicos', 'costos', 'evidencias', 'historial'] as
 @Component({
   selector: 'nv-instalacion-detail-page',
   imports: [AppPage, AppStack, AppAlert, AppDataState, AppDataReady, AppDetailLayout, AppTab, AppSection, AppKeyValue, InstalacionResumen, InstalacionTrabajo, OperacionEquipo, OperacionEvidencias, InstalacionHistorial, InstalacionReprogramar, InstalacionCompletar, InstalacionPrealta, AppButton],
-  providers: [provideIcons({ lucideCalendarClock, lucideCheck, lucideCircleX, lucideHistory, lucideImage, lucidePencil, lucideUsers, lucideWallet, lucideWrench })],
+  providers: [provideIcons({ lucideCalendarClock, lucideCheck, lucideCircleX, lucideFileText, lucideHistory, lucideImage, lucidePencil, lucideUsers, lucideWallet, lucideWrench })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page [title]="titulo()" backLink="/instalaciones" [breadcrumbs]="migas()" [actions]="acciones()">
@@ -67,6 +67,7 @@ export class InstalacionDetailPage {
   private readonly router = inject(Router);
   private readonly authz = inject(Authorization);
   protected readonly puedeEditar = this.authz.can(CRM_PERMISSION.INSTALACIONES_EDITAR);
+  private readonly puedeImprimirContrato = this.authz.can(CRM_PERMISSION.PLANTILLAS_CONTRATO_VER);
   protected readonly puedePrealta = this.authz.can(CRM_PERMISSION.PPPOE_PREALTA_REINTENTAR);
 
   /** `:id` de la ruta. */
@@ -87,9 +88,14 @@ export class InstalacionDetailPage {
 
   protected readonly acciones = computed<readonly AppPageAction[]>(() => {
     const i = this.instalacion.data();
-    if (!i || !this.puedeEditar) return [];
+    if (!i) return [];
+    const contrato: readonly AppPageAction[] = this.puedeImprimirContrato
+      ? [{ label: 'Contrato', icon: 'lucideFileText', variant: 'outline', run: () => void this.router.navigate(['/contratos/instalacion', i.id]) }]
+      : [];
+    if (!this.puedeEditar) return contrato;
     const { editar, reprogramar, completar, cancelar } = i.acciones;
     return [
+      ...contrato,
       { label: 'Editar', icon: 'lucidePencil', variant: 'outline', hidden: !editar.habilitada, run: () => void this.router.navigate(['/instalaciones', i.id, 'editar']) },
       { label: 'Completar', icon: 'lucideCheck', primary: true, hidden: !completar.habilitada, run: () => this.completando.set(true) },
       { label: 'Reprogramar', icon: 'lucideCalendarClock', variant: 'outline', hidden: !reprogramar.habilitada, run: () => this.reprogramando.set(true) },

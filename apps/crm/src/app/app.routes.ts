@@ -61,7 +61,7 @@ export const appRoutes: Route[] = [
       // Cada pantalla de PPPoE con su permiso; las que faltan caen en la pendiente.
       { path: 'pppoe', loadChildren: () => import('@nova/features/pppoe').then((m) => m.PPPOE_ROUTES) },
       {
-        path: 'contratos/plantillas',
+        path: 'contratos',
         canMatch: [permissionGuard],
         data: { permission: P.PLANTILLAS_CONTRATO_VER },
         loadChildren: () => import('@nova/features/contratos').then((m) => m.CONTRATOS_ROUTES),

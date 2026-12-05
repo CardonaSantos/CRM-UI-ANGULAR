@@ -1,4 +1,8 @@
-import type { Plantilla } from '../data-access/contratos.models';
+import type {
+  DocumentoContrato,
+  Plantilla,
+} from '../data-access/contratos.models';
+import { costosContrato } from './contrato-datos';
 import {
   bloques,
   conEjemplos,
@@ -21,6 +25,26 @@ describe('plantilla de contrato', () => {
 
     expect(sinRellenar(texto)).toEqual(['[otra]', '{nombre_cliente}']);
     expect(conEjemplos('[plan_nombre] [otra]')).toBe('Hogar 20 [otra]');
+  });
+
+  it('suma solo los costos cobrados y la primera mensualidad', () => {
+    const documento = {
+      instalacion: {
+        costoInstalacion: 150,
+        costoMateriales: 0,
+        costoManoObra: 50,
+        costoOtros: 0,
+      },
+      servicio: { precio: 200 },
+    } as DocumentoContrato;
+
+    const costos = costosContrato(documento);
+
+    expect(costos.lineas.map((l) => l.nombre)).toEqual([
+      'Instalación',
+      'Mano de obra',
+    ]);
+    expect([costos.total, costos.inicial]).toEqual([200, 400]);
   });
 
   it('reconoce los títulos numerados', () => {
