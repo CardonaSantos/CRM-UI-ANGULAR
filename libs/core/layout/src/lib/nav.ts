@@ -99,8 +99,7 @@ export const NAV: NavItem[] = [
     label: 'Red',
     icon: 'lucideCable',
     children: [
-      { label: 'OLT', path: '/red/olt', permission: P.OPTICO_VER },
-      { label: 'Routers MikroTik', path: '/red/routers', permission: P.OPTICO_VER },
+      { label: 'Routers MikroTik', path: '/red/routers', permission: P.ROUTERS_ADMINISTRAR },
     ],
   },
   {

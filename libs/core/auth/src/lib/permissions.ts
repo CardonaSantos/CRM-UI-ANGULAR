@@ -61,7 +61,7 @@ export const CRM_PERMISSION = {
   COBRANZA_VER: 'cobranza.ver',
 
   // Red
-  OPTICO_VER: 'optico.ver',
+  ROUTERS_ADMINISTRAR: 'routers.administrar',
 
   // Créditos
   CREDITOS_VER: 'creditos.ver',

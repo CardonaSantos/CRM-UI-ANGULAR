@@ -6,7 +6,7 @@ Código: `src/mikro-tik/presentation/mikro-tik.controller.ts`
 
 ### POST /mikro-tik
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_PPPOE
 - Body `CreateMikroTikDto`:
     - `empresaId`: `number` — IsInt, Min(1)
     - `nombre`: `string` — IsString, IsNotEmpty, MaxLength(160)
@@ -32,7 +32,7 @@ Código: `src/mikro-tik/presentation/mikro-tik.controller.ts`
 
 ### PATCH /mikro-tik/:id
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_PPPOE · OperacionSensible
 - Ruta `id`: `number`
 - Body `UpdateMikroTikDto`:
     - `nombre?`: `string` — IsString, IsNotEmpty, MaxLength(160)
@@ -43,22 +43,23 @@ Código: `src/mikro-tik/presentation/mikro-tik.controller.ts`
     - `descripcion?`: `null | string` — IsString, MaxLength(2_000)
     - `activo?`: `boolean` — IsBoolean
     - `oltId?`: `null | number` — IsInt, Min(1)
+    - `contrasenaActual?`: `string` — IsString, MaxLength(512)
 - Responde: `{ id: number; empresaId: number; nombre: string; host: string; sshPort: number; usuario: string; descripcion: null | string; activo: boolean; oltId: null | number; tieneCredencialSsh: boolean; creadoEn: ISO; actualizadoEn: ISO }`
 
 ### PATCH /mikro-tik/:id/desactivar
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_PPPOE
 - Ruta `id`: `number`
 - Responde: `{ id: number; activo: boolean; nombre: string }`
 
 ### PATCH /mikro-tik/:id/reactivar
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_PPPOE
 - Ruta `id`: `number`
 - Responde: `{ id: number; activo: boolean; nombre: string }`
 
 ### DELETE /mikro-tik/:id
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_PPPOE
 - Ruta `id`: `number`
 - Responde: `{ id: number; eliminado: boolean }`

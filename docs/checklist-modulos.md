@@ -51,7 +51,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 14 | Instalaciones | ✅ 4-dic | `instalaciones` | `cliente-instalacion` | K10, K13 |
 | 15 | Desinstalaciones | ✅ 4-dic | `desinstalaciones` | `cliente-desinstalacion` | K10 |
 | 16 | PPPoE | ✅ 5-dic; falta probar contra el servidor y un router reales | `pppoe` | `pppoe-*` | K13 |
-| 17 | Routers MikroTik | ⬜ | `routers` | `src/mikro-tik` | K13 |
+| 17 | Routers MikroTik | ✅ 5-dic; falta probar contra el servidor y un router reales | `routers` | `src/mikro-tik` | K13 |
 | 18 | Plantillas de contrato | ⬜ | `contratos` | `contrato-cliente` | K18 |
 | 19 | WhatsApp: campañas y plantillas | ⬜ | `whatsapp` | `mensajeria-cliente` | — |
 | 20 | Jornadas y ubicación | ⬜ | `tracking` | `real-time-location` | K14, K16 |
@@ -528,7 +528,14 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 
 ## 17. Routers MikroTik
 
-`/red/routers`. Sin refactorizar en el servidor.
+`/red/routers`. Sin refactorizar en el servidor; solo lleva un parche de seguridad (`mikro-tik #1`, 5-dic, subido).
+
+- Aprobado el 5-dic: lista, alta y edición. Sin detalle ni «eliminar» (hace lo mismo que retirar). Menú: fuera OLT.
+- Administran `SUPER_ADMIN`, `ADMIN` y `COORDINADOR_OPERACIONES`; la consulta sigue abierta porque la usan los filtros de clientes.
+- Cambiar host, puerto, usuario o contraseña del router pide la contraseña del operador. Al crear, `empresaId` sale de la sesión (la ruta lo exige).
+- Al retirar se avisa cuántas cuentas PPPoE quedan sin control.
+- Pendiente en el servidor: no se verifica la huella SSH del router (requiere guardarla por router y una migración); no hay «probar conexión».
+- Falta probar contra el servidor real.
 - `GET /mikro-tik`, `POST /mikro-tik`, `GET /mikro-tik/:id`, `PATCH /mikro-tik/:id`, `PATCH /mikro-tik/:id/desactivar`, `PATCH /mikro-tik/:id/reactivar`, `DELETE /mikro-tik/:id`
 
 ## 18. Plantillas de contrato

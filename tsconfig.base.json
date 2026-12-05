@@ -52,6 +52,9 @@
       "@nova/features/pppoe": [
         "./libs/features/pppoe/src/index.ts"
       ],
+      "@nova/features/routers": [
+        "./libs/features/routers/src/index.ts"
+      ],
       "@nova/features/cobranza": [
         "./libs/features/cobranza/src/index.ts"
       ],
