@@ -52,6 +52,7 @@ export const CRM_PERMISSION = {
 
   // Contratos
   PLANTILLAS_CONTRATO_VER: 'plantillas-contrato.ver',
+  PLANTILLAS_CONTRATO_ADMINISTRAR: 'plantillas-contrato.administrar',
 
   // Cobros
   RUTAS_COBRO_VER: 'rutas-cobro.ver',

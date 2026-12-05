@@ -42,6 +42,8 @@
           <app-radio-group direction="row" [options]="tipos" [formField]="f.tipo" />
         </app-field>
 
+        <app-field label="Texto largo" for="fd-largo" hint="Alto fijo con desplazamiento propio; el botón escribe donde está el cursor"><app-textarea #largo inputId="fd-largo" [rows]="4" [autoGrow]="false" /><app-button variant="outline" size="sm" (click)="largo.insert('[nombre_cliente]')">Insertar variable</app-button>
+        </app-field>
         <app-field label="Notas" for="fd-notas" [field]="f.notas">
           <app-textarea inputId="fd-notas" placeholder="Referencias de la dirección…" [formField]="f.notas" />
         </app-field>

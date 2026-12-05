@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormField, email, form, maxLength, minLength, required, submit } from '@angular/forms/signals';
 import {
+  AppButton,
   AppCheckbox,
   AppCode,
   AppCombobox,
@@ -60,7 +61,7 @@ const EMPTY: FormDemo = {
 @Component({
   selector: 'nv-catalog-forms',
   imports: [
-    FormField, AppCode, AppSection, AppStack, AppGrid, AppField, AppInput, AppTextarea, AppSelect, AppCombobox,
+    FormField, AppButton, AppCode, AppSection, AppStack, AppGrid, AppField, AppInput, AppTextarea, AppSelect, AppCombobox,
     AppComboboxMulti, AppSignaturePad, AppPrintSheet, AppCheckbox, AppSwitch, AppRadioGroup, AppDatePicker, AppDateRange, AppDatetimePicker, AppMonthPicker,
     AppSearchInput, AppMoneyInput, AppPhoneInput, AppFileUpload, AppImageUpload, AppFormActions,
   ],

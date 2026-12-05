@@ -47,6 +47,19 @@ describe('controles de formulario del kit', () => {
     expect(el.querySelector('[role="alert"]')).toBeNull();
   });
 
+  it('app-textarea inserta donde está la selección', () => {
+    const fixture = TestBed.createComponent(AppTextarea);
+    fixture.componentRef.setInput('maxLength', 20);
+    fixture.componentRef.setInput('value', 'Hola ___.');
+    fixture.detectChanges();
+    const area = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    area.setSelectionRange(5, 8);
+    fixture.componentInstance.insert('[nombre]');
+    expect(fixture.componentInstance.value()).toBe('Hola [nombre].');
+    fixture.componentInstance.insert('x'.repeat(20));
+    expect(fixture.componentInstance.value()).toBe('Hola [nombre].');
+  });
+
   it('app-checkbox y app-switch implementan FormCheckboxControl', async () => {
     const fixture = TestBed.createComponent(FormHost);
     await fixture.whenStable();
