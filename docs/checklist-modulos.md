@@ -50,7 +50,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 13 | Cobranza | ✅ 13a y 13b aprobadas (4-dic); falta probar contra el servidor real | `cobranza` | `cobranza` | — |
 | 14 | Instalaciones | ✅ 4-dic | `instalaciones` | `cliente-instalacion` | K10, K13 |
 | 15 | Desinstalaciones | ✅ 4-dic | `desinstalaciones` | `cliente-desinstalacion` | K10 |
-| 16 | PPPoE | ⏳ 16a en curso | `pppoe` | `pppoe-*` | K13 |
+| 16 | PPPoE | ✅ 5-dic; falta probar contra el servidor y un router reales | `pppoe` | `pppoe-*` | K13 |
 | 17 | Routers MikroTik | ⬜ | `routers` | `src/mikro-tik` | K13 |
 | 18 | Plantillas de contrato | ⬜ | `contratos` | `contrato-cliente` | K18 |
 | 19 | WhatsApp: campañas y plantillas | ⬜ | `whatsapp` | `mensajeria-cliente` | — |
@@ -491,15 +491,22 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 
 **Toca routers reales.** `/pppoe/cuentas`, `/pppoe/operaciones`, `/pppoe/homologaciones`, `/pppoe/auditoria`.
 
-### Estado (4-dic)
+### Estado (5-dic)
 
 | Entrega | Contenido | Estado |
 |---|---|---|
-| **16a** | `/pppoe/homologaciones` (alta y código de perfil en diálogo, activar y desactivar) y `/pppoe/auditoria` | en curso |
-| **16b** | `/pppoe/cuentas` y `/pppoe/cuentas/:id`: resumen, conexión, operaciones, historial, revelar contraseña; enlace desde la ficha | pendiente |
-| **16c** | suspender, reactivar, dar de baja, reintentar, recuperar; `/pppoe/operaciones` y detalle con pasos; cancelar | pendiente |
-| **16d** | alta manual (prealta → provisionar) y adopción (verificar → adoptar) | pendiente |
+| **16a** | `/pppoe/homologaciones` (alta y código de perfil en diálogo, activar y desactivar) y `/pppoe/auditoria` | aprobada 5-dic (datos simulados) |
+| **16b** | `/pppoe/cuentas` (vistas por estado con contador, filtros) y `/pppoe/cuentas/:id` (cuenta, operaciones, historial; ver y copiar la contraseña); enlace desde la ficha | aprobada 5-dic (datos simulados) |
+| **16c** | suspender, reactivar y dar de baja desde la cuenta; reintentar, cerrar atascada y cancelar; `/pppoe/operaciones` y su detalle con pasos e intentos | aprobada 5-dic (router simulado) |
+| **16d** | `/pppoe/cuentas/nueva`: cuenta nueva (prealta, y «Activar servicio» desde la cuenta) o adopción de un usuario que ya está en el router (comprobar → adoptar); enlace desde la ficha | aprobada 5-dic (router simulado) |
 
+- Servidor aplicado y subido el 4-dic (`d8386cb`, sin migración): `pppoe-automatizacion #16` (acciones `darDeBaja`, `requiereContrasena` y en el detalle de operación; `contadores` de cuentas y operaciones; fechas de operaciones por día de Guatemala) y `#17` (PPPoE solo para los tres roles; la consulta de cuentas y `select` quedan para oficina).
+- La sección PPPoE del menú no la ve oficina; desde instalaciones conserva prealta y credenciales.
+- Una operación fallida o parcial bloquea las demás acciones de la cuenta hasta reintentarla (regla del servidor).
+- Las acciones del router usan un diálogo propio (motivo y contraseña), sin aviso emergente de error: el rechazo se lee dentro y la falla queda escrita en la cuenta. La clave de idempotencia es una por apertura.
+- «Cerrar operación atascada» se ofrece solo si lleva más de 2 minutos (criterio de la UI; el servidor la admite desde el inicio).
+- Alta y adopción: solo los tres roles de PPPoE (oficina da de alta desde instalaciones). La adopción se comprueba primero; si se cambia un dato, hay que volver a comprobar. La contraseña del usuario del router no se guarda en la URL ni en el navegador.
+- Falta probar contra el servidor y un router reales.
 - No se construye «autorizar»: ningún flujo actual deja operaciones esperando autorización.
 - Permisos (dueño, 4-dic): PPPoE lo administran `SUPER_ADMIN`, `ADMIN` y `COORDINADOR_OPERACIONES`, que pueden hacer todo con la cuenta.
 

@@ -6,7 +6,7 @@ Código: `src/modules/pppoe-perfil-homologacion/presentation/http/perfil-homolog
 
 ### POST /ppoe-perfil-homologacion
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_PPPOE
 - Body `CrearPerfilHomologacionDto`:
     - `mikrotikRouterId`: `number` — IsInt, Min(1)
     - `servicioInternetId`: `number` — IsInt, Min(1)
@@ -17,7 +17,7 @@ Código: `src/modules/pppoe-perfil-homologacion/presentation/http/perfil-homolog
 
 ### GET /ppoe-perfil-homologacion
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_PPPOE
 - Query `ListarPerfilesHomologacionQueryDto`:
     - `page?`: `number` — IsInt, Min(1)
     - `limit?`: `number` — IsInt, Min(1), Max(LIMITE_MAXIMO)
@@ -29,20 +29,20 @@ Código: `src/modules/pppoe-perfil-homologacion/presentation/http/perfil-homolog
 
 ### GET /ppoe-perfil-homologacion/select
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_OFICINA
 - Query `ListarPerfilesHomologacionSeleccionablesQueryDto`:
     - `search?`: `string` — Recortar, IsString, MaxLength(100)
 - Responde: `({ id: number; codigoPerfil: string; mikrotikRouterId: number; servicioInternetId: number; mikrotikRouter: { id: number; nombre: string }; servicioInternet: { id: number; nombre: string; velocidad: null | string; precio: number } })[]`
 
 ### GET /ppoe-perfil-homologacion/:id
 
-- Acceso: cualquier sesión
+- Acceso: Roles: ROLES_PPPOE
 - Ruta `id`: `number`
 - Responde: `{ id: number; empresaId: number; mikrotikRouterId: number; servicioInternetId: number; codigoPerfil: string; activo: boolean; creadoPorId: null | number; actualizadoPorId: null | number; creadoEn: string; actualizadoEn: string }`
 
 ### PATCH /ppoe-perfil-homologacion/:id/codigo-perfil
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_PPPOE
 - Ruta `id`: `number`
 - Body `ActualizarCodigoPerfilHomologacionDto`:
     - `codigoPerfil`: `string` — IsString, IsNotEmpty, MaxLength(100)
@@ -51,12 +51,12 @@ Código: `src/modules/pppoe-perfil-homologacion/presentation/http/perfil-homolog
 
 ### PATCH /ppoe-perfil-homologacion/:id/activar
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_PPPOE
 - Ruta `id`: `number`
 - Responde: `{ id: number; empresaId: number; mikrotikRouterId: number; servicioInternetId: number; codigoPerfil: string; activo: boolean; creadoPorId: null | number; actualizadoPorId: null | number; creadoEn: string; actualizadoEn: string }`
 
 ### PATCH /ppoe-perfil-homologacion/:id/desactivar
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_PPPOE
 - Ruta `id`: `number`
 - Responde: `{ id: number; empresaId: number; mikrotikRouterId: number; servicioInternetId: number; codigoPerfil: string; activo: boolean; creadoPorId: null | number; actualizadoPorId: null | number; creadoEn: string; actualizadoEn: string }`

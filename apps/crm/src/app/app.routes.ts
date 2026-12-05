@@ -58,6 +58,8 @@ export const appRoutes: Route[] = [
         data: { permission: P.DESINSTALACIONES_VER },
         loadChildren: () => import('@nova/features/desinstalaciones').then((m) => m.DESINSTALACIONES_ROUTES),
       },
+      // Cada pantalla de PPPoE con su permiso; las que faltan caen en la pendiente.
+      { path: 'pppoe', loadChildren: () => import('@nova/features/pppoe').then((m) => m.PPPOE_ROUTES) },
       // `/instalaciones` y `/instalaciones/tecnico`, cada una con su permiso.
       { path: 'instalaciones', loadChildren: () => import('@nova/features/instalaciones').then((m) => m.INSTALACIONES_ROUTES) },
       {

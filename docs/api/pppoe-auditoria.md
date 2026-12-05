@@ -27,7 +27,7 @@ Código: `src/modules/pppoe-auditoria/presentation/http/pppoe-auditoria.controll
 
 ### GET /pppoe-auditoria
 
-- Acceso: Roles: ROLES_OFICINA
+- Acceso: Roles: ROLES_PPPOE
 - Query `ListarPppoeAuditoriasQueryDto`:
     - `empresaId?`: `number` — IsInt, Min(1)
     - `page?`: `number` — IsInt, Min(1)

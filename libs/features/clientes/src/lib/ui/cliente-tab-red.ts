@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import { lucideWifi } from '@ng-icons/lucide';
 import { AppEmptyState, AppKeyValue, type AppKeyValueItem, AppSecretValue, AppSection, AppStack } from '@nova/app';
+import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import { ESTADO_PPPOE } from '@nova/core/catalogs';
 import { type ClienteFicha, estiloDe } from '../data-access/clientes.models';
 
@@ -11,7 +13,7 @@ import { type ClienteFicha, estiloDe } from '../data-access/clientes.models';
  */
 @Component({
   selector: 'nv-cliente-tab-red',
-  imports: [AppStack, AppSection, AppKeyValue, AppSecretValue, AppEmptyState],
+  imports: [AppStack, AppSection, AppKeyValue, AppSecretValue, AppEmptyState, RouterLink],
   providers: [provideIcons({ lucideWifi })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -19,7 +21,23 @@ import { type ClienteFicha, estiloDe } from '../data-access/clientes.models';
       @if (conexion().length) {
         <app-section title="Conexión">
           <app-key-value [items]="conexion()" />
+          @if (verCuenta && cliente().cuentaPppoe; as cuenta) {
+            <a
+              class="text-primary focus-visible:ring-ring self-start rounded-sm text-sm font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+              routerLink="/pppoe/cuentas"
+              [queryParams]="{ search: cuenta.usuario }"
+              >Ver la cuenta PPPoE</a
+            >
+          }
         </app-section>
+      }
+      @if (verCuenta && !cliente().cuentaPppoe) {
+        <a
+          class="text-primary focus-visible:ring-ring self-start rounded-sm text-sm font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+          routerLink="/pppoe/cuentas/nueva"
+          [queryParams]="{ clienteId: cliente().id }"
+          >Dar de alta su cuenta PPPoE</a
+        >
       }
       @if (tieneWifi()) {
         <app-section title="Wi-Fi del cliente">
@@ -42,6 +60,8 @@ import { type ClienteFicha, estiloDe } from '../data-access/clientes.models';
 })
 export class ClienteTabRed {
   readonly cliente = input.required<ClienteFicha>();
+
+  protected readonly verCuenta = inject(Authorization).can(CRM_PERMISSION.PPPOE_ADMINISTRACION_VER);
 
   protected readonly tieneWifi = computed(() => !!(this.cliente().ssidRouter || this.cliente().contrasenaWifi));
   protected readonly red = computed<AppKeyValueItem[]>(() => [{ label: 'Nombre de la red', value: this.cliente().ssidRouter }]);

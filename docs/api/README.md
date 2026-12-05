@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `1cf5060 refactorizacion cliente-desinstalacion #5 — la bandeja de autorizaciones devuelve solo las pendientes por responder`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `d8386cb refactorizacion pppoe-automatizacion #17 — PPPoE solo para super admin, admin y coordinador; consultar cuentas y el selector siguen para oficina`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).
@@ -8,6 +8,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 ## Grupos de roles
 
 - `ROLES_OFICINA` = `[ RolUsuario.SUPER_ADMIN, RolUsuario.ADMIN, RolUsuario.COORDINADOR_OPERACIONES, RolUsuario.OFICINA, ]`
+- `ROLES_PPPOE` = `[ RolUsuario.SUPER_ADMIN, RolUsuario.ADMIN, RolUsuario.COORDINADOR_OPERACIONES, ]`
 - `ROLES_ADMINISTRACION` = `[ RolUsuario.SUPER_ADMIN, RolUsuario.ADMIN, ]`
 - `ROLES_COBRANZA` = `[ ...ROLES_ADMINISTRACION, RolUsuario.COORDINADOR_OPERACIONES, ]`
 - `ROLES_SUPER_ADMIN` = `[RolUsuario.SUPER_ADMIN]`
@@ -35,8 +36,8 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [mikro-tik](mikro-tik.md) — 7 rutas
 - [notificacion](notificacion.md) — 8 rutas
 - [pppoe-auditoria](pppoe-auditoria.md) — 2 rutas
-- [pppoe-automatizacion](pppoe-automatizacion.md) — 13 rutas
-- [pppoe-cliente-cuenta](pppoe-cliente-cuenta.md) — 3 rutas
+- [pppoe-automatizacion](pppoe-automatizacion.md) — 14 rutas
+- [pppoe-cliente-cuenta](pppoe-cliente-cuenta.md) — 4 rutas
 - [pppoe-perfil-homologacion](pppoe-perfil-homologacion.md) — 7 rutas
 - [real-time-location](real-time-location.md) — 9 rutas
 - [reports](reports.md) — 1 rutas

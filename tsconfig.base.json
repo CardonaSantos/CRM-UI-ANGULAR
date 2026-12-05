@@ -49,6 +49,9 @@
       "@nova/core/facturacion": [
         "./libs/core/facturacion/src/index.ts"
       ],
+      "@nova/features/pppoe": [
+        "./libs/features/pppoe/src/index.ts"
+      ],
       "@nova/features/cobranza": [
         "./libs/features/cobranza/src/index.ts"
       ],
