@@ -17,6 +17,8 @@ import { GoogleMapsLoader } from './google-maps-loader';
 import type { AppMapPoint } from './app-route-map';
 
 const OPCIONES: google.maps.MapOptions = {
+  // Satélite con etiquetas de calles y lugares.
+  mapTypeId: 'hybrid',
   clickableIcons: false,
   streetViewControl: false,
   mapTypeControl: true,
@@ -62,10 +64,10 @@ const OPCIONES: google.maps.MapOptions = {
               <map-polyline [path]="ruta()" [options]="linea()" />
             }
             @if (ruta().length > 0) {
-              <map-marker [position]="ruta()[0]" [label]="'A'" title="Inicio" />
+              <map-marker [position]="ruta()[0]" [options]="marcaA()" title="Inicio" />
             }
             @if (ruta().length > 1) {
-              <map-marker [position]="ruta()[ruta().length - 1]" [label]="'B'" title="Último punto" />
+              <map-marker [position]="ruta()[ruta().length - 1]" [options]="marcaB()" title="Último punto" />
             }
             @if (elegido(); as p) {
               <map-marker [position]="p" title="Punto elegido" />
@@ -112,6 +114,13 @@ export class AppRouteMapView {
     };
   });
 
+  /**
+   * «A» (verde, grande) y «B» (rojo, más chica y encima): si el recorrido termina donde empezó, la «B» queda dentro
+   * del aro de la «A» y las dos se leen.
+   */
+  protected readonly marcaA = computed<google.maps.MarkerOptions>(() => this.marca('A', 'success', 15, 1));
+  protected readonly marcaB = computed<google.maps.MarkerOptions>(() => this.marca('B', 'danger', 10, 2));
+
   constructor() {
     // El script se pide cuando el mapa se muestra por primera vez, no al arrancar la app.
     void this.loader.load();
@@ -133,9 +142,24 @@ export class AppRouteMapView {
     });
   }
 
-  /** El color de la línea sale del acento del tema (`--app-primary`), como las gráficas. */
-  private color(): string {
-    const raw = getComputedStyle(this.doc.documentElement).getPropertyValue('--app-primary').trim();
+  private marca(letra: string, token: string, escala: number, zIndex: number): google.maps.MarkerOptions {
+    return {
+      zIndex,
+      label: { text: letra, color: 'white', fontWeight: '700', fontSize: '12px' },
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: escala,
+        fillColor: this.color(token),
+        fillOpacity: 1,
+        strokeColor: 'white',
+        strokeWeight: 2,
+      },
+    };
+  }
+
+  /** Los colores salen de los tokens del tema: el acento para la línea, éxito y peligro para «A» y «B». */
+  private color(token = 'primary'): string {
+    const raw = getComputedStyle(this.doc.documentElement).getPropertyValue(`--app-${token}`).trim();
     const [h, s, l] = raw.split(/\s+/);
     return h && s && l ? `hsl(${h}, ${s}, ${l})` : 'currentColor';
   }

@@ -80,7 +80,7 @@ export class JornadaPuntos {
 
   protected readonly list = injectUrlList(
     { sesion: urlId() },
-    { pageSize: 25 },
+    { pageSize: 10 },
   );
   protected readonly opciones = computed(() =>
     this.sesiones().map((s) => ({
