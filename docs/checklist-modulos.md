@@ -56,7 +56,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 19 | WhatsApp: campañas y plantillas | ✅ aprobada (7-dic) | `whatsapp` | `mensajeria-cliente` | — |
 | 20 | Jornadas y ubicación | ✅ 20a y 20b aprobados y comiteados (7-dic) | `tracking` | `real-time-location` | K14, K16 |
 | 21 | Notificaciones | ✅ 7-dic | `notificaciones` | `notificacion` | K12, K14, K15 |
-| 22 | Tareas programadas | ⬜ | `tareas` | `tareas-programadas` | — |
+| 22 | Tareas programadas | ✅ 7-dic | `tareas` | `tareas-programadas` | — |
 | 23 | Reportes | ⬜ | `reportes` | `excel-reports`, `reports`, `src/generate-reports` | — |
 | 24 | Créditos | ⬜ | `creditos` | `src/credito` (sin refactorizar) | K17 |
 

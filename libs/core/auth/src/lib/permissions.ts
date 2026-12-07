@@ -83,6 +83,11 @@ export const CRM_PERMISSION = {
   /** Bandeja y campana: cualquier sesión (el servidor reparte a cada quien lo suyo). */
   NOTIFICACIONES_VER: 'notificaciones.ver',
 
+  // Tareas programadas
+  TAREAS_VER: 'tareas.ver',
+  /** Lanzar una tarea a mano: solo el super administrador, con su contraseña. */
+  TAREAS_EJECUTAR: 'tareas.ejecutar',
+
   // Usuarios
   USUARIOS_VER: 'usuarios.ver',
   USUARIOS_CREAR: 'usuarios.crear',

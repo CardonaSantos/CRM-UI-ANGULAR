@@ -218,3 +218,9 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Campana en la barra superior y bandeja `/notificaciones`. Datos en `@nova/core/notificaciones` (api, queries, mapa referencia→ruta, campana) porque el shell los usa; la página de la bandeja en `@nova/features/notificaciones`.
 - Confirmación: marcar todas y descartar (una o todas); no al abrir una (es leerla). Sin conexión real de socket probada (solo API inventada).
 - Pendiente de decidir: quitar «Bot» del menú.
+
+## Módulo 22 (aprobado, 7-dic): Tareas programadas
+- `/tareas` (`@nova/features/tareas`): registro de ejecuciones (filtros estado, zona y días en la URL; búsqueda por clave) con panel lateral del detalle (resumen, errores y elementos que fallaron). `ADMIN` y `SUPER_ADMIN` lo ven (`TAREAS_VER`).
+- Pestaña «Ejecutar ahora» (`?tab=manuales`, solo `SUPER_ADMIN`, `TAREAS_EJECUTAR`): las tareas salen de `GET /manuales` (nada copiado); ejecutar pide contraseña y dice si se ejecutó u omitió. **Ejecutar es real en el servidor: se probó solo con API inventada (demo en el scratchpad).**
+- La lista se refresca cada 10 s mientras haya una ejecución en curso; no hay socket para este módulo. `abandonada` se muestra como estado propio.
+- No probado: servidor real, 409 `TAREA_PROGRAMADA_EN_CURSO` y 403 `NO_MANUAL` solo por contrato.

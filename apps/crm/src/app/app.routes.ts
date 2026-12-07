@@ -65,6 +65,10 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('@nova/features/notificaciones').then((m) => m.NOTIFICACIONES_ROUTES),
       },
       {
+        path: 'tareas',
+        loadChildren: () => import('@nova/features/tareas').then((m) => m.TAREAS_ROUTES),
+      },
+      {
         path: 'tracking',
         loadChildren: () => import('@nova/features/tracking').then((m) => m.TRACKING_ROUTES),
       },
