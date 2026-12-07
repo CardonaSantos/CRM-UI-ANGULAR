@@ -54,7 +54,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 17 | Routers MikroTik | ✅ 5-dic; falta probar contra el servidor y un router reales | `routers` | `src/mikro-tik` | K13 |
 | 18 | Plantillas de contrato | ✅ 5-dic; falta probar contra el servidor y plantillas reales | `contratos` | `contrato-cliente` | — |
 | 19 | WhatsApp: campañas y plantillas | ✅ aprobada (7-dic) | `whatsapp` | `mensajeria-cliente` | — |
-| 20 | Jornadas y ubicación | 🔨 20a aprobado y comiteado (7-dic); 20b en revisión (7-dic) | `tracking` | `real-time-location` | K14, K16 |
+| 20 | Jornadas y ubicación | ✅ 20a y 20b aprobados y comiteados (7-dic) | `tracking` | `real-time-location` | K14, K16 |
 | 21 | Notificaciones | ⬜ | `notificaciones` | `notificacion` | K12, K14, K15 |
 | 22 | Tareas programadas | ⬜ | `tareas` | `tareas-programadas` | — |
 | 23 | Reportes | ⬜ | `reportes` | `excel-reports`, `reports`, `src/generate-reports` | — |
@@ -585,7 +585,7 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 | Entrega | Qué | Estado |
 |---|---|---|
 | **20a** | `/tracking`: jornadas por día con búsqueda y filtros en la URL (técnico, días, estado de sesión); `/tracking/jornadas/:id`: resumen (minutos con y sin seguimiento), asistencia, sesiones y pestaña «Puntos» (recorrido en el mapa de Google, una fila lo centra) | ✅ aprobado 7-dic |
-| **20b** | Pestaña «En vivo»: mapa de Google con los técnicos, `tracking:ubicacion-actualizada` y `tracking:estado-cambiado`, y el recorrido de una jornada (ya en la pestaña Puntos) | en revisión (7-dic): `/tracking/en-vivo` |
+| **20b** | Pestaña «En vivo»: mapa de Google con los técnicos, `tracking:ubicacion-actualizada` y `tracking:estado-cambiado`, y el recorrido de una jornada (ya en la pestaña Puntos) | ✅ aprobado 7-dic: `/tracking/en-vivo` |
 
 - Acceso en la web: super admin, admin, coordinador y oficina (decidido 7-dic; el servidor deja entrar a cualquier sesión).
 - `fecha` de la jornada llega como instante a medianoche UTC: se lee con `diaDe` (los primeros 10 caracteres) para no mostrar el día anterior. Los filtros de días se envían como `YYYY-MM-DD`.

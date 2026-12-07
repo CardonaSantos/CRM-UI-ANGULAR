@@ -206,7 +206,7 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - ECharts 6: no usar `grid.containLabel`; con leyenda abajo, `grid.bottom: 56`.
 
 
-## 20b (en revisión, 7-dic): En vivo
+## 20b (aprobado y comiteado 9713ced, 7-dic): En vivo
 - `/tracking/en-vivo` (segmentado «Jornadas | En vivo»): cifras por señal, mapa con una marca por técnico (iniciales y color), tabla y ficha del elegido con «Ver la jornada de hoy».
 - Datos: `GET /real-time-location/tracking/realtime`; `tracking:ubicacion-actualizada` reemplaza la fila en la caché (el mapa solo mueve la marca; conserva el teléfono que el evento no trae), `tracking:estado-cambiado` y reconexión vuelven a pedir; respaldo de 60 s. Señal (criterio de la UI): <3 min en línea, <10 demorado, más sin señal.
 - Mapa de Google: `app-route-map` (recorrido) y `app-live-map` (marcas), ambos en `@defer`, una instancia, híbrido por defecto. Llave en `environment.googleMapsApiKey`; token `GOOGLE_MAPS_API_KEY` en `@nova/core/theme` (importarlo desde `@nova/app` en el arranque subía el peso inicial de 1,0 a 1,48 MB).
