@@ -93,6 +93,7 @@ export * from './lib/display/app-icon-badge';
 export * from './lib/display/app-gallery';
 export * from './lib/display/app-activity-feed';
 export * from './lib/display/app-map';
+export * from './lib/display/app-route-map';
 export * from './lib/chart/app-chart';
 
 // Tema

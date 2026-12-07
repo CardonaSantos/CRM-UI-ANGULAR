@@ -54,7 +54,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 17 | Routers MikroTik | ✅ 5-dic; falta probar contra el servidor y un router reales | `routers` | `src/mikro-tik` | K13 |
 | 18 | Plantillas de contrato | ✅ 5-dic; falta probar contra el servidor y plantillas reales | `contratos` | `contrato-cliente` | — |
 | 19 | WhatsApp: campañas y plantillas | ✅ aprobada (7-dic) | `whatsapp` | `mensajeria-cliente` | — |
-| 20 | Jornadas y ubicación | ⬜ | `tracking` | `real-time-location` | K14, K16 |
+| 20 | Jornadas y ubicación | 🔨 20a en revisión (7-dic); 20b (mapa en vivo) pendiente | `tracking` | `real-time-location` | K14, K16 |
 | 21 | Notificaciones | ⬜ | `notificaciones` | `notificacion` | K12, K14, K15 |
 | 22 | Tareas programadas | ⬜ | `tareas` | `tareas-programadas` | — |
 | 23 | Reportes | ⬜ | `reportes` | `excel-reports`, `reports`, `src/generate-reports` | — |
@@ -580,7 +580,17 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 
 ## 20. Jornadas y ubicación
 
-`/tracking`. La web solo consulta.
+`/tracking`. La web solo consulta (iniciar, reportar y cerrar el seguimiento es de la app del técnico).
+
+| Entrega | Qué | Estado |
+|---|---|---|
+| **20a** | `/tracking`: jornadas por día con búsqueda y filtros en la URL (técnico, días, estado de sesión); `/tracking/jornadas/:id`: resumen (minutos con y sin seguimiento), asistencia, sesiones y pestaña «Puntos» (cada punto abre Google Maps con un enlace, sin la API) | en revisión (7-dic) |
+| **20b** | Pestaña «En vivo»: mapa de Google con los técnicos, `tracking:ubicacion-actualizada` y `tracking:estado-cambiado`, y el recorrido de una jornada | pendiente |
+
+- Acceso en la web: super admin, admin, coordinador y oficina (decidido 7-dic; el servidor deja entrar a cualquier sesión).
+- `fecha` de la jornada llega como instante a medianoche UTC: se lee con `diaDe` (los primeros 10 caracteres) para no mostrar el día anterior. Los filtros de días se envían como `YYYY-MM-DD`.
+- La ruta de historial no admite `sortBy`, solo `sortDir`.
+- **Google Maps (decidido 7-dic, 20b):** llave en una variable de entorno de la UI, restringida por dominio y por API (solo Maps JavaScript), con cuota diaria de cargas de mapa (≈322 = 10 000 ÷ 31) y alertas de presupuesto. Una sola instancia del mapa, que los eventos del socket solo mueven; el mapa se carga al abrir «En vivo» o el recorrido; nada de Geocoding, Directions ni Roads. El React tenía la llave escrita en el código (`GoogleMapsProvider`): cambiarla y restringirla.
 - `GET /real-time-location/tracking/realtime`, `GET /real-time-location/tracking/history`, `GET /real-time-location/tracking/attendance/:asistenciaId`, `GET /real-time-location/tracking/attendance/:asistenciaId/locations`, `GET /real-time/last-locations`
 
 ## 21. Notificaciones

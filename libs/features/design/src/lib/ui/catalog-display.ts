@@ -13,6 +13,7 @@ import {
   AppInline,
   AppKeyValue,
   AppMap,
+  AppRouteMap,
   AppSecretValue,
   AppSection,
   AppSkeleton,
@@ -46,7 +47,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   selector: 'nv-catalog-display',
   imports: [
     AppSection, AppStack, AppGrid, AppInline, AppStatCard, AppChart, AppTabs, AppTab, AppAccordion, AppAccordionItem,
-    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppActivityFeed,
+    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppRouteMap, AppActivityFeed,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -117,6 +118,10 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
         <app-map [latitud]="15.683623" [longitud]="-91.735316" title="Ejemplo" />
       </app-section>
 
+      <app-section title="app-route-map" description="Recorrido con línea, A y B y punto elegido; una sola instancia del mapa. Sin llave en environment muestra este aviso">
+        <app-route-map [points]="recorrido" [selected]="recorrido[2]" />
+      </app-section>
+
       <app-section title="app-accordion">
         <app-accordion type="multiple">
           <app-accordion-item title="Datos de contacto" [opened]="true"><app-key-value [items]="datos" /></app-accordion-item>
@@ -137,6 +142,12 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
 })
 export class CatalogDisplay {
   protected readonly tab = signal('resumen');
+  protected readonly recorrido = [
+    { latitud: 14.6349, longitud: -90.5069 },
+    { latitud: 14.6372, longitud: -90.5121 },
+    { latitud: 14.6401, longitud: -90.5143 },
+    { latitud: 14.6433, longitud: -90.5098 },
+  ];
   protected readonly fotos = FOTOS;
   protected readonly actividad = ACTIVIDAD;
   protected readonly editando = signal<number | null>(null);

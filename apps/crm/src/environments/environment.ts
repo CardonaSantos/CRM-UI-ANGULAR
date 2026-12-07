@@ -7,4 +7,6 @@
 export const environment = {
   production: true,
   apiBaseUrl: '/api',
+  /** Llave de Google Maps (vacía = mapas apagados). Restringirla por dominio y a «Maps JavaScript API», con cuota diaria. */
+  googleMapsApiKey: '',
 };

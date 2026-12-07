@@ -8,7 +8,7 @@
 ```
 Lee docs/relevo.md (en especial §2) y las guías que indica. Los módulos 1 a 12 están aprobados y
 comiteados. El módulo 13 (Cobranza) está aprobado y comiteado (`fbf6d95`, sin push); su servidor (`cobranza #5–#7`) ya está subido (`a9b68e3`). Módulo 14 (Instalaciones, 14a oficina → 14b alta y PPPoE → 14c técnico): servidor `cliente-instalacion #4–#6` subido (`031b31d`); aprobado y comiteado (sin push). Módulo 15 (Desinstalaciones): servidor `cliente-desinstalacion #4–#5` subido (`1cf5060`); aprobado y comiteado (sin push). El ajuste de impresión de facturas (mes pagado y «Pagado completo») está comiteado; `main` y `checkpoints` subidos el 4-dic hasta ahí. Sigue el módulo 16 (PPPoE): 16a (homologaciones y auditoría), 16b (cuentas y su detalle), 16c (acciones sobre el router y operaciones) y 16d (alta manual y adopción) hechas el 4 y 5-dic: módulo completo, aprobado el 5-dic y comiteado (sin push). El 17 (Routers MikroTik) está aprobado y comiteado (sin push); su parche de servidor `mikro-tik #1` (roles, contraseña del operador y sin huellas en el log) está subido; servidor `pppoe-automatizacion #16–#17` y `mikro-tik #1` subidos (`8596189`). Módulo 18 (Plantillas de contrato): 18a (lista, ficha, alta y edición) aprobada y comiteada el 5-dic (sin push); 18b (imprimir el contrato desde la instalación: solo carta, sin las notas de costos) aprobada el 5-dic: módulo 18 completo, comiteado y subido a `main` y `checkpoints`. El 19 (WhatsApp) está en curso: 19a (plantillas) aprobada y comiteada (sin push); servidor `mensajeria-cliente #5` y
-`cliente #5` subidos (`4bcbea9`). 19b (enviar campaña) aprobada y comiteada (sin push); servidor `mensajeria-cliente #6` (tarifas) subido (`4103f58`). 19c (historial, detalle y reanudar) aprobada y comiteada: módulo 19 completo (sin push)
+`cliente #5` subidos (`4bcbea9`). 19b (enviar campaña) aprobada y comiteada (sin push); servidor `mensajeria-cliente #6` (tarifas) subido (`4103f58`). 19c (historial, detalle y reanudar) aprobada y comiteada: módulo 19 completo (sin push). Módulo 20: 20a (jornadas y detalle) en revisión, sin comitear; 20b es el mapa en vivo con Google Maps
 (historial). Primero git fetch en ../SERVER_CRM_NOVA (solo lectura).
 Commits y push solo cuando yo lo pida; en el servidor nada a main y solo con mi autorización por
 cada cambio, mostrando el diff antes.
@@ -204,3 +204,8 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Capturas sin backend: Playwright con `page.route(/\/api\//)` simulado y sesión falsa en `localStorage['nova:sesion']`.
   Esperar a que recompile antes de capturar.
 - ECharts 6: no usar `grid.containLabel`; con leyenda abajo, `grid.bottom: 56`.
+
+
+## 20b (en curso, 7-dic): mapa del recorrido
+- Pestaña Puntos de la jornada dibuja el recorrido con `app-route-map` (`@angular/google-maps`, aprobada). Llave: `environment.googleMapsApiKey` (vacía = aviso, sin mapa). Token `GOOGLE_MAPS_API_KEY` en `@nova/core/theme`: importarlo desde `@nova/app` en el arranque sube el peso inicial de 1,0 a 1,48 MB.
+- Mapa en `@defer`: la librería y el script de Google solo cargan al mostrar un mapa. Falta: pestaña «En vivo» con sockets; probar con llave real.

@@ -9,7 +9,7 @@ import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
 import { provideAppKit } from '@nova/app';
 import { AuthStore } from '@nova/core/auth';
 import { SessionService, provideCoreHttp } from '@nova/core/http';
-import { ThemeService } from '@nova/core/theme';
+import { GOOGLE_MAPS_API_KEY, ThemeService } from '@nova/core/theme';
 import { toApiError } from '@nova/shared/util';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
@@ -36,6 +36,7 @@ export const appConfig: ApplicationConfig = {
         }),
     ),
     provideAppKit(),
+    { provide: GOOGLE_MAPS_API_KEY, useValue: environment.googleMapsApiKey },
     // La sesión y el tema se resuelven antes de evaluar los guards (sin parpadeo de "Cargando").
     provideAppInitializer(() => {
       inject(AuthStore).restore();
