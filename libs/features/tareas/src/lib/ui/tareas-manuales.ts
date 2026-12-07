@@ -23,7 +23,7 @@ import { avisoDeResultado, nombreTarea } from './tarea-datos';
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             @for (t of manuales.data(); track t.tarea) {
               <app-card [title]="nombre(t.tarea)" [description]="t.descripcion">
-                <app-button variant="outline" icon="lucidePlay" [loading]="enCurso() === t.tarea" (click)="ejecutar(t)">Ejecutar ahora</app-button>
+                <app-button variant="outline" leftIcon="lucidePlay" [loading]="enCurso() === t.tarea" (click)="ejecutar(t)">Ejecutar ahora</app-button>
               </app-card>
             }
           </div>

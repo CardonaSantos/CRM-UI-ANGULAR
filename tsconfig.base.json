@@ -61,6 +61,9 @@
       "@nova/features/notificaciones": [
         "./libs/features/notificaciones/src/index.ts"
       ],
+      "@nova/features/reportes": [
+        "./libs/features/reportes/src/index.ts"
+      ],
       "@nova/features/tareas": [
         "./libs/features/tareas/src/index.ts"
       ],

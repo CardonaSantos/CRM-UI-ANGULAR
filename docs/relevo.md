@@ -224,3 +224,10 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Pestaña «Ejecutar ahora» (`?tab=manuales`, solo `SUPER_ADMIN`, `TAREAS_EJECUTAR`): las tareas salen de `GET /manuales` (nada copiado); ejecutar pide contraseña y dice si se ejecutó u omitió. **Ejecutar es real en el servidor: se probó solo con API inventada (demo en el scratchpad).**
 - La lista se refresca cada 10 s mientras haya una ejecución en curso; no hay socket para este módulo. `abandonada` se muestra como estado propio.
 - No probado: servidor real, 409 `TAREA_PROGRAMADA_EN_CURSO` y 403 `NO_MANUAL` solo por contrato.
+
+## Módulo 23 (aprobado, 7-dic): Reportes
+- `/reportes` (`@nova/features/reportes`, permiso `REPORTES_VER`): cinco pestañas en `?tab=` (clientes, facturación, tickets, cobranza, tickets por día). Cada una arma sus filtros con los catálogos del servidor y descarga un Excel; los vacíos no se envían.
+- Los dos POST (`cobranza`, `tickets/diario`) solo leen: no piden confirmación. Sin pantalla: `reports/clientes-internet.xlsx` (duplica a `excel-reports/clientes`) ni los POST por ids (historial de pagos, exportar info); estos últimos irían como acción en la lista de clientes.
+- Faltan filtros menores: `clienteId`, `creadorIds` y `rutaIds` de facturación; `clienteId` de tickets.
+- **Riesgo conocido del servidor:** `POST /generate-reports/cobranza` valida `@IsDate()` sin transformar el JSON; la UI envía instantes ISO (`…T00:00:00.000Z`) pero puede dar 400. Cualquier arreglo del servidor necesita tu autorización. Los estados de ticket usan `PENDIENTE_REVISION` (la bandeja lo llama «En revisión»).
+- Probado solo con API inventada (descarga, filtros enviados, error 400 visible). No probado: los Excel reales, el 400 de cobranza.
