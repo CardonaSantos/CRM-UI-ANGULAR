@@ -5,6 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import { lucideSend } from '@ng-icons/lucide';
 import {
@@ -14,13 +15,13 @@ import {
   AppDataState,
   AppPage,
   type AppPageAction,
+  AppToast,
   formatNumber,
   injectUnsavedChanges,
   injectUrlState,
   urlText,
 } from '@nova/app';
 import {
-  type Campania,
   type Destinatario,
   LIMITES_CAMPANIA,
 } from '../data-access/campanas.models';
@@ -37,7 +38,6 @@ import {
   resumenEnvio,
 } from '../ui/campana-datos';
 import { CampanaMensaje } from '../ui/campana-mensaje';
-import { CampanaResultado } from '../ui/campana-resultado';
 import { DestinatarioSelector } from '../ui/destinatario-selector';
 
 @Component({
@@ -49,51 +49,52 @@ import { DestinatarioSelector } from '../ui/destinatario-selector';
     AppDataReady,
     CampanaMensaje,
     DestinatarioSelector,
-    CampanaResultado,
   ],
   providers: [provideIcons({ lucideSend })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page
-      title="Enviar campaña"
-      backLink="/"
-      [breadcrumbs]="[{ label: 'Enviar campaña' }]"
+      title="Nueva campaña"
+      backLink="/whatsapp/campanas"
+      [breadcrumbs]="migas"
       [actions]="acciones()"
     >
-      @if (enviada(); as campania) {
-        <nv-campana-resultado [campania]="campania" (otra)="reiniciar()" />
-      } @else {
-        <div class="flex flex-col gap-4">
-          @if (intentado() && faltas().length) {
-            <app-alert tone="warning" title="Antes de enviar">{{
-              faltas().join(' ')
-            }}</app-alert>
-          }
-          <app-data-state [query]="plantillas" loadingShape="block">
-            <ng-template appDataReady let-lista>
-              <nv-campana-mensaje
-                [plantillas]="lista"
-                [elegida]="plantilla()"
-                [(imagen)]="imagen"
-                (elegir)="elegir($event)"
-              />
-            </ng-template>
-          </app-data-state>
-          @if (plantillas.data()?.length === 0) {
-            <app-alert tone="warning" title="No hay plantillas aprobadas"
-              >Crea una en Plantillas Meta y espera a que WhatsApp la
-              apruebe.</app-alert
-            >
-          }
-          <p class="text-sm font-medium" aria-live="polite">{{ resumen() }}</p>
-          <nv-destinatario-selector [(elegidos)]="elegidos" />
-        </div>
-      }
+      <div class="flex flex-col gap-4">
+        @if (intentado() && faltas().length) {
+          <app-alert tone="warning" title="Antes de enviar">{{
+            faltas().join(' ')
+          }}</app-alert>
+        }
+        <app-data-state [query]="plantillas" loadingShape="block">
+          <ng-template appDataReady let-lista>
+            <nv-campana-mensaje
+              [plantillas]="lista"
+              [elegida]="plantilla()"
+              [(imagen)]="imagen"
+              (elegir)="elegir($event)"
+            />
+          </ng-template>
+        </app-data-state>
+        @if (plantillas.data()?.length === 0) {
+          <app-alert tone="warning" title="No hay plantillas aprobadas"
+            >Crea una en Plantillas Meta y espera a que WhatsApp la
+            apruebe.</app-alert
+          >
+        }
+        <p class="text-sm font-medium" aria-live="polite">{{ resumen() }}</p>
+        <nv-destinatario-selector [(elegidos)]="elegidos" />
+      </div>
     </app-page>
   `,
 })
 export class CampanaCreatePage {
   private readonly confirm = inject(AppConfirm);
+  private readonly router = inject(Router);
+  private readonly toast = inject(AppToast);
+  protected readonly migas = [
+    { label: 'Campañas', link: '/whatsapp/campanas' },
+    { label: 'Nueva' },
+  ];
   protected readonly plantillas = injectPlantillasAprobadas();
   private readonly tarifas = injectTarifasCampania();
   private readonly enviar = injectEnviarCampania();
@@ -110,7 +111,7 @@ export class CampanaCreatePage {
   protected readonly imagen = signal('');
   protected readonly elegidos = signal<readonly Destinatario[]>([]);
   protected readonly intentado = signal(false);
-  protected readonly enviada = signal<Campania | null>(null);
+  private readonly enviada = signal(false);
 
   private readonly cuenta = computed(() => resumenEnvio(this.elegidos()));
   private readonly costo = computed(() =>
@@ -148,19 +149,15 @@ export class CampanaCreatePage {
         : '',
     ].filter(Boolean);
   });
-  protected readonly acciones = computed<readonly AppPageAction[]>(() =>
-    this.enviada()
-      ? []
-      : [
-          {
-            label: 'Enviar campaña',
-            icon: 'lucideSend',
-            primary: true,
-            disabled: this.enviar.isPending(),
-            run: () => void this.confirmarEnvio(),
-          },
-        ],
-  );
+  protected readonly acciones = computed<readonly AppPageAction[]>(() => [
+    {
+      label: 'Enviar campaña',
+      icon: 'lucideSend',
+      primary: true,
+      disabled: this.enviar.isPending() || this.enviada(),
+      run: () => void this.confirmarEnvio(),
+    },
+  ]);
 
   readonly unsaved = injectUnsavedChanges(
     () => !this.enviada() && this.elegidos().length > 0,
@@ -169,14 +166,6 @@ export class CampanaCreatePage {
   protected elegir(id: string | null): void {
     this.url.patch({ plantilla: id ?? '' });
     this.imagen.set('');
-  }
-
-  protected reiniciar(): void {
-    this.url.patch({ plantilla: '' });
-    this.imagen.set('');
-    this.elegidos.set([]);
-    this.intentado.set(false);
-    this.enviada.set(null);
   }
 
   private async confirmarEnvio(): Promise<void> {
@@ -191,17 +180,22 @@ export class CampanaCreatePage {
       confirmLabel: 'Enviar campaña',
     });
     if (!ok) return;
+    let id: number;
     try {
-      this.enviada.set(
-        await this.enviar.mutateAsync({
-          plantilla: plantilla.name,
-          idioma: plantilla.language,
-          clienteIds: this.elegidos().map((d) => d.id),
-          ...(pideImagen(plantilla) && { imagenUrl: this.imagen().trim() }),
-        }),
-      );
+      ({ id } = await this.enviar.mutateAsync({
+        plantilla: plantilla.name,
+        idioma: plantilla.language,
+        clienteIds: this.elegidos().map((d) => d.id),
+        ...(pideImagen(plantilla) && { imagenUrl: this.imagen().trim() }),
+      }));
     } catch {
       return; // El interceptor ya mostró el motivo.
     }
+    this.enviada.set(true);
+    this.unsaved.markSaved();
+    this.toast.success('Campaña en marcha');
+    await this.router.navigate(['/whatsapp/campanas', id], {
+      replaceUrl: true,
+    });
   }
 }

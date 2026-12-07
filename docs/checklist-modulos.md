@@ -53,7 +53,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 16 | PPPoE | ✅ 5-dic; falta probar contra el servidor y un router reales | `pppoe` | `pppoe-*` | K13 |
 | 17 | Routers MikroTik | ✅ 5-dic; falta probar contra el servidor y un router reales | `routers` | `src/mikro-tik` | K13 |
 | 18 | Plantillas de contrato | ✅ 5-dic; falta probar contra el servidor y plantillas reales | `contratos` | `contrato-cliente` | — |
-| 19 | WhatsApp: campañas y plantillas | 🔨 19a y 19b aprobadas (5-dic) | `whatsapp` | `mensajeria-cliente` | — |
+| 19 | WhatsApp: campañas y plantillas | ✅ aprobada (7-dic) | `whatsapp` | `mensajeria-cliente` | — |
 | 20 | Jornadas y ubicación | ⬜ | `tracking` | `real-time-location` | K14, K16 |
 | 21 | Notificaciones | ⬜ | `notificaciones` | `notificacion` | K12, K14, K15 |
 | 22 | Tareas programadas | ⬜ | `tareas` | `tareas-programadas` | — |
@@ -564,7 +564,7 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 |---|---|---|
 | **19a** | `/whatsapp/plantillas`: tarjetas con vista previa, filtros en la URL, «Cargar más»; alta en `/whatsapp/plantillas/nueva` (encabezado, variables con ejemplos, pie, botones) y eliminar | aprobada (5-dic) |
 | **19b** | `/whatsapp/campanas/nueva`: plantilla, destinatarios y confirmación, con costo aproximado | aprobada (5-dic) |
-| **19c** | Historial de campañas, avance, envíos por destinatario y reanudar | pendiente |
+| **19c** | `/whatsapp/campanas`: historial; `/whatsapp/campanas/:id`: avance (se actualiza sola mientras envía), destinos filtrables por resultado con su motivo y «Reanudar envío»; al enviar se abre el detalle. El menú pasa a «Campañas» | aprobada (7-dic) |
 
 - Servidor `mensajeria-cliente #5` (5-dic): campañas, plantillas y destinatarios solo oficina; crear y borrar plantillas solo super admin y admin (`whatsapp.plantillas.administrar`).
 - Los límites de la plantilla (60, 1024, 25, 3 botones) son de WhatsApp; están en `whatsapp/data-access/whatsapp.models.ts`.
@@ -572,6 +572,7 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 - Faltantes del servidor: no se puede detener una campaña; se puede borrar una plantilla que usan los avisos automáticos (solo se advierte); la campaña usa solo el teléfono principal; la imagen de campaña se pega como dirección pública; el historial ignora la búsqueda.
 - 19b: solo se envían plantillas sin variables, carrusel, video ni documento; los filtros van en la URL y la selección se conserva al cambiarlos; se cuenta un mensaje por número distinto; máximo 2000 clientes.
 - Costo aproximado: `GET /whatsapp-campaigns/tarifas` (`mensajeria-cliente #6`, subido el 5-dic en `4103f58`), con `WHATSAPP_TARIFA_MARKETING_USD` y `WHATSAPP_TARIFA_SERVICIO_USD`. Sin la ruta o sin tarifa, la pantalla no muestra costo.
+- 19c: la lista y el detalle se vuelven a pedir cada 4 s mientras haya una campaña `EN_CURSO`; los destinos se repiden cuando cambia el avance. «Reanudar» solo aparece en `INTERRUMPIDA` (una campaña en curso sin avance por 5 min pasa sola a interrumpida). `SIN_CONFIRMAR` no se reintenta: el servidor no lo permite, para no escribir dos veces al cliente. `ENVIADO` significa aceptado por WhatsApp, no leído.
 - Probado solo con una API simulada; nada contra Meta.
 
 - `GET /whatsapp-campaigns`, `POST /whatsapp-campaigns/send-massive-message`, `GET /whatsapp-campaigns/:campaniaId`, `GET /whatsapp-campaigns/:campaniaId/envios`, `POST /whatsapp-campaigns/:campaniaId/reanudar`, `GET /internet-customer/whatsapp-campaing`

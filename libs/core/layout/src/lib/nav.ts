@@ -81,7 +81,7 @@ export const NAV: NavItem[] = [
     children: [
       { label: 'Bot', path: '/bot', permission: P.BOT_VER },
       { label: 'Plantillas Meta', path: '/whatsapp/plantillas', permission: P.WHATSAPP_PLANTILLAS_VER },
-      { label: 'Enviar campaña', path: '/whatsapp/campanas', permission: P.WHATSAPP_CAMPANAS_VER },
+      { label: 'Campañas', path: '/whatsapp/campanas', permission: P.WHATSAPP_CAMPANAS_VER },
     ],
   },
   { label: 'Plantillas de contrato', icon: 'lucideFileText', path: '/contratos/plantillas', permission: P.PLANTILLAS_CONTRATO_VER },
