@@ -7,6 +7,7 @@ import type {
   Jornada,
   JornadaDetalle,
   JornadasQuery,
+  TecnicoEnVivo,
   PuntoRecorrido,
   PuntosQuery,
 } from './tracking.models';
@@ -21,6 +22,10 @@ export class TrackingApi {
     return this.http.get<Paginated<Jornada>>(`${this.url}/history`, {
       params: toHttpParams(query),
     });
+  }
+
+  enVivo() {
+    return this.http.get<TecnicoEnVivo[]>(`${this.url}/realtime`);
   }
 
   jornada(id: number) {

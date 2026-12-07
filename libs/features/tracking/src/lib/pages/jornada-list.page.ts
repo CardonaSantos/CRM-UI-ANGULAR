@@ -10,6 +10,8 @@ import {
   AppDataTable,
   AppPage,
   AppPageFilters,
+  AppPageTabs,
+  AppSegmented,
   injectUrlList,
   urlDay,
   urlEnum,
@@ -23,6 +25,7 @@ import {
 import { injectJornadas } from '../data-access/tracking.queries';
 import { JornadaFiltrosForm } from '../ui/jornada-filtros';
 import { jornadaColumns } from '../ui/tracking.columns';
+import { SECCIONES_TRACKING, injectIrASeccion } from '../ui/tracking-secciones';
 
 /** Las jornadas de los técnicos, día por día. */
 @Component({
@@ -30,6 +33,8 @@ import { jornadaColumns } from '../ui/tracking.columns';
   imports: [
     AppPage,
     AppPageFilters,
+    AppPageTabs,
+    AppSegmented,
     AppDataTable,
     AppButton,
     JornadaFiltrosForm,
@@ -42,6 +47,13 @@ import { jornadaColumns } from '../ui/tracking.columns';
       [breadcrumbs]="[{ label: 'Jornadas y ubicación' }]"
       [activeFilters]="list.activeFilters()"
     >
+      <app-segmented
+        appPageTabs
+        ariaLabel="Sección de jornadas y ubicación"
+        [options]="secciones"
+        value="jornadas"
+        (valueChange)="irA($event)"
+      />
       <nv-jornada-filtros
         appPageFilters
         [value]="filtros()"
@@ -84,6 +96,8 @@ import { jornadaColumns } from '../ui/tracking.columns';
 })
 export class JornadaListPage {
   private readonly router = inject(Router);
+  protected readonly secciones = SECCIONES_TRACKING;
+  protected readonly irA = injectIrASeccion();
 
   protected readonly list = injectUrlList({
     tecnicoId: urlId(),

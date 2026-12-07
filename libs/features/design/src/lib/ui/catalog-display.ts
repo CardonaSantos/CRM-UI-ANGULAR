@@ -14,6 +14,7 @@ import {
   AppKeyValue,
   AppMap,
   AppRouteMap,
+  AppLiveMap,
   AppSecretValue,
   AppSection,
   AppSkeleton,
@@ -47,7 +48,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   selector: 'nv-catalog-display',
   imports: [
     AppSection, AppStack, AppGrid, AppInline, AppStatCard, AppChart, AppTabs, AppTab, AppAccordion, AppAccordionItem,
-    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppRouteMap, AppActivityFeed,
+    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppRouteMap, AppLiveMap, AppActivityFeed,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -122,6 +123,10 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
         <app-route-map [points]="recorrido" [selected]="recorrido[2]" />
       </app-section>
 
+      <app-section title="app-live-map" description="Técnicos en campo: marca con iniciales y color por señal, una sola instancia del mapa que solo mueve las marcas. Sin llave muestra este aviso">
+        <app-live-map [markers]="tecnicosMapa" [selectedId]="2" />
+      </app-section>
+
       <app-section title="app-accordion">
         <app-accordion type="multiple">
           <app-accordion-item title="Datos de contacto" [opened]="true"><app-key-value [items]="datos" /></app-accordion-item>
@@ -147,6 +152,11 @@ export class CatalogDisplay {
     { latitud: 14.6372, longitud: -90.5121 },
     { latitud: 14.6401, longitud: -90.5143 },
     { latitud: 14.6433, longitud: -90.5098 },
+  ];
+  protected readonly tecnicosMapa = [
+    { id: 1, latitud: 14.6349, longitud: -90.5069, label: 'SM', tone: 'success' as const, title: 'Santos Miguel' },
+    { id: 2, latitud: 14.6401, longitud: -90.5143, label: 'US', tone: 'warning' as const, title: 'Usuario 4' },
+    { id: 3, latitud: 14.6433, longitud: -90.5098, label: 'CD', tone: 'danger' as const, title: 'Cobrador Demo' },
   ];
   protected readonly fotos = FOTOS;
   protected readonly actividad = ACTIVIDAD;

@@ -13,6 +13,7 @@ import { GoogleMap, MapMarker, MapPolyline } from '@angular/google-maps';
 import { AppAlert } from '../feedback/app-alert';
 import { AppSkeleton } from '../feedback/app-loader';
 import { GoogleMapsLoader } from './google-maps-loader';
+import { tokenColor } from './map-colors';
 
 import type { AppMapPoint } from './app-route-map';
 
@@ -157,10 +158,7 @@ export class AppRouteMapView {
     };
   }
 
-  /** Los colores salen de los tokens del tema: el acento para la línea, éxito y peligro para «A» y «B». */
   private color(token = 'primary'): string {
-    const raw = getComputedStyle(this.doc.documentElement).getPropertyValue(`--app-${token}`).trim();
-    const [h, s, l] = raw.split(/\s+/);
-    return h && s && l ? `hsl(${h}, ${s}, ${l})` : 'currentColor';
+    return tokenColor(this.doc, token);
   }
 }

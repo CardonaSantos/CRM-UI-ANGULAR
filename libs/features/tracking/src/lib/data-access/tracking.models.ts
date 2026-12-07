@@ -1,4 +1,5 @@
 import type { AppStatusStyle } from '@nova/app';
+import type { TrackingTecnicoEnVivo } from '@nova/core/realtime';
 import type { ListQuery } from '@nova/shared/models';
 
 export const ESTADOS_SESION = ['ACTIVA', 'FINALIZADA', 'EXPIRADA'] as const;
@@ -108,3 +109,6 @@ export interface PuntosQuery {
   page?: number;
   limit?: number;
 }
+
+/** Un técnico con su posición más reciente. */
+export type TecnicoEnVivo = TrackingTecnicoEnVivo;

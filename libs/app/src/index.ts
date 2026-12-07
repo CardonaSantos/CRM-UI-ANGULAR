@@ -94,6 +94,7 @@ export * from './lib/display/app-gallery';
 export * from './lib/display/app-activity-feed';
 export * from './lib/display/app-map';
 export * from './lib/display/app-route-map';
+export * from './lib/display/app-live-map';
 export * from './lib/chart/app-chart';
 
 // Tema
