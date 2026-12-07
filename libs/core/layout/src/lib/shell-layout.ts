@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import { AuthStore, ROL_USUARIO_LABEL } from '@nova/core/auth';
 import { SessionService } from '@nova/core/http';
+import { NotificacionesCampana } from '@nova/core/notificaciones';
 import { ThemeService } from '@nova/core/theme';
 import { AppDrawer, AppIconButton } from '@nova/app';
 import { filter } from 'rxjs';
@@ -14,7 +15,7 @@ import { SidebarNav } from './sidebar-nav';
 /** Layout raíz autenticado: sidebar (off-canvas en móvil), topbar y contenido. */
 @Component({
   selector: 'nv-shell-layout',
-  imports: [RouterOutlet, AppDrawer, AppIconButton, SidebarNav],
+  imports: [RouterOutlet, AppDrawer, AppIconButton, SidebarNav, NotificacionesCampana],
   providers: [provideIcons(NAV_ICONS)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell-layout.html',

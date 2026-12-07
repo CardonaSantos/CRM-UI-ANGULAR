@@ -40,6 +40,9 @@
       "@nova/shared/util": [
         "./libs/shared/util/src/index.ts"
       ],
+      "@nova/core/notificaciones": [
+        "./libs/core/notificaciones/src/index.ts"
+      ],
       "@nova/core/realtime": [
         "./libs/core/realtime/src/index.ts"
       ],
@@ -54,6 +57,9 @@
       ],
       "@nova/features/whatsapp": [
         "./libs/features/whatsapp/src/index.ts"
+      ],
+      "@nova/features/notificaciones": [
+        "./libs/features/notificaciones/src/index.ts"
       ],
       "@nova/features/tracking": [
         "./libs/features/tracking/src/index.ts"

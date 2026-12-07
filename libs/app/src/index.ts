@@ -25,6 +25,7 @@ export * from './lib/page/navigation-history';
 
 // Acciones
 export * from './lib/primitives/app-button';
+export * from './lib/primitives/app-list-button';
 export * from './lib/primitives/app-dropdown-menu';
 export * from './lib/primitives/app-segmented';
 

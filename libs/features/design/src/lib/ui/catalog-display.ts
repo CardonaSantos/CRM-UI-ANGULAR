@@ -14,6 +14,7 @@ import {
   AppKeyValue,
   AppMap,
   AppRouteMap,
+  AppListButton,
   AppLiveMap,
   AppSecretValue,
   AppSection,
@@ -48,7 +49,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   selector: 'nv-catalog-display',
   imports: [
     AppSection, AppStack, AppGrid, AppInline, AppStatCard, AppChart, AppTabs, AppTab, AppAccordion, AppAccordionItem,
-    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppRouteMap, AppLiveMap, AppActivityFeed,
+    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppRouteMap, AppLiveMap, AppListButton, AppActivityFeed,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -125,6 +126,17 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
 
       <app-section title="app-live-map" description="Técnicos en campo: marca con iniciales y color por señal, una sola instancia del mapa que solo mueve las marcas. Sin llave muestra este aviso">
         <app-live-map [markers]="tecnicosMapa" [selectedId]="2" />
+      </app-section>
+
+      <app-section title="app-list-button" description="Fila pulsable de una lista corta (panel de notificaciones); la pendiente va resaltada">
+        <div class="max-w-sm">
+          <app-list-button [highlight]="true">
+            <span class="flex min-w-0 flex-col"><span class="text-sm font-semibold">Corte por mora</span><span class="text-muted-foreground text-xs">Lote 12: 40 suspendidos</span></span>
+          </app-list-button>
+          <app-list-button>
+            <span class="flex min-w-0 flex-col"><span class="text-sm">Facturas generadas</span><span class="text-muted-foreground text-xs">312 facturas de la zona Centro</span></span>
+          </app-list-button>
+        </div>
       </app-section>
 
       <app-section title="app-accordion">

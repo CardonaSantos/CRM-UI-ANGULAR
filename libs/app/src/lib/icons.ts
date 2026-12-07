@@ -29,6 +29,8 @@ import {
   lucideTrendingDown,
   lucideTrendingUp,
   lucideTriangleAlert,
+  lucideBell,
+  lucideOctagonAlert,
   lucideUpload,
   lucideX,
 } from '@ng-icons/lucide';
@@ -65,6 +67,8 @@ export const KIT_ICONS = {
   lucideTrendingDown,
   lucideTrendingUp,
   lucideTriangleAlert,
+  lucideBell,
+  lucideOctagonAlert,
   lucideUpload,
   lucideX,
 };

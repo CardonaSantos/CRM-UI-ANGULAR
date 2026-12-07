@@ -55,7 +55,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 18 | Plantillas de contrato | ✅ 5-dic; falta probar contra el servidor y plantillas reales | `contratos` | `contrato-cliente` | — |
 | 19 | WhatsApp: campañas y plantillas | ✅ aprobada (7-dic) | `whatsapp` | `mensajeria-cliente` | — |
 | 20 | Jornadas y ubicación | ✅ 20a y 20b aprobados y comiteados (7-dic) | `tracking` | `real-time-location` | K14, K16 |
-| 21 | Notificaciones | ⬜ | `notificaciones` | `notificacion` | K12, K14, K15 |
+| 21 | Notificaciones | ✅ 7-dic | `notificaciones` | `notificacion` | K12, K14, K15 |
 | 22 | Tareas programadas | ⬜ | `tareas` | `tareas-programadas` | — |
 | 23 | Reportes | ⬜ | `reportes` | `excel-reports`, `reports`, `src/generate-reports` | — |
 | 24 | Créditos | ⬜ | `creditos` | `src/credito` (sin refactorizar) | K17 |
@@ -594,6 +594,8 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 - `GET /real-time-location/tracking/realtime`, `GET /real-time-location/tracking/history`, `GET /real-time-location/tracking/attendance/:asistenciaId`, `GET /real-time-location/tracking/attendance/:asistenciaId/locations`, `GET /real-time/last-locations`
 
 ## 21. Notificaciones
+
+**En revisión (7-dic).** Campana en la barra superior (`nv-notificaciones-campana`, en `@nova/core/notificaciones`): contador de sin leer, panel con las últimas 8, «Marcar todas como leídas» (con confirmación) y «Ver todas». Bandeja `/notificaciones` (`@nova/features/notificaciones`): filtros en la URL (categoría, severidad, días, sin leer, búsqueda), marcar como leída, descartar y descartar todas (con confirmación). `notificacion:creada` invalida contador y listas y avisa con toast si es alerta, error o crítica. Abrir una notificación la marca como leída (sin confirmar) y lleva a la pantalla de su `referencia`: `LoteCorte`, `ClienteInternet`, `TICKET_SOPORTE`, `FACTURACION_ZONA`; un tipo desconocido no lleva a ningún lado y el campo `ruta` del servidor no se usa. Permiso nuevo `NOTIFICACIONES_VER` para todos los roles. Pieza nueva del kit: `app-list-button`. K12 («cargar más») no hizo falta: el panel muestra 8 y manda a la bandeja.
 
 Campana en la barra superior y bandeja.
 - `GET /notificaciones`, `GET /notificaciones/contadores`, `POST /notificaciones/leer-todas`, `POST /notificaciones/descartar-todas`, `POST /notificaciones/:notificacionId/leer`, `DELETE /notificaciones/:notificacionId`

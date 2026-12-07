@@ -212,3 +212,9 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Mapa de Google: `app-route-map` (recorrido) y `app-live-map` (marcas), ambos en `@defer`, una instancia, híbrido por defecto. Llave en `environment.googleMapsApiKey`; token `GOOGLE_MAPS_API_KEY` en `@nova/core/theme` (importarlo desde `@nova/app` en el arranque subía el peso inicial de 1,0 a 1,48 MB).
 - La llave local de desarrollo está en `environment.development.ts` con `git update-index --skip-worktree` (no se comitea).
 - Probado con API inventada (sin socket real: el movimiento por evento solo tiene prueba de la función que aplica el punto).
+
+
+## Módulo 21 (aprobado, 7-dic): Notificaciones
+- Campana en la barra superior y bandeja `/notificaciones`. Datos en `@nova/core/notificaciones` (api, queries, mapa referencia→ruta, campana) porque el shell los usa; la página de la bandeja en `@nova/features/notificaciones`.
+- Confirmación: marcar todas y descartar (una o todas); no al abrir una (es leerla). Sin conexión real de socket probada (solo API inventada).
+- Pendiente de decidir: quitar «Bot» del menú.

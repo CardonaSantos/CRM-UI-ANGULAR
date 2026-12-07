@@ -80,6 +80,8 @@ export const CRM_PERMISSION = {
 
   // Perfil
   PERFIL_VER: 'perfil.ver',
+  /** Bandeja y campana: cualquier sesión (el servidor reparte a cada quien lo suyo). */
+  NOTIFICACIONES_VER: 'notificaciones.ver',
 
   // Usuarios
   USUARIOS_VER: 'usuarios.ver',

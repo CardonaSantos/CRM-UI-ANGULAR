@@ -21,6 +21,7 @@
             <span class="text-muted-foreground text-xs">{{ roleLabel[user.rol] }}</span>
           </div>
         }
+        <nv-notificaciones-campana />
         <app-icon-button
           [icon]="theme.isDark() ? 'lucideSun' : 'lucideMoon'"
           [label]="theme.isDark() ? 'Usar modo claro' : 'Usar modo oscuro'"

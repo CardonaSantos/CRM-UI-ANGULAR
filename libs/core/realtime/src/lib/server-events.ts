@@ -1,3 +1,18 @@
+/** Una notificación de la bandeja: fila de `GET /notificaciones` y datos de `notificacion:creada`. */
+export interface NotificacionEnVivo {
+  id: number;
+  titulo: string | null;
+  mensaje: string;
+  categoria: 'SISTEMA' | 'FACTURACION' | 'COBRANZA' | 'SOPORTE' | 'RUTA_COBRO' | 'CLIENTE' | 'BOT' | 'OTROS';
+  severidad: 'INFO' | 'EXITO' | 'ALERTA' | 'ERROR' | 'CRITICA';
+  referencia: { tipo: string; id: number } | null;
+  ruta: string | null;
+  etiquetaAccion: string | null;
+  creadaEn: string;
+  leida: boolean;
+  leidaEn: string | null;
+}
+
 /** Un técnico con su seguimiento de hoy: elemento de `GET real-time-location/tracking/realtime`. */
 export interface TrackingTecnicoEnVivo {
   /** `telefono` falta en lo que llega por socket. */
@@ -63,6 +78,8 @@ export interface ServerEvents {
     prioridad: string;
     ocurridoEn: string;
   };
+  /** Solo para los destinatarios de la notificación. */
+  'notificacion:creada': NotificacionEnVivo;
   /** Para oficina: el técnico mandó un punto. Misma forma que un elemento de `/tracking/realtime`. */
   'tracking:ubicacion-actualizada': TrackingTecnicoEnVivo;
   /** Para oficina: una sesión inició, terminó o expiró. */
