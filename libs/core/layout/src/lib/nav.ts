@@ -116,6 +116,7 @@ export const NAV: NavItem[] = [
     children: [
       { label: 'Registrar crédito', path: '/creditos/nuevo', permission: P.CREDITOS_CREAR },
       { label: 'Créditos', path: '/creditos', permission: P.CREDITOS_VER },
+      { label: 'Plantillas legales', path: '/creditos/plantillas', permission: P.CREDITOS_VER },
     ],
   },
   { label: 'Facturas eliminadas', icon: 'lucideTrash2', path: '/facturas-eliminadas', permission: P.REGISTROS_ELIMINADOS_VER },

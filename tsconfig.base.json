@@ -58,6 +58,9 @@
       "@nova/features/whatsapp": [
         "./libs/features/whatsapp/src/index.ts"
       ],
+      "@nova/features/creditos": [
+        "./libs/features/creditos/src/index.ts"
+      ],
       "@nova/features/notificaciones": [
         "./libs/features/notificaciones/src/index.ts"
       ],

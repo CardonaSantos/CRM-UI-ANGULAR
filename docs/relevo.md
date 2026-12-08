@@ -1,14 +1,14 @@
 # CRM NOVA UI — Relevo entre chats
 
 > Dónde va el trabajo y cómo se trabaja. **Léelo al empezar un chat y actualízalo al cerrar cada módulo o antes de cambiar de chat.**
-> Última actualización: 4-dic-2026.
+> Última actualización: 7-dic-2026.
 
 ## Mensaje para abrir el siguiente chat
 
 ```
 Lee docs/relevo.md (en especial §2) y las guías que indica. Los módulos 1 a 12 están aprobados y
 comiteados. El módulo 13 (Cobranza) está aprobado y comiteado (`fbf6d95`, sin push); su servidor (`cobranza #5–#7`) ya está subido (`a9b68e3`). Módulo 14 (Instalaciones, 14a oficina → 14b alta y PPPoE → 14c técnico): servidor `cliente-instalacion #4–#6` subido (`031b31d`); aprobado y comiteado (sin push). Módulo 15 (Desinstalaciones): servidor `cliente-desinstalacion #4–#5` subido (`1cf5060`); aprobado y comiteado (sin push). El ajuste de impresión de facturas (mes pagado y «Pagado completo») está comiteado; `main` y `checkpoints` subidos el 4-dic hasta ahí. Sigue el módulo 16 (PPPoE): 16a (homologaciones y auditoría), 16b (cuentas y su detalle), 16c (acciones sobre el router y operaciones) y 16d (alta manual y adopción) hechas el 4 y 5-dic: módulo completo, aprobado el 5-dic y comiteado (sin push). El 17 (Routers MikroTik) está aprobado y comiteado (sin push); su parche de servidor `mikro-tik #1` (roles, contraseña del operador y sin huellas en el log) está subido; servidor `pppoe-automatizacion #16–#17` y `mikro-tik #1` subidos (`8596189`). Módulo 18 (Plantillas de contrato): 18a (lista, ficha, alta y edición) aprobada y comiteada el 5-dic (sin push); 18b (imprimir el contrato desde la instalación: solo carta, sin las notas de costos) aprobada el 5-dic: módulo 18 completo, comiteado y subido a `main` y `checkpoints`. El 19 (WhatsApp) está en curso: 19a (plantillas) aprobada y comiteada (sin push); servidor `mensajeria-cliente #5` y
-`cliente #5` subidos (`4bcbea9`). 19b (enviar campaña) aprobada y comiteada (sin push); servidor `mensajeria-cliente #6` (tarifas) subido (`4103f58`). 19c (historial, detalle y reanudar) aprobada y comiteada: módulo 19 completo (sin push). Módulo 20: 20a (jornadas y detalle) en revisión, sin comitear; 20b es el mapa en vivo con Google Maps
+`cliente #5` subidos (`4bcbea9`). 19b (enviar campaña) aprobada y comiteada (sin push); servidor `mensajeria-cliente #6` (tarifas) subido (`4103f58`). 19c (historial, detalle y reanudar) aprobada y comiteada: módulo 19 completo (sin push). Módulo 24 (Créditos) aprobado completo el 7-dic, sin comitear. Módulo 20: 20a (jornadas y detalle) en revisión, sin comitear; 20b es el mapa en vivo con Google Maps
 (historial). Primero git fetch en ../SERVER_CRM_NOVA (solo lectura).
 Commits y push solo cuando yo lo pida; en el servidor nada a main y solo con mi autorización por
 cada cambio, mostrando el diff antes.
@@ -224,6 +224,14 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Pestaña «Ejecutar ahora» (`?tab=manuales`, solo `SUPER_ADMIN`, `TAREAS_EJECUTAR`): las tareas salen de `GET /manuales` (nada copiado); ejecutar pide contraseña y dice si se ejecutó u omitió. **Ejecutar es real en el servidor: se probó solo con API inventada (demo en el scratchpad).**
 - La lista se refresca cada 10 s mientras haya una ejecución en curso; no hay socket para este módulo. `abandonada` se muestra como estado propio.
 - No probado: servidor real, 409 `TAREA_PROGRAMADA_EN_CURSO` y 403 `NO_MANUAL` solo por contrato.
+
+## Módulo 24 (aprobado, 7-dic): Créditos
+- **24a aprobado 7-dic** (`@nova/features/creditos`): `/creditos` con etapas y contadores del servidor, `/creditos/:id` con pestañas cuotas, moras, pagos y calificación del cliente; registrar pago (drawer), pagar mora y eliminar pago (contraseña; permiso `CREDITOS_ELIMINAR_PAGO`, solo `SUPER_ADMIN`/`ADMIN`). El detalle solo acepta ids numéricos.
+- **24b aprobado 7-dic**: `/creditos/nuevo` (`?clienteId=` lo preselecciona; cuotas a medida solo con frecuencia «A medida»; sin vista previa de cuotas, las calcula el servidor), pestaña «Expediente» del detalle y `/creditos/expediente/:clienteId` (el PUT reemplaza datos y referencias). Subir archivos crea el expediente si no existe. Quitar archivos y eliminar el expediente: `CREDITOS_EXPEDIENTE_QUITAR` (oficina hacia arriba, no el cobrador). Los archivos son enlaces públicos del CDN.
+- **24c aprobado 7-dic** (sin comitear; el módulo completo queda sin comitear): plantillas legales (`CREDITOS_PLANTILLAS_ADMINISTRAR`, solo `SUPER_ADMIN`/`ADMIN`; los demás roles de crédito las leen), documento imprimible `/creditos/:id/documento` y contrato guardado (`CREDITOS_CONTRATO_GESTIONAR`, oficina hacia arriba). Variables `{{clave}}` validadas contra `GET /plantillas-legales/variables`. Un contrato guardado queda como texto fijo; no hay firma. Menú: «Plantillas legales» bajo Créditos.
+- Pendientes del servidor (no tocados): el cron de mora solo mira créditos `ACTIVO` y nunca pone `EN_MORA`; fechas de créditos viejos a 00:00 UTC (se ven un día antes); eliminar pago es borrado duro sin motivo; contrato sin flujo de firma. K17 (PDF) no hizo falta: se imprime desde el navegador.
+- Sin socket para créditos: se refresca al volver a la pestaña.
+- Servidor local del dueño debe estar en `9d76a4a` (`git pull --ff-only` y reiniciar). Probado solo con API inventada.
 
 ## Módulo 23 (aprobado, 7-dic): Reportes
 - `/reportes` (`@nova/features/reportes`, permiso `REPORTES_VER`): cinco pestañas en `?tab=` (clientes, facturación, tickets, cobranza, tickets por día). Cada una arma sus filtros con los catálogos del servidor y descarga un Excel; los vacíos no se envían.

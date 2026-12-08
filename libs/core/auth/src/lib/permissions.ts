@@ -66,6 +66,14 @@ export const CRM_PERMISSION = {
   // Créditos
   CREDITOS_VER: 'creditos.ver',
   CREDITOS_CREAR: 'creditos.crear',
+  /** Quitar archivos o todo el expediente de un cliente: oficina hacia arriba, no el cobrador. */
+  CREDITOS_EXPEDIENTE_QUITAR: 'creditos.expediente-quitar',
+  /** Guardar o quitar el contrato de un crédito: oficina hacia arriba. */
+  CREDITOS_CONTRATO_GESTIONAR: 'creditos.contrato-gestionar',
+  /** Crear, editar y activar plantillas legales: solo administración. */
+  CREDITOS_PLANTILLAS_ADMINISTRAR: 'creditos.plantillas-administrar',
+  /** Eliminar el pago de un crédito: solo administración, con su contraseña. */
+  CREDITOS_ELIMINAR_PAGO: 'creditos.eliminar-pago',
 
   // Eliminados
   REGISTROS_ELIMINADOS_VER: 'registros-eliminados.ver',

@@ -61,6 +61,10 @@ export const appRoutes: Route[] = [
       // Cada pantalla de PPPoE con su permiso; las que faltan caen en la pendiente.
       { path: 'pppoe', loadChildren: () => import('@nova/features/pppoe').then((m) => m.PPPOE_ROUTES) },
       {
+        path: 'creditos',
+        loadChildren: () => import('@nova/features/creditos').then((m) => m.CREDITOS_ROUTES),
+      },
+      {
         path: 'notificaciones',
         loadChildren: () => import('@nova/features/notificaciones').then((m) => m.NOTIFICACIONES_ROUTES),
       },

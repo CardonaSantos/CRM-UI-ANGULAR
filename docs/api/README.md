@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `4103f58 refactorizacion mensajeria-cliente #6 — ruta de tarifas aproximadas para estimar una campaña`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `9d76a4a refactorizacion credito #6 — plantillas legales y contrato hexagonales`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).
@@ -11,6 +11,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - `ROLES_PPPOE` = `[ RolUsuario.SUPER_ADMIN, RolUsuario.ADMIN, RolUsuario.COORDINADOR_OPERACIONES, ]`
 - `ROLES_ADMINISTRACION` = `[ RolUsuario.SUPER_ADMIN, RolUsuario.ADMIN, ]`
 - `ROLES_COBRANZA` = `[ ...ROLES_ADMINISTRACION, RolUsuario.COORDINADOR_OPERACIONES, ]`
+- `ROLES_CREDITO` = `[ ...ROLES_OFICINA, RolUsuario.COBRADOR, ]`
 - `ROLES_SUPER_ADMIN` = `[RolUsuario.SUPER_ADMIN]`
 - `ROLES_TECNICO` = `[RolUsuario.TECNICO]`
 - `ROLES_SIN_TECNICO` = `Object.values(RolUsuario).filter( (rol) => rol !== RolUsuario.TECNICO, )`
@@ -26,7 +27,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [cliente-instalacion](cliente-instalacion.md) — 16 rutas
 - [cobranza](cobranza.md) — 11 rutas
 - [contrato-cliente](contrato-cliente.md) — 7 rutas
-- [credito](credito.md) — 26 rutas
+- [credito](credito.md) — 40 rutas
 - [dashboard](dashboard.md) — 12 rutas
 - [empresa](empresa.md) — 3 rutas
 - [excel-reports](excel-reports.md) — 3 rutas

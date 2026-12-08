@@ -58,7 +58,7 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 21 | Notificaciones | ✅ 7-dic | `notificaciones` | `notificacion` | K12, K14, K15 |
 | 22 | Tareas programadas | ✅ 7-dic | `tareas` | `tareas-programadas` | — |
 | 23 | Reportes | ✅ 7-dic | `reportes` | `excel-reports`, `reports`, `src/generate-reports` | — |
-| 24 | Créditos | ⬜ | `creditos` | `src/credito` (sin refactorizar) | K17 |
+| 24 | Créditos | ✅ 7-dic (24a, 24b y 24c) | `creditos` | `src/modules/credito` (hexagonal, `credito #1–#6`) | — |
 
 Descripción de las piezas K: guía §3 y patrones §11.
 
@@ -613,12 +613,13 @@ El servidor los deja a "cualquier sesión": el permiso lo cuida la UI.
 
 ## 24. Créditos
 
-Sin refactorizar: revisar a fondo antes de empezar (formas y errores distintos al resto).
-- `GET /verify-customer/:id`, `POST /credito`, `GET /credito/find-many`, `GET /credito/:id`, `POST /credito-cuotas`
-- `POST /cuotas-pago/create-pago`, `POST /cuotas-pago/delete-pago`, `POST /cuotas-pago/pay-mora-cuota`
-- `POST /credito-cliente-expediente/:clienteId/archivos`, `GET /credito-cliente-expediente`, `GET /credito-cliente-expediente/:creditoId/expediente`, `DELETE /credito-cliente-expediente/:id`
-- `GET /contrato`, `POST /contrato`, `POST /contrato/:id`, `DELETE /contrato/delete/:id`
-- `GET /plantillas-legales`, `POST /plantillas-legales`, `GET /plantillas-legales/:id`, `GET /plantillas-legales/:creditoId/:plantillaId`, `PATCH /plantillas-legales/:id`, `PATCH /plantillas-legales/:id/activar`, `PATCH /plantillas-legales/:id/desactivar`
+Servidor refactorizado (`credito #1–#6`, `9d76a4a`). Tres entregas:
+- **24a ✅ 7-dic** lista `/creditos`, detalle `/creditos/:id` (cuotas, moras, pagos, calificación), registrar pago, pagar mora, eliminar pago (contraseña, solo `SUPER_ADMIN`/`ADMIN`).
+  `GET /credito`, `GET /credito/contadores`, `GET /credito/:id`, `GET /credito/cliente/:clienteId/calificacion`, `POST /credito/:id/pagos`, `POST /credito/:id/pagos/:pagoId/eliminar`, `POST /credito/:id/moras/:moraId/pagar`
+- **24b ✅ 7-dic** registrar crédito `/creditos/nuevo` (mensual, quincenal, semanal o a medida con cuotas a mano) y expediente del cliente: pestaña «Expediente» en el detalle (datos, referencias, galería y PDF), `/creditos/expediente/:clienteId` para editar datos y referencias, drawer para subir archivos con su tipo. «Registrar crédito» vuelve al menú.
+  `POST /credito`, `GET/PUT/DELETE /credito/cliente/:clienteId/expediente`, `POST …/expediente/archivos`, `DELETE …/expediente/archivos/:archivoId`
+- **24c ✅ 7-dic** `/creditos/plantillas` (lista con tipo y estado en la URL; activar y desactivar con confirmación), `/creditos/plantillas/nueva` y `/creditos/plantillas/:id` (editor de texto plano con las variables del servidor; quien no administra solo lee), `/creditos/:id/documento` (armar con una plantilla activa, avisar variables sin dato, imprimir desde el navegador, guardar o quitar el contrato del crédito). Botón «Documentos» en el detalle. Sin firma: el servidor no tiene flujo (`firmadoEn` siempre vacío).
+  `/plantillas-legales` (+ `/variables`, `/:id`, `activar`, `desactivar`), `GET /credito/:id/documento`, `GET/POST/DELETE /credito/:id/contrato`
 
 ---
 
