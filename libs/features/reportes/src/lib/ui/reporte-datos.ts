@@ -23,10 +23,10 @@ export const ESTADOS_TICKET_REPORTE: Opcion[] = [
 ];
 
 export const MODOS_FECHA_TICKET: Opcion[] = [
-  { value: 'ACTIVIDAD', label: 'Con actividad ese día' },
-  { value: 'APERTURA', label: 'Abiertos ese día' },
-  { value: 'CIERRE', label: 'Cerrados ese día' },
-  { value: 'ACTUALIZACION', label: 'Actualizados ese día' },
+  { value: 'APERTURA', label: 'Abiertos en esos días' },
+  { value: 'CIERRE', label: 'Resueltos o cerrados en esos días' },
+  { value: 'ACTUALIZACION', label: 'Actualizados en esos días' },
+  { value: 'ACTIVIDAD', label: 'Con cualquier actividad en esos días' },
 ];
 
 export const METODOS_PAGO_REPORTE: Opcion[] = [
@@ -65,10 +65,3 @@ export function periodoDe(mes: Date | null): string | undefined {
   return mes ? `${mes.getFullYear()}${String(mes.getMonth() + 1).padStart(2, '0')}` : undefined;
 }
 
-/** El reporte de cobranza valida instantes: el día entero, de la primera a la última milésima. */
-export function instanteInicio(dia: string): string {
-  return `${dia}T00:00:00.000Z`;
-}
-export function instanteFin(dia: string): string {
-  return `${dia}T23:59:59.999Z`;
-}

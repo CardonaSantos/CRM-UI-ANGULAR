@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `9d76a4a refactorizacion credito #6 — plantillas legales y contrato hexagonales`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `feb18c7 refactorizacion excel-reports #9 — reporte nuevo de productividad técnica (GET /excel-reports/productividad-tecnica)`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).
@@ -30,9 +30,8 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [credito](credito.md) — 40 rutas
 - [dashboard](dashboard.md) — 12 rutas
 - [empresa](empresa.md) — 3 rutas
-- [excel-reports](excel-reports.md) — 3 rutas
+- [excel-reports](excel-reports.md) — 9 rutas
 - [facturacion](facturacion.md) — 13 rutas
-- [generate-reports](generate-reports.md) — 4 rutas
 - [mensajeria-cliente](mensajeria-cliente.md) — 15 rutas
 - [mikro-tik](mikro-tik.md) — 7 rutas
 - [notificacion](notificacion.md) — 8 rutas
@@ -41,7 +40,6 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [pppoe-cliente-cuenta](pppoe-cliente-cuenta.md) — 4 rutas
 - [pppoe-perfil-homologacion](pppoe-perfil-homologacion.md) — 7 rutas
 - [real-time-location](real-time-location.md) — 9 rutas
-- [reports](reports.md) — 1 rutas
 - [ruta-cobro](ruta-cobro.md) — 11 rutas
 - [servicio](servicio.md) — 15 rutas
 - [tareas-programadas](tareas-programadas.md) — 3 rutas

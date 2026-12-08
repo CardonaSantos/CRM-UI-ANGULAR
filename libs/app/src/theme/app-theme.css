@@ -1584,13 +1584,16 @@ html:root [data-sonner-toaster] [data-sonner-toast] [data-icon] {
   width: 2rem;
   height: 2rem;
   margin: 0;
+  padding: 0;
   flex-shrink: 0;
   border-radius: var(--app-radius-full);
-  background-color: color-mix(in oklab, var(--app-toast-tono) 18%, hsl(var(--app-card-bg)));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-toast-tono) 32%, transparent), var(--app-rel-sombra-1);
+  background-color: color-mix(in oklab, var(--app-toast-tono) 26%, hsl(var(--app-card-bg)));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-toast-tono) 55%, transparent), var(--app-rel-sombra-1);
   color: color-mix(in oklab, var(--app-toast-tono) 70%, hsl(var(--app-foreground)));
 }
-html:root [data-sonner-toaster] [data-sonner-toast] [data-icon] > * { margin: 0; }
+html:root [data-sonner-toaster] [data-sonner-toast] [data-icon] > *,
+html:root [data-sonner-toaster] [data-sonner-toast] [data-icon] svg { margin: 0; }
+html:root [data-sonner-toaster] [data-sonner-toast] [data-icon] ng-icon { display: flex; align-items: center; justify-content: center; line-height: 0; }
 html:root [data-sonner-toaster] [data-sonner-toast] [data-title] {
   color: hsl(var(--app-foreground));
   font-weight: 600;

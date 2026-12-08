@@ -92,7 +92,7 @@ const PESTANAS = ['resumen', 'facturas', 'tickets', 'red', 'archivos', 'historia
               <ng-template appTab="red">
                 <nv-cliente-tab-red [cliente]="c" />
               </ng-template>
-              <ng-template appTab="archivos"><nv-cliente-tab-archivos [cliente]="c" /></ng-template>
+              <ng-template appTab="archivos"><nv-cliente-tab-archivos [cliente]="c" [puedeEditar]="puedeEditar() && !c.eliminadoEn" /></ng-template>
               <ng-template appTab="historial"><nv-cliente-tab-historial [clienteId]="id()" /></ng-template>
               <ng-template appTab="comunicaciones"><nv-cliente-tab-comunicaciones [clienteId]="id()" /></ng-template>
             </app-detail-layout>

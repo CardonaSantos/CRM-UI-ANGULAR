@@ -124,3 +124,14 @@ export function injectGenerarFacturas() {
     return generadas;
   });
 }
+
+export function injectSubirArchivosCliente() {
+  return injectClienteMutation(
+    (api, { id, categoria, archivos }: { id: number; categoria: string; archivos: readonly { file: File; titulo: string; descripcion: string }[] }) =>
+      lastValueFrom(api.subirArchivos(id, categoria, archivos)),
+  );
+}
+
+export function injectQuitarArchivoCliente() {
+  return injectClienteMutation((api, id: number) => lastValueFrom(api.quitarArchivo(id)));
+}

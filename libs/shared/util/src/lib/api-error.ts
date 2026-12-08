@@ -17,6 +17,8 @@ export interface ApiError {
   message: string;
   campos: ApiFieldError[];
   requestId: string | null;
+  /** Solo en 500 con `EXPONER_DETALLE_ERRORES` (servidor local): el mensaje interno. */
+  detalle: string | null;
 }
 
 /** Códigos transversales. Los de cada módulo viven en su `data-access`. */
@@ -60,6 +62,7 @@ export function toApiError(error: unknown): ApiError {
     message: (noConnection ? NO_CONNECTION : text(message)) ?? UNEXPECTED,
     campos: fieldErrors(body['campos']),
     requestId: text(body['requestId']),
+    detalle: isObject(body['detalle']) ? text(body['detalle']['mensaje']) : text(body['detalle']),
   };
 }
 
@@ -76,13 +79,15 @@ export interface ErrorView {
 
 /** Cómo se presenta un error (toast, alerta de tabla). Única fuente del criterio. */
 export function describeError(error: ApiError): ErrorView {
-  const { status, message, campos, requestId } = error;
+  const { status, message, campos, requestId, detalle } = error;
   const level: ErrorLevel =
     status === 0 || status === 401 || status === 403 || status >= 500 ? 'error' : 'warning';
 
   let description: string | undefined;
   if (campos.length) description = campos.map((c) => `${c.campo}: ${c.mensajes.join(', ')}`).join('\n');
-  else if (status >= 500 && requestId) description = `Código de soporte: ${requestId}`;
+  else if (status >= 500) {
+    description = [detalle, requestId ? `Código de soporte: ${requestId}` : null].filter(Boolean).join('\n') || undefined;
+  }
 
   return { level, title: message, description };
 }

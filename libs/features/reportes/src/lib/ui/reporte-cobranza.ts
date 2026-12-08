@@ -1,41 +1,39 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { AppCard, AppCombobox, AppComboboxMulti, AppDateRange, type AppDateRangeValue, AppField, AppGrid } from '@nova/app';
+import { AppCard, AppComboboxMulti, AppDateRange, type AppDateRangeValue, AppField, AppGrid } from '@nova/app';
 import { injectUsuariosOpciones } from '@nova/core/catalogs';
-import { ESTADOS_FACTURA, ESTADO_FACTURA } from '@nova/core/facturacion';
 import { injectReporteCobranza } from '../data-access/reportes.queries';
-import type { ReporteCobranzaBody } from '../data-access/reportes.models';
-import { diasDe, instanteFin, instanteInicio, sinVacios } from './reporte-datos';
+import { METODOS_PAGO_REPORTE, ORIGENES_PAGO_REPORTE, diasDe, sinVacios } from './reporte-datos';
 import { ReportePie } from './reporte-pie';
 
 interface Filtros {
-  pagadas: AppDateRangeValue;
-  generadas: AppDateRangeValue;
-  cobrador: number | null;
-  estados: string[];
+  dias: AppDateRangeValue;
+  metodos: string[];
+  origenes: string[];
+  cobradores: number[];
 }
 
-const VACIO: Filtros = { pagadas: null, generadas: null, cobrador: null, estados: [] };
+const VACIO: Filtros = { dias: null, metodos: [], origenes: [], cobradores: [] };
 
-/** Las facturas con su cobro, por fecha de pago o de generación. */
+/** Cuadre de caja: lo cobrado por día y cobrador, cada pago y las facturas a las que pertenecen. */
 @Component({
   selector: 'nv-reporte-cobranza',
-  imports: [AppCard, AppGrid, AppField, AppCombobox, AppComboboxMulti, AppDateRange, ReportePie],
+  imports: [AppCard, AppGrid, AppField, AppComboboxMulti, AppDateRange, ReportePie],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
   template: `
-    <app-card title="Cobranza" description="Una factura por renglón. Cada rango de fechas pide el día de inicio y el de fin.">
+    <app-card title="Cobranza" description="Pagos por día de cobro, con el cuadre por cobrador y método. Sin fechas, el mes en curso hasta hoy (máximo 366 días).">
       <app-grid [cols]="{ base: 1, md: 2 }">
-        <app-field label="Pagadas entre" for="rcb-pagadas">
-          <app-date-range inputId="rcb-pagadas" placeholder="Cualquier día" [value]="f().pagadas" (valueChange)="poner({ pagadas: $event })" />
+        <app-field label="Pagos entre" for="rcb-dias">
+          <app-date-range inputId="rcb-dias" placeholder="Este mes" [value]="f().dias" (valueChange)="poner({ dias: $event })" />
         </app-field>
-        <app-field label="Generadas entre" for="rcb-generadas">
-          <app-date-range inputId="rcb-generadas" placeholder="Cualquier día" [value]="f().generadas" (valueChange)="poner({ generadas: $event })" />
+        <app-field label="Cobrador" for="rcb-cobradores">
+          <app-combobox-multi inputId="rcb-cobradores" placeholder="Todos" [options]="cobradorOptions()" [loading]="usuarios.isPending()" [value]="f().cobradores" (valueChange)="poner({ cobradores: $event })" />
         </app-field>
-        <app-field label="Cobrador" for="rcb-cobrador">
-          <app-combobox inputId="rcb-cobrador" placeholder="Todos" [options]="cobradorOptions()" [loading]="usuarios.isPending()" [value]="f().cobrador" (valueChange)="poner({ cobrador: $event })" />
+        <app-field label="Método de pago" for="rcb-metodos">
+          <app-combobox-multi inputId="rcb-metodos" placeholder="Todos" [options]="metodos" [value]="f().metodos" (valueChange)="poner({ metodos: $event })" />
         </app-field>
-        <app-field label="Estado de la factura" for="rcb-estados">
-          <app-combobox-multi inputId="rcb-estados" placeholder="Todos" [options]="estados" [value]="f().estados" (valueChange)="poner({ estados: $event })" />
+        <app-field label="Dónde se cobró" for="rcb-origenes">
+          <app-combobox-multi inputId="rcb-origenes" placeholder="Todos" [options]="origenes" [value]="f().origenes" (valueChange)="poner({ origenes: $event })" />
         </app-field>
       </app-grid>
       <nv-reporte-pie [loading]="descarga.isPending()" (descargar)="descargar()" (limpiar)="f.set(VACIO)" />
@@ -47,7 +45,8 @@ export class ReporteCobranza {
   protected readonly f = signal<Filtros>(VACIO);
   protected readonly descarga = injectReporteCobranza();
 
-  protected readonly estados = ESTADOS_FACTURA.map((value) => ({ value: value as string, label: ESTADO_FACTURA[value].label ?? value }));
+  protected readonly metodos = METODOS_PAGO_REPORTE;
+  protected readonly origenes = ORIGENES_PAGO_REPORTE;
   protected readonly usuarios = injectUsuariosOpciones();
   protected readonly cobradorOptions = computed(() => (this.usuarios.data() ?? []).filter((u) => u.rol === 'COBRADOR').map((u) => ({ value: u.id, label: u.nombre })));
 
@@ -57,16 +56,15 @@ export class ReporteCobranza {
 
   protected descargar(): void {
     const v = this.f();
-    const pago = diasDe(v.pagadas);
-    const alta = diasDe(v.generadas);
-    const body: ReporteCobranzaBody = sinVacios({
-      startDate: pago.desde ? instanteInicio(pago.desde) : undefined,
-      endDate: pago.hasta ? instanteFin(pago.hasta) : undefined,
-      startDateG: alta.desde ? instanteInicio(alta.desde) : undefined,
-      endDateG: alta.hasta ? instanteFin(alta.hasta) : undefined,
-      userId: v.cobrador ?? undefined,
-      estados: v.estados,
-    });
-    this.descarga.mutate(body);
+    const dias = diasDe(v.dias);
+    this.descarga.mutate(
+      sinVacios({
+        fechaDesde: dias.desde,
+        fechaHasta: dias.hasta,
+        metodosPago: v.metodos,
+        origenesPago: v.origenes,
+        cobradorIds: v.cobradores,
+      }),
+    );
   }
 }

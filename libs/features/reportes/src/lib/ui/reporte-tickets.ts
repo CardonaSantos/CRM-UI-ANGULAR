@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { AppCard, AppCombobox, AppComboboxMulti, AppDateRange, type AppDateRangeValue, AppField, AppGrid } from '@nova/app';
 import { PRIORIDADES_TICKET, PRIORIDAD_TICKET, injectTicketsOpciones } from '@nova/core/tickets';
 import { injectReporteTickets } from '../data-access/reportes.queries';
-import { AGRUPACIONES_TICKET, ESTADOS_TICKET_REPORTE, diasDe, sinVacios } from './reporte-datos';
+import { AGRUPACIONES_TICKET, ESTADOS_TICKET_REPORTE, MODOS_FECHA_TICKET, diasDe, sinVacios } from './reporte-datos';
 import { ReportePie } from './reporte-pie';
 
 interface Filtros {
   dias: AppDateRangeValue;
+  modoFecha: string | null;
   agrupacion: string | null;
   estados: string[];
   prioridades: string[];
@@ -14,7 +15,7 @@ interface Filtros {
   tecnicos: number[];
 }
 
-const VACIO: Filtros = { dias: null, agrupacion: null, estados: [], prioridades: [], etiquetas: [], tecnicos: [] };
+const VACIO: Filtros = { dias: null, modoFecha: null, agrupacion: null, estados: [], prioridades: [], etiquetas: [], tecnicos: [] };
 
 /** Tickets y su atención en el periodo. */
 @Component({
@@ -23,10 +24,13 @@ const VACIO: Filtros = { dias: null, agrupacion: null, estados: [], prioridades:
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
   template: `
-    <app-card title="Tickets" description="Resumen de tickets con métricas por periodo. Sin filtros, todos.">
+    <app-card title="Tickets" description="Resumen de tickets con métricas, cumplimiento del tiempo de resolución por prioridad y el detalle de cada uno. Sin fechas, el mes en curso.">
       <app-grid [cols]="{ base: 1, md: 2, lg: 3 }">
         <app-field label="Días" for="rt-dias">
           <app-date-range inputId="rt-dias" placeholder="Cualquier día" [value]="f().dias" (valueChange)="poner({ dias: $event })" />
+        </app-field>
+        <app-field label="Qué día cuenta" for="rt-modo" hint="La hoja de periodos solo cuenta los abiertos en el rango">
+          <app-combobox inputId="rt-modo" placeholder="Abiertos en esos días" [options]="modosFecha" [value]="f().modoFecha" (valueChange)="poner({ modoFecha: $event })" />
         </app-field>
         <app-field label="Agrupar" for="rt-agrupar">
           <app-combobox inputId="rt-agrupar" placeholder="Automática" [options]="agrupaciones" [value]="f().agrupacion" (valueChange)="poner({ agrupacion: $event })" />
@@ -53,6 +57,7 @@ export class ReporteTickets {
   protected readonly f = signal<Filtros>(VACIO);
   protected readonly descarga = injectReporteTickets();
 
+  protected readonly modosFecha = MODOS_FECHA_TICKET;
   protected readonly agrupaciones = AGRUPACIONES_TICKET;
   protected readonly estados = ESTADOS_TICKET_REPORTE;
   protected readonly prioridades = PRIORIDADES_TICKET.map((value) => ({ value: value as string, label: PRIORIDAD_TICKET[value].label }));
@@ -71,6 +76,7 @@ export class ReporteTickets {
       sinVacios({
         fechaDesde: desde,
         fechaHasta: hasta,
+        modoFecha: v.modoFecha ?? undefined,
         agrupacion: v.agrupacion ?? undefined,
         estados: v.estados,
         prioridades: v.prioridades,

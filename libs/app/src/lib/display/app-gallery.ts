@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucideChevronLeft, lucideChevronRight, lucideMaximize, lucideMinimize, lucideX } from '@ng-icons/lucide';
+import { lucideChevronLeft, lucideChevronRight, lucideMaximize, lucideMinimize, lucideTrash2, lucideX } from '@ng-icons/lucide';
 import { AppBadge } from '../feedback/app-badge';
 import { AppDialog } from '../overlay/app-dialog';
 import { AppIconButton } from '../primitives/app-button';
@@ -23,7 +23,7 @@ export interface AppGalleryItem {
 @Component({
   selector: 'app-gallery',
   imports: [AppBadge, AppDialog, AppIconButton],
-  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucideMaximize, lucideMinimize, lucideX })],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucideMaximize, lucideMinimize, lucideTrash2, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'block min-w-0',
@@ -50,7 +50,7 @@ export interface AppGalleryItem {
             }
           </li>
         } @else {
-        <li class="min-w-0">
+        <li class="relative min-w-0">
           <button
             type="button"
             class="group bg-card focus-visible:ring-ring/50 flex w-full flex-col overflow-hidden rounded-xl border text-start shadow-xs transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
@@ -72,6 +72,11 @@ export interface AppGalleryItem {
               }
             </span>
           </button>
+          @if (removable()) {
+            <span class="absolute end-2 top-2">
+              <app-icon-button variant="secondary" size="sm" icon="lucideTrash2" [label]="'Quitar ' + item.title" (click)="removed.emit(item)" />
+            </span>
+          }
         </li>
         }
       }
@@ -138,7 +143,7 @@ export class AppGallery {
   readonly items = input.required<readonly AppGalleryItem[]>();
   /** Miniaturas pequeñas y sin texto, para dentro de un comentario; al pulsar se abre el mismo visor. */
   readonly compact = input(false);
-  /** Solo en compacto: un botón en cada miniatura para quitarla (`removed`). */
+  /** Un botón en cada miniatura para quitarla (`removed`). */
   readonly removable = input(false);
   readonly removed = output<AppGalleryItem>();
 

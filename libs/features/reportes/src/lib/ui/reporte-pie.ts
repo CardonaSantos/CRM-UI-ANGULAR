@@ -12,7 +12,10 @@ import { AppButton } from '@nova/app';
   host: { class: 'flex flex-wrap items-center gap-2 pt-2' },
   template: `
     <app-button leftIcon="lucideDownload" [loading]="loading()" (click)="descargar.emit()">Descargar Excel</app-button>
-    <app-button variant="outline" (click)="limpiar.emit()">Limpiar</app-button>
+    <app-button variant="outline" [disabled]="loading()" (click)="limpiar.emit()">Limpiar</app-button>
+    @if (loading()) {
+      <p class="text-muted-foreground text-sm" role="status">Generando el libro. En reportes grandes puede tardar un par de minutos: no cierres esta pestaña.</p>
+    }
   `,
 })
 export class ReportePie {

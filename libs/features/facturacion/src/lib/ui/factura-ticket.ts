@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { AppPrintSheet, formatDate, formatDateTime, formatMoney } from '@nova/app';
+import { AppPrintSheet, formatDate, formatMoney } from '@nova/app';
 import type { FacturaImpresion } from '../data-access/facturacion.models';
 import { nombreCliente, periodoTexto } from './factura-detalle-datos';
 import { conceptoRecibo, metodoTexto, pagadaDeUna, totalPagado } from './impresion-datos';
 
-/** El recibo para la impresora térmica de 80 mm: una columna y poco texto. */
+/** El comprobante de pago para la impresora térmica de 80 o 56 mm: una columna y poco texto. */
 @Component({
   selector: 'nv-factura-ticket',
   imports: [AppPrintSheet],
@@ -12,7 +12,7 @@ import { conceptoRecibo, metodoTexto, pagadaDeUna, totalPagado } from './impresi
   host: { class: 'block min-w-0' },
   template: `
     @let f = factura();
-    <app-print-sheet format="ticket">
+    <app-print-sheet [format]="ancho() === 56 ? 'ticket-56' : 'ticket'">
       <header class="border-b border-dashed border-current pb-2 text-center">
         <p class="text-sm font-bold uppercase">{{ f.empresa.nombre }}</p>
         @if (f.empresa.telefono) {
@@ -27,9 +27,9 @@ import { conceptoRecibo, metodoTexto, pagadaDeUna, totalPagado } from './impresi
       </header>
 
       <div class="border-b border-dashed border-current pb-2">
-        <p>Recibo No: #{{ f.id }}</p>
+        <p class="text-sm font-bold uppercase">Comprobante de pago</p>
+        <p>Factura #{{ f.id }}</p>
         <p class="first-letter:uppercase">{{ periodo() }}</p>
-        <p>Fecha: {{ ahora }}</p>
         @if (f.estadoFacturaInternet === 'ANULADA') {
           <p class="text-center text-sm font-bold">*** FACTURA ANULADA ***</p>
         }
@@ -82,11 +82,12 @@ import { conceptoRecibo, metodoTexto, pagadaDeUna, totalPagado } from './impresi
 })
 export class FacturaTicket {
   readonly factura = input.required<FacturaImpresion>();
+  /** Ancho del rollo en milímetros. */
+  readonly ancho = input<80 | 56>(80);
 
   protected readonly fecha = formatDate;
   protected readonly dinero = formatMoney;
   protected readonly metodo = metodoTexto;
-  protected readonly ahora = formatDateTime(new Date());
   protected readonly cliente = computed(() => nombreCliente(this.factura().cliente));
   protected readonly periodo = computed(() => periodoTexto(this.factura().periodo));
   protected readonly pagado = computed(() => totalPagado(this.factura()));

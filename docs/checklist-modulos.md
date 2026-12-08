@@ -57,8 +57,9 @@ Datos que usan varios módulos (zonas, sectores, planes, técnicos, departamento
 | 20 | Jornadas y ubicación | ✅ 20a y 20b aprobados y comiteados (7-dic) | `tracking` | `real-time-location` | K14, K16 |
 | 21 | Notificaciones | ✅ 7-dic | `notificaciones` | `notificacion` | K12, K14, K15 |
 | 22 | Tareas programadas | ✅ 7-dic | `tareas` | `tareas-programadas` | — |
-| 23 | Reportes | ✅ 7-dic | `reportes` | `excel-reports`, `reports`, `src/generate-reports` | — |
+| 23 | Reportes | ✅ 7-dic | `reportes` | `excel-reports` (los módulos `reports` y `generate-reports` se retiraron en el 25) | — |
 | 24 | Créditos | ✅ 7-dic (24a, 24b y 24c) | `creditos` | `src/modules/credito` (hexagonal, `credito #1–#6`) | — |
+| 25 | Reportes (refactor) | ✅ 8-dic: servidor `excel-reports #1–#9` (`8095d62` a `feb18c7`), rutas viejas retiradas; 9 pestañas aprobadas. No se hicieron créditos ni campañas de WhatsApp (decidido 8-dic). Falta probar contra el servidor y datos reales | `reportes` | `excel-reports` | — |
 
 Descripción de las piezas K: guía §3 y patrones §11.
 
@@ -635,3 +636,15 @@ Servidor refactorizado (`credito #1–#6`, `9d76a4a`). Tres entregas:
 | `GET /` | comprobación de que el servidor vive |
 
 OLT está retirado: quitarlo del menú. Los módulos `ciclo-facturacion`, `cliente-cobranza`, `mikrotik-*`, `pppoe-acceso-internet`, `pppoe-credentials` y `pppoe-operacion` son internos del servidor (sin controlador).
+
+---
+
+## 25. Reportes: refactor y reportes nuevos
+
+Servidor (`refactorizaciones-hexagonales`): `excel-reports #1` (`8095d62`), `#2` (`9c8be3b`) y `#3` (`2006aba`).
+- **25a ✅ servidor:** rutas `/excel-reports/*` solo para oficina, admin, super admin y coordinador (`ROLES_OFICINA`); escritor de Excel con cabecera, filtro automático, encabezado fijo, totales con `SUBTOTAL`, duraciones `h:mm`, enlaces y nombres de hoja seguros; fechas reales en clientes y tickets. Sin cambios en la UI.
+- **25b-1 ✅ 8-dic:** `GET /excel-reports/cobranza` reemplaza a `POST /generate-reports/cobranza`. Filtros: `fechaDesde`, `fechaHasta` (días; sin fechas, el mes en curso), `metodosPago`, `origenesPago`, `cobradorIds` (el servidor también acepta `rutaIds` y `zonaIds`; la UI aún no los ofrece). Hojas: Resumen, Cuadre diario, Pagos y Facturas. La UI avisa mientras genera y no impone tiempo límite (probado con una espera de 75 s contra un servidor de mentira).
+- **25b-2 ✅ aprobado:** `GET /excel-reports/tickets` acepta `modoFecha` (`APERTURA` por defecto, `CIERRE`, `ACTUALIZACION`, `ACTIVIDAD`) y trae la tabla «SLA por prioridad» en la hoja Dashboard (objetivos fijos: urgente 4 h, alta 8 h, media 24 h, baja 48 h; mide finalizados con tiempo total). La hoja «Periodo» solo cuenta los abiertos en el rango. La pestaña «Tickets por día» se quitó. No entran las alertas de reaperturas y de etiqueta «instalación» ni el «% conforme» por técnico del reporte viejo.
+- [x] 25b-3 ✅ 8-dic (`e3944e5`): retirados `generate-reports` y `reports`. Sin reemplazo: `historial-pagos` (matriz de pagos por mes) y `exportar-info` (clientes por ids); candidatos del 25c. El React los seguía llamando: se cambia junto con el servidor.
+- [ ] 25c: reportes nuevos. **Morosidad y corte** ✅ aprobada (`1129b9d`). **Ingresos por plan** ✅ aprobada (`48c5a22`). **Matriz de pagos** ✅ aprobada (`3049d99`, reemplaza a `historial-pagos`). **Clientes y PPPoE** ✅ aprobada (`5b82256`). **Productividad técnica** (`feb18c7`, `GET /excel-reports/productividad-tecnica`): servidor ✅, pestaña en revisión. Siguen: créditos, clientes activos sin facturar (ya sale en Ingresos por plan), campañas.
+- Faltante conocido: el reporte viejo filtraba por estado de la factura y por día de generación; el nuevo no (se filtra en Excel).

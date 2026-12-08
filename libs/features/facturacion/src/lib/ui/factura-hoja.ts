@@ -5,7 +5,7 @@ import type { FacturaImpresion } from '../data-access/facturacion.models';
 import { nombreCliente, periodoTexto } from './factura-detalle-datos';
 import { contactoEmpresa, metodoTexto, pagadaDeUna, totalPagado } from './impresion-datos';
 
-/** La factura en hoja carta o A4. */
+/** El comprobante de pago de una factura, en hoja carta o media carta. */
 @Component({
   selector: 'nv-factura-hoja',
   imports: [AppPrintSheet],
@@ -13,7 +13,7 @@ import { contactoEmpresa, metodoTexto, pagadaDeUna, totalPagado } from './impres
   host: { class: 'block min-w-0' },
   template: `
     @let f = factura();
-    <app-print-sheet>
+    <app-print-sheet [format]="formato()">
       <header class="flex flex-wrap items-start justify-between gap-4 border-b border-current/20 pb-4">
         <div class="flex min-w-0 items-center gap-3">
           <img src="logo-nova.png" alt="" class="size-14 shrink-0 object-contain" />
@@ -25,8 +25,8 @@ import { contactoEmpresa, metodoTexto, pagadaDeUna, totalPagado } from './impres
           </div>
         </div>
         <div class="text-right">
-          <h2 class="font-bold uppercase">Comprobante de factura</h2>
-          <p class="text-lg font-bold tabular-nums">Factura #{{ f.id }}</p>
+          <h2 class="text-lg font-bold uppercase">Comprobante de pago</h2>
+          <p class="text-xs tabular-nums">Factura #{{ f.id }}</p>
           <p class="text-xs first-letter:uppercase">{{ periodo() }}</p>
           <p class="text-xs font-bold uppercase">{{ estado() }}</p>
         </div>
@@ -41,14 +41,12 @@ import { contactoEmpresa, metodoTexto, pagadaDeUna, totalPagado } from './impres
           <dt class="opacity-70">DPI:</dt>
           <dd class="font-medium">{{ f.cliente.dpi || '—' }}</dd>
         </div>
-        <div class="flex gap-1.5">
-          <dt class="opacity-70">Emitida:</dt>
-          <dd class="font-medium">{{ fecha(f.creadoEn) }}</dd>
-        </div>
-        <div class="flex gap-1.5">
-          <dt class="opacity-70">Vence:</dt>
-          <dd class="font-medium">{{ f.fechaPagoEsperada ? fecha(f.fechaPagoEsperada) : '—' }}</dd>
-        </div>
+        @if (!completa() && f.fechaPagoEsperada) {
+          <div class="flex gap-1.5">
+            <dt class="opacity-70">Vence:</dt>
+            <dd class="font-medium">{{ fecha(f.fechaPagoEsperada) }}</dd>
+          </div>
+        }
       </dl>
 
       <section class="flex break-inside-avoid flex-col gap-1">
@@ -81,22 +79,22 @@ import { contactoEmpresa, metodoTexto, pagadaDeUna, totalPagado } from './impres
       }
 
       <footer class="border-t border-current/20 pt-3 text-center text-xs opacity-70">
+        <p>Este documento es un comprobante de pago oficial de {{ f.empresa.nombre }}.</p>
         @if (f.empresa.telefono) {
           <p>Para consultas, comuníquese al {{ f.empresa.telefono }}.</p>
         }
-        <p>Impreso el {{ ahora }}</p>
       </footer>
     </app-print-sheet>
   `,
 })
 export class FacturaHoja {
   readonly factura = input.required<FacturaImpresion>();
+  readonly formato = input<'carta' | 'media-carta'>('carta');
 
   protected readonly fecha = formatDate;
   protected readonly fechaHora = formatDateTime;
   protected readonly dinero = formatMoney;
   protected readonly metodo = metodoTexto;
-  protected readonly ahora = formatDateTime(new Date());
   protected readonly contacto = computed(() => contactoEmpresa(this.factura()));
   protected readonly cliente = computed(() => nombreCliente(this.factura().cliente));
   protected readonly periodo = computed(() => periodoTexto(this.factura().periodo));

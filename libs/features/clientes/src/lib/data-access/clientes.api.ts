@@ -100,4 +100,18 @@ export class ClientesApi {
   quitarContacto(id: number, contactoId: number) {
     return this.http.delete<void>(`${this.url}/${id}/contactos/${contactoId}`);
   }
+
+  /** Sube al almacenamiento y deja el archivo en el cliente. `items` lleva título y descripción de cada archivo, en el mismo orden. */
+  subirArchivos(clienteId: number, categoria: string, archivos: readonly { file: File; titulo: string; descripcion: string }[]) {
+    const cuerpo = new FormData();
+    cuerpo.append('clienteId', String(clienteId));
+    cuerpo.append('categoria', categoria);
+    cuerpo.append('items', JSON.stringify(archivos.map((a) => ({ titulo: a.titulo || undefined, descripcion: a.descripcion || undefined }))));
+    for (const a of archivos) cuerpo.append('files', a.file);
+    return this.http.post<{ count: number }>(`${this.base}/media/batch`, cuerpo);
+  }
+
+  quitarArchivo(id: number) {
+    return this.http.post<{ id: number; eliminado: boolean }>(`${this.base}/media/delete`, { id });
+  }
 }

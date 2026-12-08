@@ -5,9 +5,13 @@ import { lastValueFrom, type Observable } from 'rxjs';
 import { ReportesApi } from './reportes.api';
 import type {
   ReporteClientesQuery,
-  ReporteCobranzaBody,
+  ReporteCobranzaQuery,
+  ReporteIngresosPlanQuery,
+  ReporteMatrizPagosQuery,
+  ReportePppoeQuery,
+  ReporteProductividadQuery,
+  ReporteMorosidadQuery,
   ReporteFacturacionQuery,
-  ReporteTicketsDiarioBody,
   ReporteTicketsQuery,
 } from './reportes.models';
 
@@ -23,5 +27,9 @@ function descarga<T>(nombre: string, llamada: (api: ReportesApi, arg: T) => Obse
 export const injectReporteClientes = () => descarga<ReporteClientesQuery>('reporte_clientes', (api, q) => api.clientes(q));
 export const injectReporteFacturacion = () => descarga<ReporteFacturacionQuery>('reporte_facturacion', (api, q) => api.facturacion(q));
 export const injectReporteTickets = () => descarga<ReporteTicketsQuery>('reporte_tickets', (api, q) => api.tickets(q));
-export const injectReporteCobranza = () => descarga<ReporteCobranzaBody>('reporte_cobranza', (api, b) => api.cobranza(b));
-export const injectReporteTicketsDiario = () => descarga<ReporteTicketsDiarioBody>('reporte_tickets_diario', (api, b) => api.ticketsDiario(b));
+export const injectReporteProductividad = () => descarga<ReporteProductividadQuery>('productividad_tecnica', (api, q) => api.productividad(q));
+export const injectReportePppoe = () => descarga<ReportePppoeQuery>('reporte_clientes_pppoe', (api, q) => api.pppoe(q));
+export const injectReporteMatrizPagos = () => descarga<ReporteMatrizPagosQuery>('matriz_de_pagos', (api, q) => api.matrizPagos(q));
+export const injectReporteIngresosPlan = () => descarga<ReporteIngresosPlanQuery>('reporte_ingresos_por_plan', (api, q) => api.ingresosPlan(q));
+export const injectReporteMorosidad = () => descarga<ReporteMorosidadQuery>('reporte_morosidad', (api, q) => api.morosidad(q));
+export const injectReporteCobranza = () => descarga<ReporteCobranzaQuery>('reporte_cobranza', (api, q) => api.cobranza(q));

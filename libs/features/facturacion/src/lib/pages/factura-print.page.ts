@@ -6,7 +6,7 @@ import { injectFacturaImpresion } from '../data-access/facturacion.queries';
 import { FacturaHoja } from '../ui/factura-hoja';
 import { FacturaTicket } from '../ui/factura-ticket';
 
-const FORMATOS = ['a4', 'ticket'] as const;
+const FORMATOS = ['carta', 'media-carta', 'ticket', 'ticket-56'] as const;
 type Formato = (typeof FORMATOS)[number];
 
 /** La factura en papel: se imprime o se guarda como PDF desde el propio navegador. */
@@ -20,10 +20,16 @@ type Formato = (typeof FORMATOS)[number];
       <app-segmented appPageTabs ariaLabel="Formato" [options]="opciones" [value]="formato.value()" (valueChange)="cambiar($event)" />
       <app-data-state [query]="factura" loadingShape="block" [loadingLines]="8">
         <ng-template appDataReady let-datos>
-          @if (formato.value() === 'ticket') {
-            <nv-factura-ticket [factura]="datos" />
-          } @else {
-            <nv-factura-hoja [factura]="datos" />
+          @switch (formato.value()) {
+            @case ('ticket') {
+              <nv-factura-ticket [factura]="datos" />
+            }
+            @case ('ticket-56') {
+              <nv-factura-ticket [factura]="datos" [ancho]="56" />
+            }
+            @default {
+              <nv-factura-hoja [factura]="datos" [formato]="formato.value() === 'media-carta' ? 'media-carta' : 'carta'" />
+            }
           }
         </ng-template>
       </app-data-state>
@@ -37,10 +43,12 @@ export class FacturaPrintPage {
   protected readonly factura = injectFacturaImpresion(() => this.id());
   protected readonly formato = injectUrlTab(FORMATOS, 'formato');
   protected readonly opciones: { value: Formato; label: string }[] = [
-    { value: 'a4', label: 'Hoja A4' },
+    { value: 'carta', label: 'Carta' },
+    { value: 'media-carta', label: 'Media carta' },
     { value: 'ticket', label: 'Ticket 80 mm' },
+    { value: 'ticket-56', label: 'Ticket 56 mm' },
   ];
-  protected readonly titulo = computed(() => `Imprimir factura #${this.id()}`);
+  protected readonly titulo = computed(() => `Imprimir comprobante de pago · factura #${this.id()}`);
   protected readonly migas = computed(() => [
     { label: 'Facturas', link: '/facturas' },
     { label: `#${this.id()}`, link: `/facturas/${this.id()}` },

@@ -4,9 +4,13 @@ import { API_BASE_URL } from '@nova/core/http';
 import { toHttpParams } from '@nova/shared/util';
 import type {
   ReporteClientesQuery,
-  ReporteCobranzaBody,
+  ReporteCobranzaQuery,
   ReporteFacturacionQuery,
-  ReporteTicketsDiarioBody,
+  ReporteIngresosPlanQuery,
+  ReporteMatrizPagosQuery,
+  ReportePppoeQuery,
+  ReporteProductividadQuery,
+  ReporteMorosidadQuery,
   ReporteTicketsQuery,
 } from './reportes.models';
 
@@ -28,11 +32,28 @@ export class ReportesApi {
     return this.http.get(`${this.url}/excel-reports/tickets`, { params: toHttpParams(query), responseType: 'blob' });
   }
 
-  cobranza(body: ReporteCobranzaBody) {
-    return this.http.post(`${this.url}/generate-reports/cobranza`, body, { responseType: 'blob' });
+  cobranza(query: ReporteCobranzaQuery) {
+    return this.http.get(`${this.url}/excel-reports/cobranza`, { params: toHttpParams(query), responseType: 'blob' });
   }
 
-  ticketsDiario(body: ReporteTicketsDiarioBody) {
-    return this.http.post(`${this.url}/generate-reports/tickets/diario`, body, { responseType: 'blob' });
+
+  productividad(query: ReporteProductividadQuery) {
+    return this.http.get(`${this.url}/excel-reports/productividad-tecnica`, { params: toHttpParams(query), responseType: 'blob' });
+  }
+
+  pppoe(query: ReportePppoeQuery) {
+    return this.http.get(`${this.url}/excel-reports/clientes-pppoe`, { params: toHttpParams(query), responseType: 'blob' });
+  }
+
+  matrizPagos(query: ReporteMatrizPagosQuery) {
+    return this.http.get(`${this.url}/excel-reports/matriz-pagos`, { params: toHttpParams(query), responseType: 'blob' });
+  }
+
+  ingresosPlan(query: ReporteIngresosPlanQuery) {
+    return this.http.get(`${this.url}/excel-reports/ingresos-por-plan`, { params: toHttpParams(query), responseType: 'blob' });
+  }
+
+  morosidad(query: ReporteMorosidadQuery) {
+    return this.http.get(`${this.url}/excel-reports/morosidad`, { params: toHttpParams(query), responseType: 'blob' });
   }
 }
