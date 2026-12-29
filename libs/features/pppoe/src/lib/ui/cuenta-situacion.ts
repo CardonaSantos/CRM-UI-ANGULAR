@@ -19,7 +19,8 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-center rounded-sm text
     @let c = cuenta();
     @if (fallida(); as op) {
       <app-alert tone="danger" [title]="tipo(op.tipo) + (op.estado === 'PARCIAL' ? ': quedó incompleta' : ': falló')">
-        {{ op.errorMensaje ?? c.ultimoError ?? 'El router no confirmó la orden.' }} Hasta reintentarla no se puede hacer otra cosa con la cuenta.
+        {{ op.errorMensaje ?? c.ultimoError ?? 'El router no confirmó la orden.' }}
+        {{ op.tipo === 'CAMBIAR_PERFIL' ? 'El plan del cliente no cambió en el CRM; puedes volver a pedir el cambio.' : 'Hasta reintentarla no se puede hacer otra cosa con la cuenta.' }}
         <ng-container appAlertActions>
           @if (gestos.puede && c.acciones.reintentarOperacion.habilitada) {
             <app-button class="max-sm:w-full" (click)="reintentar.emit()">Reintentar</app-button>

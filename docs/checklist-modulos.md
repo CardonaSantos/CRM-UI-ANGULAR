@@ -500,10 +500,11 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 | **16b** | `/pppoe/cuentas` (vistas por estado con contador, filtros) y `/pppoe/cuentas/:id` (cuenta, operaciones, historial; ver y copiar la contraseña); enlace desde la ficha | aprobada 5-dic (datos simulados) |
 | **16c** | suspender, reactivar y dar de baja desde la cuenta; reintentar, cerrar atascada y cancelar; `/pppoe/operaciones` y su detalle con pasos e intentos | aprobada 5-dic (router simulado) |
 | **16d** | `/pppoe/cuentas/nueva`: cuenta nueva (prealta, y «Activar servicio» desde la cuenta) o adopción de un usuario que ya está en el router (comprobar → adoptar); enlace desde la ficha | aprobada 5-dic (router simulado) |
+| **16e** | «Cambiar plan» en la cuenta (diálogo con plan, motivo y contraseña) y enlace desde la pestaña Red de la ficha; se muestra según `acciones.cambiarPlan` y `cuentaPppoe.admiteCambioDePlan` | aprobada 29-dic (router de pruebas) |
 
 - Servidor aplicado y subido el 4-dic (`d8386cb`, sin migración): `pppoe-automatizacion #16` (acciones `darDeBaja`, `requiereContrasena` y en el detalle de operación; `contadores` de cuentas y operaciones; fechas de operaciones por día de Guatemala) y `#17` (PPPoE solo para los tres roles; la consulta de cuentas y `select` quedan para oficina).
 - La sección PPPoE del menú no la ve oficina; desde instalaciones conserva prealta y credenciales.
-- Una operación fallida o parcial bloquea las demás acciones de la cuenta hasta reintentarla (regla del servidor).
+- Una operación fallida o parcial bloquea las demás acciones de la cuenta hasta reintentarla (regla del servidor). El cambio de plan es la excepción: no bloquea ni se reintenta, se vuelve a pedir.
 - Las acciones del router usan un diálogo propio (motivo y contraseña), sin aviso emergente de error: el rechazo se lee dentro y la falla queda escrita en la cuenta. La clave de idempotencia es una por apertura.
 - «Cerrar operación atascada» se ofrece solo si lleva más de 2 minutos (criterio de la UI; el servidor la admite desde el inicio).
 - Alta y adopción: solo los tres roles de PPPoE (oficina da de alta desde instalaciones). La adopción se comprueba primero; si se cambia un dato, hay que volver a comprobar. La contraseña del usuario del router no se guarda en la URL ni en el navegador.
@@ -521,7 +522,7 @@ Reglas del servidor: solo se cobra en una ruta abierta y a sus clientes; el mont
 ### Rutas
 
 - `GET /pppoe-cuentas`, `GET /pppoe-cuentas/:cuentaPppoeId`, `POST /pppoe-cuentas/:cuentaPppoeId/revelar-credenciales`
-- `POST /pppoe-cuentas/prealta`, `POST /pppoe-cuentas/:cuentaPppoeId/provisionar`, `POST /pppoe-cuentas/:cuentaPppoeId/suspender`, `POST /pppoe-cuentas/:cuentaPppoeId/reactivar`, `POST /pppoe-cuentas/:cuentaPppoeId/dar-de-baja`
+- `POST /pppoe-cuentas/prealta`, `POST /pppoe-cuentas/:cuentaPppoeId/provisionar`, `POST /pppoe-cuentas/:cuentaPppoeId/suspender`, `POST /pppoe-cuentas/:cuentaPppoeId/reactivar`, `POST /pppoe-cuentas/:cuentaPppoeId/dar-de-baja`, `POST /pppoe-cuentas/:cuentaPppoeId/cambiar-plan`
 - `POST /pppoe-cuentas/adopcion/verificar`, `POST /pppoe-cuentas/adopcion`
 - `GET /pppoe-operaciones`, `GET /pppoe-operaciones/:operacionId`, `POST /pppoe-operaciones/:operacionId/autorizar`, `POST /pppoe-operaciones/:operacionId/reintentar`, `POST /pppoe-operaciones/:operacionId/recuperar`, `POST /pppoe-operaciones/:operacionId/cancelar`
 - `GET /ppoe-perfil-homologacion`, `POST /ppoe-perfil-homologacion`, `GET /ppoe-perfil-homologacion/select`, `GET /ppoe-perfil-homologacion/:id`, `PATCH /ppoe-perfil-homologacion/:id/codigo-perfil`, `PATCH /ppoe-perfil-homologacion/:id/activar`, `PATCH /ppoe-perfil-homologacion/:id/desactivar`

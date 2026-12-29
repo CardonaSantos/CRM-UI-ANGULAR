@@ -18,7 +18,12 @@ const ESTADOS = (lista: readonly (keyof typeof ESTADO_CLIENTE)[]) =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-grid [cols]="{ base: 1, md: 2 }">
-      <app-field label="Plan de internet" for="cliente-plan" [field]="f().servicioWifiId">
+      <app-field
+        label="Plan de internet"
+        for="cliente-plan"
+        [hint]="alta() ? undefined : 'Si tiene cuenta PPPoE en el router, se cambia con «Cambiar plan», en la pestaña Red de su ficha'"
+        [field]="f().servicioWifiId"
+      >
         <app-combobox
           inputId="cliente-plan"
           placeholder="Elegir plan"

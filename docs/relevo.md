@@ -243,3 +243,9 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Faltan filtros menores: `clienteId`, `creadorIds` y `rutaIds` de facturación; `clienteId` de tickets.
 - **Riesgo conocido del servidor:** `POST /generate-reports/cobranza` valida `@IsDate()` sin transformar el JSON; la UI envía instantes ISO (`…T00:00:00.000Z`) pero puede dar 400. Cualquier arreglo del servidor necesita tu autorización. Los estados de ticket usan `PENDIENTE_REVISION` (la bandeja lo llama «En revisión»).
 - Probado solo con API inventada (descarga, filtros enviados, error 400 visible). No probado: los Excel reales, el 400 de cobranza.
+
+## Cambio de plan PPPoE (29-dic)
+- Se pidió y probó el dueño. UI: checklist §16, entrega 16e. Servidor: `POST /pppoe-cuentas/:id/cambiar-plan`, migración `20261229000000_pppoe_cambio_perfil` (aplicada solo en local); ver su `docs/cambios-contrato-ui.md`.
+- El diálogo es propio (como suspender y reactivar), no `AppConfirm`.
+- El plan de un cliente con PPPoE en el router ya no se cambia en la edición (409 `CLIENTE_PLAN_DEPENDE_PPPOE`).
+- Pendiente conversado, sin empezar: que la prealta y la instalación usen el plan del cliente; cambiar de MikroTik; limpiar el formulario de alta de clientes.

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
-import { lucidePower, lucidePowerOff, lucideTrash2, lucideWrench } from '@ng-icons/lucide';
+import { lucideGauge, lucidePower, lucidePowerOff, lucideTrash2, lucideWrench } from '@ng-icons/lucide';
 import { AppBadge, AppButton, AppSection } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import type { CuentaDetalle } from '../data-access/cuentas.models';
@@ -14,7 +14,7 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm font-
 @Component({
   selector: 'nv-cuenta-resumen',
   imports: [AppSection, AppBadge, AppButton, RouterLink],
-  providers: [provideIcons({ lucidePower, lucidePowerOff, lucideTrash2, lucideWrench })],
+  providers: [provideIcons({ lucideGauge, lucidePower, lucidePowerOff, lucideTrash2, lucideWrench })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = cuenta();
@@ -34,6 +34,9 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm font-
           <span class="text-sm wrap-break-word">{{ p }}</span>
         }
         <div class="flex flex-col gap-2 empty:hidden">
+          @if (puedeDarDeBaja && c.acciones.cambiarPlan.habilitada) {
+            <app-button size="lg" [block]="true" variant="outline" leftIcon="lucideGauge" (click)="cambiarPlan.emit()">Cambiar plan</app-button>
+          }
           @if (puedeSuspender && c.acciones.suspender.habilitada) {
             <app-button size="lg" [block]="true" variant="danger" leftIcon="lucidePowerOff" (click)="pedir.emit('suspender')">Suspender servicio</app-button>
           }
@@ -57,6 +60,7 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm font-
 export class CuentaResumen {
   readonly cuenta = input.required<CuentaDetalle>();
   readonly pedir = output<AccionCuenta | 'activar'>();
+  readonly cambiarPlan = output();
 
   private readonly router = inject(Router);
   private readonly authz = inject(Authorization);

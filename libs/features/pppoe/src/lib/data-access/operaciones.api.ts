@@ -2,7 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_BASE_URL, passwordConfirmation, skipErrorToast } from '@nova/core/http';
 import { toHttpParams } from '@nova/shared/util';
-import type { AccionCuenta, Ejecucion, OperacionDetalle, OperacionesContadores, OperacionesFiltros, OperacionesPagina, OperacionesQuery, Solicitud } from './operaciones.models';
+import type { AccionCuenta, Ejecucion, OperacionDetalle, OperacionesContadores, OperacionesFiltros, OperacionesPagina, OperacionesQuery, Solicitud, SolicitudCambioPlan } from './operaciones.models';
 
 /** El error se muestra dentro del diálogo, donde se puede releer: sin aviso emergente. */
 const conContrasena = (contrasena: string | undefined) => (contrasena ? passwordConfirmation(skipErrorToast(new HttpContext())) : skipErrorToast(new HttpContext()));
@@ -29,6 +29,10 @@ export class OperacionesApi {
   accionDeCuenta(cuentaId: number, accion: AccionCuenta, { motivo, contrasenaActual, claveIdempotencia }: Solicitud) {
     const body = accion === 'dar-de-baja' ? { motivo, contrasenaActual } : { motivo, contrasenaActual, claveIdempotencia };
     return this.http.post<Ejecucion>(`${this.base}/pppoe-cuentas/${cuentaId}/${accion}`, body, { context: conContrasena(contrasenaActual) });
+  }
+
+  cambiarPlan(cuentaId: number, solicitud: SolicitudCambioPlan) {
+    return this.http.post<Ejecucion>(`${this.base}/pppoe-cuentas/${cuentaId}/cambiar-plan`, solicitud, { context: conContrasena(solicitud.contrasenaActual) });
   }
 
   reintentar(id: number, { motivo, contrasenaActual, claveIdempotencia }: Solicitud) {

@@ -28,6 +28,14 @@ import { type ClienteFicha, estiloDe } from '../data-access/clientes.models';
               [queryParams]="{ search: cuenta.usuario }"
               >Ver la cuenta PPPoE</a
             >
+            @if (cuenta.admiteCambioDePlan) {
+              <a
+                class="text-primary focus-visible:ring-ring self-start rounded-sm text-sm font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+                [routerLink]="['/pppoe/cuentas', cuenta.cuentaPppoeId]"
+                [queryParams]="{ accion: 'cambiar-plan' }"
+                >Cambiar plan</a
+              >
+            }
           }
         </app-section>
       }

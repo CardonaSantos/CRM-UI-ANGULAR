@@ -55,6 +55,7 @@ const PASO: Record<TipoPaso, string> = {
   DESHABILITAR_SECRET: 'Deshabilitar el usuario',
   REMOVER_SESION_ACTIVA: 'Cortar la sesión abierta',
   ELIMINAR_SECRET: 'Eliminar el usuario',
+  ACTUALIZAR_PERFIL: 'Cambiar el plan en el router',
 };
 
 const ESTADO_PASO: Record<EstadoPaso, AppStatusStyle> = {

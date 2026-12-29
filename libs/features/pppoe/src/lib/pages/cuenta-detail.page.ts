@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, numberAttribute, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import { lucideHistory, lucideRouter, lucideWifi } from '@ng-icons/lucide';
 import { AppAlert, AppDataReady, AppDataState, AppDetailLayout, AppKeyValue, AppPage, AppSection, AppStack, AppTab, type AppTabItem, injectUrlTab } from '@nova/app';
@@ -14,6 +14,8 @@ import { CuentaHistorial } from '../ui/cuenta-historial';
 import { CuentaOperaciones } from '../ui/cuenta-operaciones';
 import { CuentaResumen } from '../ui/cuenta-resumen';
 import { CuentaSituacion } from '../ui/cuenta-situacion';
+import { PppoePlanDialog } from '../ui/plan-dialog';
+import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 
 const PESTANAS = ['cuenta', 'operaciones', 'historial'] as const;
 const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm text-sm font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-2';
@@ -21,7 +23,7 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm text-
 /** Una cuenta PPPoE: de quién es, cómo conecta y qué se ha hecho con ella. */
 @Component({
   selector: 'nv-cuenta-detail-page',
-  imports: [AppPage, AppStack, AppAlert, AppDataState, AppDataReady, AppDetailLayout, AppTab, AppSection, AppKeyValue, RouterLink, CuentaResumen, CuentaCredenciales, CuentaOperaciones, CuentaHistorial, CuentaSituacion, PppoeAccionDialog],
+  imports: [AppPage, AppStack, AppAlert, AppDataState, AppDataReady, AppDetailLayout, AppTab, AppSection, AppKeyValue, RouterLink, CuentaResumen, CuentaCredenciales, CuentaOperaciones, CuentaHistorial, CuentaSituacion, PppoeAccionDialog, PppoePlanDialog],
   providers: [provideIcons({ lucideHistory, lucideRouter, lucideWifi })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -34,7 +36,7 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm text-
               <app-alert tone="warning">El router de esta cuenta está desactivado.</app-alert>
             }
             <app-detail-layout [tabs]="pestanas" [tab]="tab.value()" (tabChange)="tab.set($event)" ariaLabel="Secciones de la cuenta">
-              <nv-cuenta-resumen appDetailSummary [cuenta]="c" (pedir)="pedir(c, $event)" />
+              <nv-cuenta-resumen appDetailSummary [cuenta]="c" (pedir)="pedir(c, $event)" (cambiarPlan)="planAbierto.set(true)" />
               <ng-template appTab="cuenta">
                 <app-stack gap="md">
                   <nv-cuenta-credenciales [cuentaId]="c.cuentaPppoeId" [usuario]="c.usuario" />
@@ -55,6 +57,9 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm text-
       </app-data-state>
     </app-page>
     <nv-pppoe-accion-dialog [(accion)]="accion" />
+    @if (cuenta.data(); as c) {
+      <nv-pppoe-plan-dialog [cuenta]="c" [(abierto)]="planAbierto" />
+    }
   `,
 })
 export class CuentaDetailPage {
@@ -75,6 +80,24 @@ export class CuentaDetailPage {
   protected readonly migas = computed(() => [{ label: 'PPPoE' }, { label: 'Cuentas', link: '/pppoe/cuentas' }, { label: this.titulo() }]);
 
   protected readonly accion = signal<AccionPppoe | null>(null);
+
+  protected readonly planAbierto = signal(false);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly puedeCambiarPlan = inject(Authorization).can(CRM_PERMISSION.PPPOE_ADMINISTRACION_VER);
+
+  constructor() {
+    // La ficha del cliente llega con `?accion=cambiar-plan`: se abre una sola vez y se quita de la URL.
+    effect(() => {
+      const c = this.cuenta.data();
+      if (!c || c.cuentaPppoeId !== this.id()) return;
+      untracked(() => {
+        if (this.ruta.snapshot.queryParamMap.get('accion') !== 'cambiar-plan') return;
+        this.planAbierto.set(this.puedeCambiarPlan && c.acciones.cambiarPlan.habilitada);
+        void this.router.navigate([], { relativeTo: this.ruta, queryParams: { accion: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      });
+    });
+  }
 
   protected pedir(c: CuentaDetalle, tipo: AccionCuenta | 'activar'): void {
     this.accion.set({ tipo, cuentaId: c.cuentaPppoeId, usuario: c.usuario, cliente: nombreDe(c.cliente) });

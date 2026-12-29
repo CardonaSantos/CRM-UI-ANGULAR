@@ -81,13 +81,14 @@ export interface Accion {
   motivo: string | null;
 }
 
-export type TipoOperacion = 'CREAR_SECRET' | 'ACTIVAR_SECRET' | 'SUSPENDER_SERVICIO' | 'ELIMINAR_SECRET';
+export type TipoOperacion = 'CREAR_SECRET' | 'ACTIVAR_SECRET' | 'SUSPENDER_SERVICIO' | 'ELIMINAR_SECRET' | 'CAMBIAR_PERFIL';
 
 export const TIPO_OPERACION: Record<TipoOperacion, string> = {
   CREAR_SECRET: 'Creación del usuario en el router',
   ACTIVAR_SECRET: 'Activación del servicio',
   SUSPENDER_SERVICIO: 'Suspensión del servicio',
   ELIMINAR_SECRET: 'Eliminación del usuario en el router',
+  CAMBIAR_PERFIL: 'Cambio de plan',
 };
 
 export type EstadoOperacion = 'PENDIENTE' | 'AUTORIZADA' | 'EJECUTANDO' | 'EXITOSA' | 'PARCIAL' | 'FALLIDA' | 'CANCELADA';

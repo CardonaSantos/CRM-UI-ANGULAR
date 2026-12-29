@@ -2,7 +2,7 @@ import type { EstadoOperacion, TipoOperacion } from '@nova/core/operaciones';
 import type { ListQuery, Paginated } from '@nova/shared/models';
 import type { OrigenPppoe } from './auditoria.models';
 
-export const TIPOS_OPERACION: readonly TipoOperacion[] = ['CREAR_SECRET', 'ACTIVAR_SECRET', 'SUSPENDER_SERVICIO', 'ELIMINAR_SECRET'];
+export const TIPOS_OPERACION: readonly TipoOperacion[] = ['CREAR_SECRET', 'ACTIVAR_SECRET', 'SUSPENDER_SERVICIO', 'ELIMINAR_SECRET', 'CAMBIAR_PERFIL'];
 export const ORIGENES_OPERACION: readonly OrigenPppoe[] = ['OPERADOR', 'SISTEMA', 'COBRANZA_AUTOMATICA'];
 
 /** Las vistas de la lista: cada una junta los estados que se atienden igual. */
@@ -66,7 +66,8 @@ export type TipoPaso =
   | 'HABILITAR_SECRET'
   | 'DESHABILITAR_SECRET'
   | 'REMOVER_SESION_ACTIVA'
-  | 'ELIMINAR_SECRET';
+  | 'ELIMINAR_SECRET'
+  | 'ACTUALIZAR_PERFIL';
 
 export interface PasoOperacion {
   id: number;
@@ -94,7 +95,14 @@ export interface Ejecucion {
   tipo: TipoOperacion;
   estadoOperacion: EstadoOperacion;
   errorMensaje: string | null;
+  /** Solo lo trae el cambio de plan que salió bien. */
+  resultado?: { reconexion?: Reconexion } | null;
 }
+
+/** Qué pasó con la sesión del cliente al cambiarle el plan. */
+export type Reconexion = 'CONFIRMADA' | 'SIN_SESION' | 'PENDIENTE' | 'NO_CONFIRMADA';
+
+export type SolicitudCambioPlan = Solicitud & { servicioInternetId: number };
 
 export type AccionCuenta = 'suspender' | 'reactivar' | 'dar-de-baja';
 

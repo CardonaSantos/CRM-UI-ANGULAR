@@ -77,9 +77,9 @@ export interface CuentaDetalle {
   adoptadoPor: { nombre: string } | null;
   cliente: ClienteDeCuenta & { direccion: string | null };
   accesoInternet: { tecnologia: string; metodoAutenticacion: string };
-  servicioInternet: { nombre: string; velocidad: string | null; precio: number } | null;
+  servicioInternet: { id: number; nombre: string; velocidad: string | null; precio: number } | null;
   perfilHomologacion: { codigoPerfil: string; activo: boolean };
-  router: { nombre: string; host: string; activo: boolean };
+  router: { id: number; nombre: string; host: string; activo: boolean };
   origen: OrigenCuenta;
   instalaciones: { vinculoId: number; instalacion: { id: number } }[];
   ultimaOperacion: { id: number; tipo: TipoOperacion; estado: EstadoOperacion; errorMensaje: string | null; iniciadoEn: string | null } | null;
@@ -89,6 +89,7 @@ export interface CuentaDetalle {
     suspender: AccionPermitida;
     reactivar: AccionPermitida;
     darDeBaja: AccionPermitida;
+    cambiarPlan: AccionPermitida;
     reintentarOperacion: AccionPermitida & { operacionId: number | null; requiereContrasena: boolean };
     recuperarOperacion: AccionPermitida & { operacionId: number | null };
   };

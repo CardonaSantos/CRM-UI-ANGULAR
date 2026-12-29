@@ -3,7 +3,7 @@ import { CLIENTES_KEY } from '@nova/core/facturacion';
 import { QueryClient, injectMutation, injectQuery, keepPreviousData } from '@tanstack/angular-query';
 import { lastValueFrom } from 'rxjs';
 import { OperacionesApi } from './operaciones.api';
-import type { AccionCuenta, OperacionesFiltros, OperacionesQuery, Solicitud } from './operaciones.models';
+import type { AccionCuenta, OperacionesFiltros, OperacionesQuery, Solicitud, SolicitudCambioPlan } from './operaciones.models';
 
 /** Mientras el router trabaja se vuelve a preguntar. */
 export const CADA_EN_CURSO = 5000;
@@ -66,6 +66,10 @@ export function injectAccionDeCuenta() {
   return injectCambio((api, { cuentaId, accion, solicitud }: { cuentaId: number; accion: AccionCuenta; solicitud: Solicitud }) =>
     lastValueFrom(api.accionDeCuenta(cuentaId, accion, solicitud)),
   );
+}
+
+export function injectCambiarPlan() {
+  return injectCambio((api, { cuentaId, solicitud }: { cuentaId: number; solicitud: SolicitudCambioPlan }) => lastValueFrom(api.cambiarPlan(cuentaId, solicitud)));
 }
 
 export function injectReintentar() {
