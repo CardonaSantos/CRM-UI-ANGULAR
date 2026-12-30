@@ -121,11 +121,16 @@ export interface EliminarClienteBody {
   comentario?: string;
 }
 
-/** Contactos adicionales al teléfono principal y a la referencia, que viven en el cliente. */
-export const RELACIONES_CONTACTO = ['FAMILIAR', 'CONYUGE', 'TRABAJO', 'VECINO', 'PAGADOR', 'OTRO'] as const;
+/**
+ * Números del cliente: el principal, la referencia y los demás. El servidor copia el principal y la referencia
+ * en `telefono` y `contactoReferencia*`.
+ */
+export const RELACIONES_CONTACTO = ['TITULAR', 'REFERENCIA', 'FAMILIAR', 'CONYUGE', 'TRABAJO', 'VECINO', 'PAGADOR', 'OTRO'] as const;
 export type RelacionContacto = (typeof RELACIONES_CONTACTO)[number];
 
 export const RELACION_CONTACTO: Record<RelacionContacto, string> = {
+  TITULAR: 'Titular',
+  REFERENCIA: 'Referencia',
   FAMILIAR: 'Familiar',
   CONYUGE: 'Cónyuge',
   TRABAJO: 'Trabajo',
@@ -147,6 +152,7 @@ export interface ContactoDatos {
 
 export interface ContactoCliente extends ContactoDatos {
   id: number;
+  esPrincipal: boolean;
   clienteId: number;
   creadoEn: string;
   actualizadoEn: string;

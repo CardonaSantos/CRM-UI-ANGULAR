@@ -97,6 +97,10 @@ export class ClientesApi {
     return this.http.patch<ContactoCliente>(`${this.url}/${id}/contactos/${contactoId}`, cambios);
   }
 
+  hacerContactoPrincipal(id: number, contactoId: number) {
+    return this.http.post<ContactoCliente[]>(`${this.url}/${id}/contactos/${contactoId}/principal`, {});
+  }
+
   quitarContacto(id: number, contactoId: number) {
     return this.http.delete<void>(`${this.url}/${id}/contactos/${contactoId}`);
   }

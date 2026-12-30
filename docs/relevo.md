@@ -249,3 +249,14 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - El diálogo es propio (como suspender y reactivar), no `AppConfirm`.
 - El plan de un cliente con PPPoE en el router ya no se cambia en la edición (409 `CLIENTE_PLAN_DEPENDE_PPPOE`).
 - Pendiente conversado, sin empezar: que la prealta y la instalación usen el plan del cliente; cambiar de MikroTik; limpiar el formulario de alta de clientes.
+
+## Comprobante en PDF (29-dic)
+- `/facturas/:id/imprimir` suma «Guardar PDF» (carta, con jsPDF, instalada con autorización del dueño). El PDF repite a mano el diseño de `factura-hoja`: si cambia uno, cambiar el otro (`ui/comprobante-pdf.ts`).
+- Envío por WhatsApp desde la página: probado y descartado por el dueño (no permite adjuntar el archivo). No volver a proponerlo sin la API.
+- Pestaña «Facturas» del cliente: primero lo que se debe (antiguo→nuevo), después el historial.
+
+## Teléfonos del cliente (30-dic)
+- Edición del cliente: sección «Teléfonos» con principal, «Hacer principal» e interruptor «Recibe mensajes» (`ui/cliente-contactos.ts`). Un contacto nuevo nace apagado.
+- Si ya hay principal (o referencia) en la lista, sus campos no salen en el formulario (`sinLoQueVaEnTelefonos`).
+- Servidor: `esPrincipal` en `contactos` y `POST /internet-customer/:id/contactos/:contactoId/principal`. Antes de probar: `npm run contactos:migrar` en el servidor.
+- El Wi-Fi a tabla aparte quedó para después.

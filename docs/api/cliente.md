@@ -78,13 +78,13 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
 
 - Acceso: cualquier sesión
 - Ruta `id`: `number`
-- Responde: `{ id: number; nombre: string; apellidos: string; telefono: null | string; direccion: null | string; dpi: null | string; observaciones: null | string; contactoReferenciaNombre: null | string; contactoReferenciaTelefono: null | string; contactos: ({ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; nota: null | string; creadoEn: string; actualizadoEn: string })[]; estadoCliente: string; estadoCobranza: string; estadoServicioMikrotik: string; servicioEstado: boolean; contrasenaWifi: null | string; ssidRouter: null | string; fechaInstalacion: null | string; creadoEn: string; actualizadoEn: string; eliminadoEn: null | string; exclusionCorte: { excluido: boolean; motivo: null | string; excluidoPorId: null | number; excluidoEn: null | string }; imagenes: { id: number; categoria: string; cdnUrl: string; descripcion: string; estado: string; etiqueta: string; titulo: string; customerId: number }[]; asesor: null | { id: number; nombre: string }; servicio: null | { id: number; nombre: string; precio: number; velocidad: null | string }; municipio: null | { id: number; nombre: string }; departamento: null | { id: number; nombre: string }; sector: null | { id: number; nombre: string }; empresa: null | { id: number; nombre: string }; mikrotik: null | { id: number; nombre: string }; cuentaPppoe: null | { cuentaPppoeId: number; usuario: string; estado: string; admiteCambioDePlan: boolean }; IP: null | { id: number; direccion: null | string; mascara: null | string; gateway: null | string }; ubicacion: null | { id: number; latitud: null | number; longitud: null | number }; facturacionZona: null | { id: number; nombre: string; creadoEn: string; actualizadoEn: string; enviarRecorda…`
+- Responde: `{ id: number; nombre: string; apellidos: string; telefono: null | string; direccion: null | string; dpi: null | string; observaciones: null | string; contactoReferenciaNombre: null | string; contactoReferenciaTelefono: null | string; contactos: ({ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; esPrincipal: boolean; nota: null | string; creadoEn: string; actualizadoEn: string })[]; estadoCliente: string; estadoCobranza: string; estadoServicioMikrotik: string; servicioEstado: boolean; contrasenaWifi: null | string; ssidRouter: null | string; fechaInstalacion: null | string; creadoEn: string; actualizadoEn: string; eliminadoEn: null | string; exclusionCorte: { excluido: boolean; motivo: null | string; excluidoPorId: null | number; excluidoEn: null | string }; imagenes: { id: number; categoria: string; cdnUrl: string; descripcion: string; estado: string; etiqueta: string; titulo: string; customerId: number }[]; asesor: null | { id: number; nombre: string }; servicio: null | { id: number; nombre: string; precio: number; velocidad: null | string }; municipio: null | { id: number; nombre: string }; departamento: null | { id: number; nombre: string }; sector: null | { id: number; nombre: string }; empresa: null | { id: number; nombre: string }; mikrotik: null | { id: number; nombre: string }; cuentaPppoe: null | { cuentaPppoeId: number; usuario: string; estado: string; admiteCambioDePlan: boolean }; IP: null | { id: number; direccion: null | string; mascara: null | string; gateway: null | string }; ubicacion: null | { id: number; latitud: null | number; longitud: null | number }; facturacionZona: null | { id: number; nombre: string; cread…`
 
 ### GET /internet-customer/get-customer-to-edit/:id
 
 - Acceso: cualquier sesión
 - Ruta `id`: `number`
-- Responde: `{ id: number; nombre: string; apellidos: null | string; telefono: null | string; direccion: null | string; dpi: null | string; enviarRecordatorio: boolean; observaciones: null | string; contactoReferenciaNombre: null | string; contactoReferenciaTelefono: null | string; contactos: ({ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; nota: null | string; creadoEn: string; actualizadoEn: string })[]; estado: string; estadoCobranza: string; coordenadas: string[]; ip: string; gateway: string; mascara: string; contrasenaWifi: null | string; ssidRouter: null | string; fechaInstalacion: null | string; departamento: null | { id: number; nombre: string }; municipio: null | { id: number; nombre: string }; imagenes: { id: number; categoria: string; cdnUrl: string; descripcion: string; estado: string; etiqueta: string; titulo: string; customerId: number }[]; servicios: { id: number; nombre: string }[]; zonaFacturacion: null | { id: number; nombre: string }; sector: null | { id: number; nombre: string }; servicioWifi: null | { id: number; nombre: string; velocidad: null | string }; contrato: null | { idContrato: string; fechaFirma: null | string; archivoContrato: null | string; observaciones: null | string }; mikrotik: null | { id: number; nombre: string } }`
+- Responde: `{ id: number; nombre: string; apellidos: null | string; telefono: null | string; direccion: null | string; dpi: null | string; enviarRecordatorio: boolean; observaciones: null | string; contactoReferenciaNombre: null | string; contactoReferenciaTelefono: null | string; contactos: ({ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; esPrincipal: boolean; nota: null | string; creadoEn: string; actualizadoEn: string })[]; estado: string; estadoCobranza: string; coordenadas: string[]; ip: string; gateway: string; mascara: string; contrasenaWifi: null | string; ssidRouter: null | string; fechaInstalacion: null | string; departamento: null | { id: number; nombre: string }; municipio: null | { id: number; nombre: string }; imagenes: { id: number; categoria: string; cdnUrl: string; descripcion: string; estado: string; etiqueta: string; titulo: string; customerId: number }[]; servicios: { id: number; nombre: string }[]; zonaFacturacion: null | { id: number; nombre: string }; sector: null | { id: number; nombre: string }; servicioWifi: null | { id: number; nombre: string; velocidad: null | string }; contrato: null | { idContrato: string; fechaFirma: null | string; archivoContrato: null | string; observaciones: null | string }; mikrotik: null | { id: number; nombre: string } }`
 
 ### POST /internet-customer/create-new-customer
 
@@ -102,7 +102,7 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
     - `observaciones?`: `string` — IsString
     - `contactoReferenciaNombre?`: `string` — IsString
     - `contactoReferenciaTelefono?`: `string` — IsString
-    - `contactos?`: `({ nombre: string; telefono: string; relacion?: 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp?: boolean; nota?: string })[]` — IsArray, ArrayMaxSize(MAX_CONTACTOS_CLIENTE), ValidateNested
+    - `contactos?`: `({ nombre: string; telefono: string; relacion?: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp?: boolean; nota?: string })[]` — IsArray, ArrayMaxSize(MAX_CONTACTOS_CLIENTE), ValidateNested
     - `contrasenaWifi?`: `string` — IsString
     - `ssidRouter?`: `string` — IsString
     - `fechaInstalacion?`: `null | ISO` — IsDate
@@ -144,7 +144,7 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
     - `sectorId?`: `number` — IsInt
     - `municipioId?`: `number` — IsInt
     - `departamentoId?`: `number` — IsInt
-    - `contactos?`: `({ nombre: string; telefono: string; relacion?: 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp?: boolean; nota?: string })[]` — IsArray, ArrayMaxSize(MAX_CONTACTOS_CLIENTE), ValidateNested
+    - `contactos?`: `({ nombre: string; telefono: string; relacion?: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp?: boolean; nota?: string })[]` — IsArray, ArrayMaxSize(MAX_CONTACTOS_CLIENTE), ValidateNested
     - `zonaFacturacionId?`: `number` — IsInt
     - `servicioWifiId?`: `number` — IsInt
     - `servicesIds?`: `number[]` — IsArray, IsInt
@@ -195,7 +195,7 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
 
 - Acceso: Roles: ROLES_SIN_TECNICO
 - Ruta `id`: `number`
-- Responde: `({ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; nota: null | string; creadoEn: string; actualizadoEn: string })[]`
+- Responde: `({ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; esPrincipal: boolean; nota: null | string; creadoEn: string; actualizadoEn: string })[]`
 
 ### POST /internet-customer/:id/contactos
 
@@ -204,10 +204,10 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
 - Body `CrearContactoClienteDto`:
     - `nombre`: `string` — IsString, IsNotEmpty, MaxLength(120)
     - `telefono`: `string` — IsString, IsNotEmpty, MaxLength(20)
-    - `relacion?`: `'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'` — IsEnum(RelacionContactoCliente)
+    - `relacion?`: `'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'` — IsEnum(RelacionContactoCliente)
     - `whatsapp?`: `boolean` — IsBoolean
     - `nota?`: `string` — IsString, MaxLength(200)
-- Responde: `{ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; nota: null | string; creadoEn: string; actualizadoEn: string }`
+- Responde: `{ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; esPrincipal: boolean; nota: null | string; creadoEn: string; actualizadoEn: string }`
 
 ### PATCH /internet-customer/:id/contactos/:contactoId
 
@@ -217,10 +217,18 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
 - Body `ActualizarContactoClienteDto`:
     - `nombre?`: `string` — IsString, IsNotEmpty, MaxLength(120)
     - `telefono?`: `string` — IsString, IsNotEmpty, MaxLength(20)
-    - `relacion?`: `'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'` — IsEnum(RelacionContactoCliente)
+    - `relacion?`: `'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'` — IsEnum(RelacionContactoCliente)
     - `whatsapp?`: `boolean` — IsBoolean
     - `nota?`: `null | string` — IsString, MaxLength(200)
-- Responde: `{ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; nota: null | string; creadoEn: string; actualizadoEn: string }`
+- Responde: `{ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; esPrincipal: boolean; nota: null | string; creadoEn: string; actualizadoEn: string }`
+
+### POST /internet-customer/:id/contactos/:contactoId/principal
+
+- Acceso: Roles: ROLES_SIN_TECNICO
+- Código: 200
+- Ruta `id`: `number`
+- Ruta `contactoId`: `number`
+- Responde: `({ id: number; clienteId: number; nombre: string; telefono: string; relacion: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp: boolean; esPrincipal: boolean; nota: null | string; creadoEn: string; actualizadoEn: string })[]`
 
 ### DELETE /internet-customer/:id/contactos/:contactoId
 

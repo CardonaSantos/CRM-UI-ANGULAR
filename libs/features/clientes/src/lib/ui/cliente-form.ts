@@ -125,6 +125,20 @@ export function clienteRules(p: SchemaPathTree<ClienteFormValue>, alta: boolean)
   );
 }
 
+/**
+ * Con principal o referencia en la lista de teléfonos, esos datos no pasan por el formulario: así una copia
+ * antigua no se reenvía ni bloquea el guardado.
+ */
+export function sinLoQueVaEnTelefonos(c: ClienteEdicion): ClienteEdicion {
+  const conPrincipal = c.contactos.some((x) => x.esPrincipal);
+  const conReferencia = c.contactos.some((x) => x.relacion === 'REFERENCIA');
+  return {
+    ...c,
+    ...(conPrincipal && { telefono: null }),
+    ...(conReferencia && { contactoReferenciaNombre: null, contactoReferenciaTelefono: null }),
+  };
+}
+
 /** Lo vacío no se envía. */
 const opcional = <K extends string>(clave: K, valor: string): Partial<Record<K, string>> =>
   valor.trim() ? ({ [clave]: valor.trim() } as Record<K, string>) : {};

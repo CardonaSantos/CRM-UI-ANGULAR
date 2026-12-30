@@ -35,12 +35,13 @@ import {
   injectActualizarContacto,
   injectAgregarContacto,
   injectClienteEdicion,
+  injectHacerContactoPrincipal,
   injectQuitarContacto,
 } from '../data-access/clientes.queries';
 import { type ClienteRef, injectClienteAcciones } from '../ui/cliente-acciones';
 import { ClienteContactos, type ContactoItem } from '../ui/cliente-contactos';
 import { ClienteDatosCampos } from '../ui/cliente-datos-campos';
-import { CLIENTE_VACIO, type ClienteFormValue, clienteCambios, clienteRules, clienteValue } from '../ui/cliente-form';
+import { CLIENTE_VACIO, type ClienteFormValue, clienteCambios, clienteRules, clienteValue, sinLoQueVaEnTelefonos } from '../ui/cliente-form';
 import { ClienteServicioCampos } from '../ui/cliente-servicio-campos';
 import { ClienteUbicacionCampos } from '../ui/cliente-ubicacion-campos';
 
@@ -57,7 +58,7 @@ export function datosDeSoloLectura(c: ClienteEdicion): AppKeyValueItem[] {
   ];
 }
 
-/** Edición por secciones. Los contactos adicionales se guardan al momento: tienen su propio ciclo. */
+/** Edición por secciones. Los teléfonos se guardan al momento: tienen su propio ciclo. */
 @Component({
   selector: 'nv-cliente-edit-page',
   imports: [
@@ -85,7 +86,7 @@ export function datosDeSoloLectura(c: ClienteEdicion): AppKeyValueItem[] {
             <form novalidate [appSpan]="{ lg: 2 }" (submit)="onSubmit($event)">
               <app-stack gap="md">
                 <app-section title="1. Datos del cliente">
-                  <nv-cliente-datos-campos [f]="f" />
+                  <nv-cliente-datos-campos [f]="f" [conTelefono]="conTelefono()" [conReferencia]="conReferencia()" />
                 </app-section>
                 <app-section title="2. Ubicación">
                   <nv-cliente-ubicacion-campos [f]="f" />
@@ -97,8 +98,14 @@ export function datosDeSoloLectura(c: ClienteEdicion): AppKeyValueItem[] {
               </app-stack>
             </form>
             <app-stack gap="md" class="min-w-0">
-              <app-section title="Contactos adicionales" description="Se guardan al momento.">
-                <nv-cliente-contactos [contactos]="contactos()" [agregar]="agregar" [editar]="editar" [quitar]="quitar" />
+              <app-section title="Teléfonos" description="Se guardan al momento.">
+                <nv-cliente-contactos
+                  [contactos]="contactos()"
+                  [agregar]="agregar"
+                  [editar]="editar"
+                  [quitar]="quitar"
+                  [hacerPrincipal]="hacerPrincipal"
+                />
               </app-section>
               <app-section title="Solo lectura">
                 <app-key-value [items]="soloLectura(c)" [columns]="1" />
@@ -124,6 +131,7 @@ export class ClienteEditPage {
   private readonly agregarContacto = injectAgregarContacto();
   private readonly actualizarContacto = injectActualizarContacto();
   private readonly quitarContacto = injectQuitarContacto();
+  private readonly marcarPrincipal = injectHacerContactoPrincipal();
 
   /** `:id` de la ruta. */
   readonly id = input.required({ transform: numberAttribute });
@@ -132,6 +140,8 @@ export class ClienteEditPage {
   protected readonly lista = LISTA;
   protected readonly soloLectura = datosDeSoloLectura;
   protected readonly contactos = computed<ContactoItem[]>(() => this.cliente.data()?.contactos ?? []);
+  protected readonly conTelefono = computed(() => !this.contactos().some((c) => c.esPrincipal));
+  protected readonly conReferencia = computed(() => !this.contactos().some((c) => c.relacion === 'REFERENCIA'));
   protected readonly titulo = computed(() => {
     const c = this.cliente.data();
     return c ? `${c.nombre} ${c.apellidos ?? ''}`.trim() : 'Cliente';
@@ -172,8 +182,8 @@ export class ClienteEditPage {
   }
 
   private cargar(cliente: ClienteEdicion): void {
-    this.original = cliente;
-    this.f().reset(clienteValue(cliente));
+    this.original = sinLoQueVaEnTelefonos(cliente);
+    this.f().reset(clienteValue(this.original));
   }
 
   protected readonly agregar = async (contacto: ContactoDatos): Promise<void> => {
@@ -183,6 +193,10 @@ export class ClienteEditPage {
   protected readonly editar = async (actual: ContactoItem, datos: ContactoDatos): Promise<void> => {
     await this.actualizarContacto.mutateAsync({ id: this.id(), contactoId: actual.id, cambios: datos });
     this.toast.success('Contacto guardado');
+  };
+  protected readonly hacerPrincipal = async (actual: ContactoItem): Promise<void> => {
+    await this.marcarPrincipal.mutateAsync({ id: this.id(), contactoId: actual.id });
+    this.toast.success('Número principal cambiado');
   };
   protected readonly quitar = async (actual: ContactoItem): Promise<void> => {
     await this.quitarContacto.mutateAsync({ id: this.id(), contactoId: actual.id });

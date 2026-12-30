@@ -110,6 +110,12 @@ export function injectActualizarContacto() {
   );
 }
 
+export function injectHacerContactoPrincipal() {
+  return injectClienteMutation((api, { id, contactoId }: { id: number; contactoId: number }) =>
+    lastValueFrom(api.hacerContactoPrincipal(id, contactoId)),
+  );
+}
+
 export function injectQuitarContacto() {
   return injectClienteMutation((api, { id, contactoId }: { id: number; contactoId: number }) =>
     lastValueFrom(api.quitarContacto(id, contactoId)),

@@ -35,6 +35,7 @@ const EDICION: ClienteEdicion = {
       telefono: '4444-0000',
       relacion: 'FAMILIAR',
       whatsapp: true,
+      esPrincipal: false,
       nota: null,
       creadoEn: '2026-11-01T12:00:00.000Z',
       actualizadoEn: '2026-11-01T12:00:00.000Z',
@@ -206,6 +207,34 @@ describe('Clientes: alta y edición', () => {
 
     expect(confirmar).toHaveBeenCalledOnce();
     expect(http.match((r) => r.method === 'PATCH')).toHaveLength(0);
+  });
+
+  it('con principal en la lista, el teléfono se maneja ahí y se puede cambiar', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/clientes/7/editar');
+    const [rosa] = EDICION.contactos;
+    const titular = { ...rosa, id: 30, nombre: 'Titular', telefono: '5555-1234', relacion: 'TITULAR' as const, esPrincipal: true };
+    http.expectOne('/api/internet-customer/get-customer-to-edit/7').flush({ ...EDICION, contactos: [titular, { ...rosa, whatsapp: false }] });
+    for (let i = 0; i < 3; i++) {
+      await new Promise((resolve) => setTimeout(resolve));
+      harness.fixture.detectChanges();
+      catalogos();
+    }
+    await harness.fixture.whenStable();
+    const el = harness.routeNativeElement as HTMLElement;
+
+    expect(el.querySelector('#cliente-telefono')).toBeNull();
+    expect(el.querySelector('#cliente-ref-telefono')).not.toBeNull();
+    const botones = [...el.querySelectorAll('button')];
+    expect(botones.filter((b) => b.getAttribute('aria-label') === 'Quitar contacto')).toHaveLength(1);
+
+    const principal = botones.filter((b) => b.textContent?.includes('Hacer principal'));
+    expect(principal).toHaveLength(1);
+    principal[0].click();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(confirmar).toHaveBeenCalledOnce();
+    http.expectOne((r) => r.method === 'POST' && r.url === '/api/internet-customer/7/contactos/31/principal');
   });
 
   it('los datos de solo lectura traen cobranza, IP y router', () => {

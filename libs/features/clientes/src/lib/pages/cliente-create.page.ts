@@ -55,7 +55,7 @@ const LISTA = '/clientes';
           <app-section title="3. Servicio y facturación" description="Qué contrata y cómo se le factura.">
             <nv-cliente-servicio-campos [f]="f" modo="alta" />
           </app-section>
-          <app-section title="4. Contactos adicionales" description="Más números, además del principal y la referencia.">
+          <app-section title="4. Contactos adicionales" description="Más números, además del principal y la referencia. Solo reciben mensajes los que enciendas.">
             <nv-cliente-contactos [contactos]="contactos()" [agregar]="agregar" [editar]="editar" [quitar]="quitar" />
           </app-section>
           <app-section title="Contrato y archivos" description="Se agregan desde la ficha del cliente, una vez creado." />

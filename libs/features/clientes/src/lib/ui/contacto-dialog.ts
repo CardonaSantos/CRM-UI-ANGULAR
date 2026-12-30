@@ -3,7 +3,7 @@ import { FormField, form, maxLength, required, submit, validate } from '@angular
 import { AppCheckbox, AppDialog, AppField, AppFormActions, AppInput, AppSelect, AppTextarea, serverFieldErrors } from '@nova/app';
 import { type ContactoDatos, RELACION_CONTACTO, RELACIONES_CONTACTO } from '../data-access/clientes.models';
 
-const VACIO: ContactoDatos = { nombre: '', telefono: '', relacion: 'FAMILIAR', whatsapp: true, nota: null };
+const VACIO: ContactoDatos = { nombre: '', telefono: '', relacion: 'FAMILIAR', whatsapp: false, nota: null };
 const OPCIONES = RELACIONES_CONTACTO.map((value) => ({ value, label: RELACION_CONTACTO[value] }));
 const TELEFONO = /^\+?[\d\s\-()]+$/;
 
@@ -18,7 +18,7 @@ interface ContactoValue {
 const aValue = (c: ContactoDatos | null): ContactoValue => ({ ...(c ?? VACIO), nota: c?.nota ?? '' });
 
 /**
- * Alta o edición de un contacto adicional. Qué hace al guardar lo decide quien lo abre (`guardar`):
+ * Alta o edición de un contacto. Qué hace al guardar lo decide quien lo abre (`guardar`):
  * en el alta del cliente se anota en la lista; al editar, se envía al servidor. Si rechaza, el diálogo sigue abierto.
  */
 @Component({
@@ -37,7 +37,7 @@ const aValue = (c: ContactoDatos | null): ContactoValue => ({ ...(c ?? VACIO), n
         <app-field label="Quién es" for="contacto-relacion" [field]="f.relacion">
           <app-select inputId="contacto-relacion" [options]="relaciones" [formField]="f.relacion" />
         </app-field>
-        <app-checkbox label="Recibe WhatsApp" [formField]="f.whatsapp" />
+        <app-checkbox label="Recibe mensajes" [formField]="f.whatsapp" />
         <app-field label="Nota" for="contacto-nota" hint="Opcional. Ej.: «llamar en la tarde»" [field]="f.nota">
           <app-textarea inputId="contacto-nota" [rows]="2" [formField]="f.nota" />
         </app-field>
