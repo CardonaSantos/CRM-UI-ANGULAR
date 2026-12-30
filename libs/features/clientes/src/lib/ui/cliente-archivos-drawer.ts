@@ -1,54 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
-import { AppButton, AppConfirm, AppDrawer, AppField, AppFileUpload, AppInput, AppSelect, AppToast } from '@nova/app';
+import { ChangeDetectionStrategy, Component, effect, inject, input, model, signal, untracked } from '@angular/core';
+import { AppButton, AppConfirm, AppDrawer, AppToast } from '@nova/app';
 import { injectSubirArchivosCliente } from '../data-access/clientes.queries';
-
-interface Fila {
-  file: File;
-  titulo: string;
-  descripcion: string;
-}
-
-/** Categorías que tiene sentido elegir a mano; las demás las pone el sistema (instalación, soporte…). */
-const CATEGORIAS = [
-  { value: 'CLIENTE_GENERAL', label: 'General' },
-  { value: 'CLIENTE_CONTRATO', label: 'Contrato' },
-  { value: 'OTRO', label: 'Otro' },
-];
-
-const MAX_ARCHIVOS = 10;
+import { CATEGORIA_INICIAL, ClienteArchivosCampos, type FilaArchivo } from './cliente-archivos-campos';
 
 /** Subir fotos al cliente: una categoría para todo el envío; cada foto lleva un título (propuesto «Imagen N») y una descripción opcional. */
 @Component({
   selector: 'nv-cliente-archivos-drawer',
-  imports: [AppDrawer, AppField, AppFileUpload, AppSelect, AppInput, AppButton],
+  imports: [AppDrawer, AppButton, ClienteArchivosCampos],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-drawer #drawer title="Subir archivos" side="right" size="form" [padded]="true" [unsaved]="filas().length > 0" [(open)]="open">
       <div class="flex flex-col gap-4">
-        <app-file-upload
-          [multiple]="true"
-          accept="image/jpeg,image/png,image/webp"
-          [maxSizeMb]="8"
-          [maxFiles]="maximo"
-          label="Arrastra las fotos o haz clic para elegirlas"
-          [value]="archivos()"
-          (valueChange)="elegidos($event)"
-        />
-        <p class="text-muted-foreground text-xs">Fotos JPG, PNG o WebP, hasta 8 MB cada una y {{ maximo }} por envío.</p>
-        <app-field label="Categoría" for="cli-arch-categoria">
-          <app-select inputId="cli-arch-categoria" [options]="categorias" [value]="categoria()" (valueChange)="categoria.set($event ?? 'CLIENTE_GENERAL')" />
-        </app-field>
-        @for (fila of filas(); track fila.file; let i = $index) {
-          <div class="flex flex-col gap-2 rounded-lg border p-3">
-            <p class="text-muted-foreground text-xs wrap-break-word">{{ fila.file.name }}</p>
-            <app-field label="Título" [for]="'cli-arch-tit-' + i">
-              <app-input [inputId]="'cli-arch-tit-' + i" [value]="fila.titulo" (valueChange)="cambiar(i, { titulo: $event })" />
-            </app-field>
-            <app-field label="Descripción (opcional)" [for]="'cli-arch-desc-' + i">
-              <app-input [inputId]="'cli-arch-desc-' + i" [value]="fila.descripcion" (valueChange)="cambiar(i, { descripcion: $event })" />
-            </app-field>
-          </div>
-        }
+        <nv-cliente-archivos-campos [(filas)]="filas" [(categoria)]="categoria" [actuales]="actuales()" />
         <div class="flex justify-end gap-2">
           <app-button variant="outline" (click)="drawer.requestClose()">Cancelar</app-button>
           <app-button [loading]="subir.isPending()" [disabled]="!filas().length" (click)="enviar()">
@@ -69,11 +32,8 @@ export class ClienteArchivosDrawer {
   readonly open = model(false);
 
   protected readonly subir = injectSubirArchivosCliente();
-  protected readonly categorias = CATEGORIAS;
-  protected readonly maximo = MAX_ARCHIVOS;
-  protected readonly categoria = signal('CLIENTE_GENERAL');
-  protected readonly filas = signal<Fila[]>([]);
-  protected readonly archivos = computed(() => this.filas().map((f) => f.file));
+  protected readonly categoria = signal(CATEGORIA_INICIAL);
+  protected readonly filas = signal<FilaArchivo[]>([]);
 
   constructor() {
     // Cada apertura empieza vacía.
@@ -81,19 +41,10 @@ export class ClienteArchivosDrawer {
       if (this.open()) {
         untracked(() => {
           this.filas.set([]);
-          this.categoria.set('CLIENTE_GENERAL');
+          this.categoria.set(CATEGORIA_INICIAL);
         });
       }
     });
-  }
-
-  protected elegidos(files: readonly File[] | null): void {
-    const previas = this.filas();
-    this.filas.set((files ?? []).map((file) => previas.find((f) => f.file === file) ?? { file, titulo: `Imagen ${this.actuales() + (files ?? []).indexOf(file) + 1}`, descripcion: '' }));
-  }
-
-  protected cambiar(indice: number, cambio: Partial<Pick<Fila, 'titulo' | 'descripcion'>>): void {
-    this.filas.update((filas) => filas.map((f, i) => (i === indice ? { ...f, ...cambio } : f)));
   }
 
   protected async enviar(): Promise<void> {

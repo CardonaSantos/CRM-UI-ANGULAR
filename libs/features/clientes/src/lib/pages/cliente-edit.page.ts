@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, untracked, viewChild } from '@angular/core';
 import { form, submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import {
@@ -167,7 +167,8 @@ export class ClienteEditPage {
   private readonly model = signal<ClienteFormValue>(CLIENTE_VACIO);
   protected readonly f = form(this.model, (p) => clienteRules(p, false));
 
-  readonly unsaved = injectUnsavedChanges(() => this.f().dirty());
+  private readonly telefonos = viewChild(ClienteContactos);
+  readonly unsaved = injectUnsavedChanges(() => this.f().dirty() || !!this.telefonos()?.pendiente());
 
   constructor() {
     // Con cambios sin guardar, una recarga de datos no pisa lo escrito.
@@ -209,6 +210,7 @@ export class ClienteEditPage {
 
   protected onSubmit(event: Event): void {
     event.preventDefault();
+    if (this.telefonos()?.pendiente()) return this.toast.warning('Tienes un contacto sin guardar', 'Guárdalo o cancélalo primero.');
     void submit(this.f, async () => {
       const original = this.original;
       if (!original) return undefined;

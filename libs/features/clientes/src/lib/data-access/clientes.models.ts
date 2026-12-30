@@ -174,7 +174,7 @@ export interface ClienteBody {
   observaciones?: string;
   contactoReferenciaNombre?: string;
   contactoReferenciaTelefono?: string;
-  contactos?: (Omit<ContactoDatos, 'nota'> & { nota?: string })[];
+  contactos?: (Omit<ContactoDatos, 'nota'> & { nota?: string; esPrincipal?: boolean })[];
   contrasenaWifi?: string;
   ssidRouter?: string;
   fechaInstalacion?: string;

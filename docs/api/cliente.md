@@ -102,7 +102,7 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
     - `observaciones?`: `string` — IsString
     - `contactoReferenciaNombre?`: `string` — IsString
     - `contactoReferenciaTelefono?`: `string` — IsString
-    - `contactos?`: `({ nombre: string; telefono: string; relacion?: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp?: boolean; nota?: string })[]` — IsArray, ArrayMaxSize(MAX_CONTACTOS_CLIENTE), ValidateNested
+    - `contactos?`: `({ esPrincipal?: boolean; nombre: string; telefono: string; relacion?: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp?: boolean; nota?: string })[]` — IsArray, ArrayMaxSize(MAX_CONTACTOS_CLIENTE + 1), ValidateNested
     - `contrasenaWifi?`: `string` — IsString
     - `ssidRouter?`: `string` — IsString
     - `fechaInstalacion?`: `null | ISO` — IsDate
@@ -144,7 +144,7 @@ Código: `src/modules/cliente/presentation/http/cliente.controller.ts`
     - `sectorId?`: `number` — IsInt
     - `municipioId?`: `number` — IsInt
     - `departamentoId?`: `number` — IsInt
-    - `contactos?`: `({ nombre: string; telefono: string; relacion?: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp?: boolean; nota?: string })[]` — IsArray, ArrayMaxSize(MAX_CONTACTOS_CLIENTE), ValidateNested
+    - `contactos?`: `({ esPrincipal?: boolean; nombre: string; telefono: string; relacion?: 'TITULAR' | 'REFERENCIA' | 'FAMILIAR' | 'CONYUGE' | 'TRABAJO' | 'VECINO' | 'PAGADOR' | 'OTRO'; whatsapp?: boolean; nota?: string })[]` — IsArray, ArrayMaxSize(MAX_CONTACTOS_CLIENTE + 1), ValidateNested
     - `zonaFacturacionId?`: `number` — IsInt
     - `servicioWifiId?`: `number` — IsInt
     - `servicesIds?`: `number[]` — IsArray, IsInt

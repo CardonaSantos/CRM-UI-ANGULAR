@@ -260,3 +260,5 @@ El servidor es de solo lectura; si hiciera falta tocarlo, avisar antes qué y po
 - Si ya hay principal (o referencia) en la lista, sus campos no salen en el formulario (`sinLoQueVaEnTelefonos`).
 - Servidor: `esPrincipal` en `contactos` y `POST /internet-customer/:id/contactos/:contactoId/principal`. Antes de probar: `npm run contactos:migrar` en el servidor.
 - El Wi-Fi a tabla aparte quedó para después.
+- **Alta por pasos** (30-dic, sin comitear): Datos · Teléfonos · Ubicación · Servicio · Archivos · Revisar. Nada se guarda hasta «Crear cliente»; las fotos se suben justo después y, si fallan, queda en la ficha (pestaña Archivos). El primer número nace principal. Pieza nueva del kit: `app-steps`. Los contactos se escriben en la misma sección (`ui/contacto-editor.ts`), no en diálogo. Servidor: `contactos[].esPrincipal` en el alta (`cliente #9`, sin comitear).
+- Pendiente: revisar dónde se sigue leyendo `cliente.telefono`.

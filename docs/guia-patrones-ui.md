@@ -11,6 +11,7 @@
 | **Editar un registro** | página propia `/<modulo>/:id/editar`. Nunca en diálogo | `app-page` |
 | **Excepción: catálogos simples** (1–3 campos: etiquetas, soluciones, sectores, tipos de servicio) | crear y editar en **diálogo** | `app-crud-page` |
 | Confirmar una acción | diálogo, siempre | `AppConfirm.ask()` |
+| Agregar o editar un elemento de una lista dentro de una página (contactos) ✔ 30-dic | formulario en la misma sección, nunca en diálogo | en el alta se anota; al editar se confirma y se guarda |
 | **Guardar o crear (todo POST, PATCH, PUT, DELETE)** ✔ 1-dic | antes de enviar, diálogo de confirmación con el nombre del registro y un botón que repite la acción («Crear cliente», «Guardar cambios»). Si el formulario no cambió, no se pregunta ni se envía | `AppConfirm.ask()` desde `submit()`, después de validar |
 | Crear un ticket | drawer lateral | `app-drawer size="form"` |
 | Crear algo grande (cliente, instalación, ruta de cobro, plan, zona, usuario) | página `/<modulo>/nuevo` | `app-page` |
@@ -157,6 +158,7 @@ Un cambio visual grande del kit se muestra antes en `/_design` y se aprueba.
 | Lista | `app-page` (retorno y migas, "Nuevo…", filtros en `appPageFilters`) + `app-data-table` con `paginationMode="server"` |
 | Detalle | `app-page` con `backLink` + `app-detail-layout` (resumen + pestañas en `?tab=`) |
 | Alta / edición | `app-page` con `backLink` + `app-section` por grupo de campos + `app-form-actions` |
+| Alta larga y en orden (cliente) ✔ 30-dic | igual, pero con `app-steps` y un paso a la vez: «Siguiente» valida solo ese paso, «Anterior» no pierde nada, el último revisa y crea. La edición sigue por secciones |
 | Catálogo simple | `app-crud-page` |
 | Dos catálogos en una sección | `app-page` + `app-segmented appPageTabs` (en `?tab=`) + un `app-data-table` por vista |
 | Dashboard | `app-page` + pestañas + `app-stat-card` + `app-card` con `app-chart`. Reglas: [guía de dashboards](guia-dashboards.md) |

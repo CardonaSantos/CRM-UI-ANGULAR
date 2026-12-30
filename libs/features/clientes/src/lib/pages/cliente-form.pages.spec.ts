@@ -1,8 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideIcons } from '@ng-icons/core';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
@@ -11,6 +11,7 @@ import { AuthStore, RolUsuario } from '@nova/core/auth';
 import { API_BASE_URL } from '@nova/core/http';
 import { CLIENTES_ROUTES } from '../clientes.routes';
 import type { ClienteEdicion } from '../data-access/clientes.models';
+import type { ClienteFormValue } from '../ui/cliente-form';
 import { datosDeSoloLectura } from './cliente-edit.page';
 
 @Component({ template: '' })
@@ -98,64 +99,156 @@ describe('Clientes: alta y edición', () => {
     await new Promise((resolve) => setTimeout(resolve));
   };
 
-  it('el alta avisa que genera la primera factura y no envía un formulario incompleto', async () => {
+  const pausa = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /** El alta abierta, con atajos para pulsar, escribir y llenar el formulario sin pasar por los combos. */
+  async function abrirAlta() {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/clientes/nuevo');
-    catalogos();
-    await harness.fixture.whenStable();
     const el = harness.routeNativeElement as HTMLElement;
-    expect(el.textContent).toContain('primera factura');
-    expect(el.textContent).toContain('Contactos adicionales');
-
-    await enviar(el);
-    harness.fixture.detectChanges();
-
-    expect(http.match((r) => r.method === 'POST')).toHaveLength(0);
-    expect(el.textContent).toContain('El nombre es obligatorio');
-    expect(el.textContent).toContain('Elige el departamento');
-    expect(el.textContent).toContain('Elige el plan');
-  });
-
-  it('en el alta, los contactos se anotan en la lista sin llamar al servidor', async () => {
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/clientes/nuevo');
-    catalogos();
-    await harness.fixture.whenStable();
-    const el = harness.routeNativeElement as HTMLElement;
-    const agregar = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Agregar contacto')) as HTMLButtonElement;
-    agregar.click();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    const pagina = harness.routeDebugElement?.componentInstance as unknown as {
+      model: WritableSignal<ClienteFormValue>;
+      filas: WritableSignal<{ file: File; titulo: string; descripcion: string }[]>;
+    };
+    const estable = async () => {
+      await pausa();
+      harness.fixture.detectChanges();
+      catalogos();
+      await harness.fixture.whenStable();
+    };
+    await estable();
+    const siguiente = async () => {
+      await enviar(el);
+      await estable();
+    };
+    const pulsar = async (texto: string) => {
+      ([...el.querySelectorAll('button')].find((b) => b.textContent?.includes(texto)) as HTMLButtonElement).click();
+      await pausa(50);
+      harness.fixture.detectChanges();
+    };
     const escribir = (id: string, valor: string) => {
-      const campo = document.querySelector(id) as HTMLInputElement;
+      const campo = el.querySelector(`#contacto-${id}`) as HTMLInputElement;
       campo.value = valor;
       campo.dispatchEvent(new Event('input'));
     };
-    escribir('#contacto-nombre', 'Rosa López');
-    escribir('#contacto-telefono', '4444-0000');
-    const dialogo = document.querySelector('#contacto-nombre')?.closest('form') as HTMLFormElement;
-    dialogo.dispatchEvent(new Event('submit', { cancelable: true }));
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    harness.fixture.detectChanges();
+    /** Llena el formulario de contacto de la sección y lo guarda; lo que no se pasa, se queda como venía. */
+    const anotar = async (campos: Record<string, string>) => {
+      if (!el.querySelector('#contacto-telefono')) await pulsar('Agregar contacto');
+      for (const [id, valor] of Object.entries(campos)) escribir(id, valor);
+      await pulsar('Agregar número');
+    };
+    const llenar = (valores: Partial<ClienteFormValue>) => pagina.model.update((v) => ({ ...v, ...valores }));
+    return { harness, el, pagina, siguiente, pulsar, escribir, anotar, llenar, estable };
+  }
 
-    expect(el.textContent).toContain('Rosa López');
+  const COMPLETO = { nombre: 'Ana', apellidos: 'Pérez', departamentoId: 1, municipioId: 2, zonaFacturacionId: 4, servicioWifiId: 6 };
+
+  it('el alta va por pasos y no avanza con el paso incompleto', async () => {
+    const { el, siguiente, llenar } = await abrirAlta();
+    expect(el.textContent).toContain('Paso 1 de 6');
+
+    await siguiente();
+    expect(el.textContent).toContain('El nombre es obligatorio');
+    expect(el.textContent).toContain('Paso 1 de 6');
+
+    llenar({ nombre: 'Ana' });
+    await siguiente();
+    // El primer número se escribe ahí mismo, sin abrir nada.
+    expect(el.querySelector('#contacto-telefono')).not.toBeNull();
+    await siguiente();
+    await siguiente();
+
+    expect(el.textContent).toContain('Paso 3 de 6');
+    expect(el.textContent).toContain('Elige el departamento');
+    expect(http.match((r) => r.method === 'POST')).toHaveLength(0);
+  });
+
+  it('en el alta, el primer número queda como principal y se cambia sin llamar al servidor', async () => {
+    const { el, siguiente, pulsar, anotar, llenar } = await abrirAlta();
+    llenar({ nombre: 'Ana', apellidos: 'Pérez' });
+    await siguiente();
+
+    await anotar({ telefono: '5555-1234' });
+    expect(el.textContent).toContain('Ana Pérez');
+    expect(el.textContent).toContain('Principal');
+    expect(el.textContent).toContain('0 de 10');
+
+    await anotar({ nombre: 'Rosa López', telefono: '4444-0000' });
     expect(el.textContent).toContain('1 de 10');
+    await pulsar('Hacer principal');
+
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(el.textContent?.indexOf('Rosa López')).toBeLessThan((el.textContent ?? '').indexOf('Ana Pérez'));
     expect(http.match((r) => r.url.includes('/contactos'))).toHaveLength(0);
   });
 
+  it('un número a medias no se pierde al avanzar, y con `Enter` se agrega sin cambiar de paso', async () => {
+    const { el, siguiente, escribir, pulsar, llenar, estable } = await abrirAlta();
+    llenar({ nombre: 'Ana' });
+    await siguiente();
+
+    escribir('telefono', '123');
+    await siguiente();
+    expect(el.textContent).toContain('Paso 2 de 6');
+    expect(el.textContent).toContain('De 7 a 20 caracteres');
+
+    escribir('telefono', '5555-1234');
+    await siguiente();
+    expect(el.textContent).toContain('Paso 3 de 6');
+
+    await pulsar('Anterior');
+    await estable();
+    await pulsar('Agregar contacto');
+    escribir('nombre', 'Rosa López');
+    escribir('telefono', '4444-0000');
+    (el.querySelector('#contacto-telefono') as HTMLInputElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await estable();
+
+    expect(el.textContent).toContain('Paso 2 de 6');
+    expect(el.textContent).toContain('1 de 10');
+    expect(el.querySelector('#contacto-telefono')).toBeNull();
+  });
+
   it('la coordenada mal pegada se marca en su campo', async () => {
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/clientes/nuevo');
-    catalogos();
-    await harness.fixture.whenStable();
-    const el = harness.routeNativeElement as HTMLElement;
+    const { el, siguiente, llenar } = await abrirAlta();
+    llenar({ nombre: 'Ana' });
+    await siguiente();
+    await siguiente();
     const campo = el.querySelector('#cliente-coordenadas') as HTMLInputElement;
     campo.value = 'a ver dónde queda';
     campo.dispatchEvent(new Event('input'));
 
-    await enviar(el);
-    harness.fixture.detectChanges();
+    await siguiente();
 
     expect(el.textContent).toContain('Pega las coordenadas como las copia Google Maps');
+  });
+
+  it('crea con el principal marcado y, si las fotos fallan, deja en la ficha para reintentar', async () => {
+    const { el, pagina, siguiente, anotar, llenar } = await abrirAlta();
+    llenar(COMPLETO);
+    await siguiente();
+    await anotar({ telefono: '5555-1234' });
+    for (let i = 0; i < 3; i++) await siguiente();
+    pagina.filas.set([{ file: new File(['x'], 'casa.jpg', { type: 'image/jpeg' }), titulo: 'Imagen 1', descripcion: '' }]);
+    await siguiente();
+
+    expect(el.textContent).toContain('primera factura');
+    expect(el.textContent).toContain('5555-1234 · recibe mensajes');
+    // Sin esperar a que todo quede quieto: el alta está pendiente de respuesta.
+    await enviar(el);
+
+    expect(confirmar).toHaveBeenCalledOnce();
+    const alta = http.expectOne((r) => r.method === 'POST' && r.url === '/api/internet-customer/create-new-customer');
+    expect(alta.request.body.telefono).toBeUndefined();
+    expect(alta.request.body.contactos).toEqual([
+      { nombre: 'Ana Pérez', telefono: '5555-1234', relacion: 'TITULAR', whatsapp: true, esPrincipal: true },
+    ]);
+    alta.flush({ id: 9 });
+    await pausa(50);
+    http.expectOne('/api/media/batch').flush({ message: 'falló' }, { status: 502, statusText: 'Bad Gateway' });
+    await pausa(50);
+
+    expect(TestBed.inject(Router).url).toBe('/clientes/9?tab=archivos');
   });
 
   it('la edición llena el formulario, muestra lo que no se edita y envía solo lo que cambió', async () => {
@@ -235,6 +328,36 @@ describe('Clientes: alta y edición', () => {
 
     expect(confirmar).toHaveBeenCalledOnce();
     http.expectOne((r) => r.method === 'POST' && r.url === '/api/internet-customer/7/contactos/31/principal');
+  });
+
+  it('al editar, un contacto nuevo se confirma y se guarda al momento', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/clientes/7/editar');
+    http.expectOne('/api/internet-customer/get-customer-to-edit/7').flush(EDICION);
+    for (let i = 0; i < 3; i++) {
+      await new Promise((resolve) => setTimeout(resolve));
+      harness.fixture.detectChanges();
+      catalogos();
+    }
+    await harness.fixture.whenStable();
+    const el = harness.routeNativeElement as HTMLElement;
+    const pulsar = async (texto: string) => {
+      ([...el.querySelectorAll('button')].find((b) => b.textContent?.includes(texto)) as HTMLButtonElement).click();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      harness.fixture.detectChanges();
+    };
+
+    await pulsar('Agregar contacto');
+    for (const [id, valor] of [['nombre', 'Luis'], ['telefono', '3333-0000']]) {
+      const campo = el.querySelector(`#contacto-${id}`) as HTMLInputElement;
+      campo.value = valor;
+      campo.dispatchEvent(new Event('input'));
+    }
+    await pulsar('Agregar número');
+
+    expect(confirmar).toHaveBeenCalledOnce();
+    const peticion = http.expectOne((r) => r.method === 'POST' && r.url === '/api/internet-customer/7/contactos');
+    expect(peticion.request.body).toEqual({ nombre: 'Luis', telefono: '3333-0000', relacion: 'FAMILIAR', whatsapp: false, nota: null });
   });
 
   it('los datos de solo lectura traen cobranza, IP y router', () => {

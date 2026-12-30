@@ -149,7 +149,7 @@ export function contactoBody({ nombre, telefono, relacion, whatsapp, nota }: Con
 }
 
 /** `departamentoId`, `municipioId`, zona y plan ya están validados como obligatorios. */
-export function clienteBody(v: ClienteFormValue, contactos: readonly ContactoDatos[]): ClienteBody {
+export function clienteBody(v: ClienteFormValue, contactos: readonly (ContactoDatos & { esPrincipal?: boolean })[]): ClienteBody {
   const coordenadas = leerCoordenadas(v.coordenadas);
   return {
     nombre: v.nombre.trim(),
@@ -162,7 +162,9 @@ export function clienteBody(v: ClienteFormValue, contactos: readonly ContactoDat
     ...opcional('observaciones', v.observaciones),
     ...opcional('contactoReferenciaNombre', v.contactoReferenciaNombre),
     ...opcional('contactoReferenciaTelefono', v.contactoReferenciaTelefono),
-    ...(contactos.length && { contactos: contactos.map(contactoBody) }),
+    ...(contactos.length && {
+      contactos: contactos.map((c) => ({ ...contactoBody(c), ...(c.esPrincipal && { esPrincipal: true }) })),
+    }),
     ...(v.contrasenaWifi && { contrasenaWifi: v.contrasenaWifi }),
     ...opcional('ssidRouter', v.ssidRouter),
     ...(v.fechaInstalacion && { fechaInstalacion: aInstante(v.fechaInstalacion) }),

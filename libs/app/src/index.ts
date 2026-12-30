@@ -20,6 +20,7 @@ export * from './lib/layout/app-centered-screen';
 // Página
 export * from './lib/page/app-page';
 export * from './lib/page/app-section';
+export * from './lib/page/app-steps';
 export * from './lib/page/app-crud-page';
 export * from './lib/page/navigation-history';
 

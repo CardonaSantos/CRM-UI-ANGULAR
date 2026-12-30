@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   AppAlert,
   AppAvatar,
@@ -12,6 +12,7 @@ import {
   AppSeparator,
   AppSplit,
   AppStack,
+  AppSteps,
   AppTab,
   type AppTabItem,
   AppTimeline,
@@ -22,7 +23,7 @@ import {
   selector: 'nv-catalog-layout',
   imports: [
     AppSection, AppStack, AppInline, AppGrid, AppSplit, AppSeparator, AppCard, AppAlert, AppDetailLayout, AppTab,
-    AppKeyValue, AppTimeline, AppAvatar, AppBadge,
+    AppKeyValue, AppTimeline, AppAvatar, AppBadge, AppSteps,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -55,6 +56,10 @@ import {
         </app-stack>
       </app-section>
 
+      <app-section title="app-steps" description="Pasos de un alta larga; en móvil se ve el actual y el avance">
+        <app-steps [steps]="pasos" [reached]="2" [(current)]="paso" />
+      </app-section>
+
       <app-section title="app-detail-layout" description="Ficha de detalle: resumen + pestañas (perfil de cliente, ticket)" appearance="plain">
         <app-detail-layout [tabs]="tabs">
           <app-card appDetailSummary>
@@ -81,6 +86,8 @@ export class CatalogLayout {
     { id: 'datos', label: 'Datos generales' },
     { id: 'historial', label: 'Historial', badge: 2 },
   ];
+  protected readonly pasos = ['Datos', 'Teléfonos', 'Ubicación', 'Revisar'];
+  protected readonly paso = signal(1);
   protected readonly resumen = [
     { label: 'Teléfono', value: '5555-1234' },
     { label: 'Sector', value: 'Zona 1' },
