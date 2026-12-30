@@ -1,26 +1,25 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
-import { lucideExternalLink, lucideNavigation, lucidePhone } from '@ng-icons/lucide';
+import { lucideExternalLink, lucideNavigation } from '@ng-icons/lucide';
 import { AppButton, AppGallery, AppInline, AppKeyValue, type AppKeyValueItem, AppMap, AppSection } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
+import { TelefonosCliente } from '@nova/core/clientes';
 import type { ClienteDetalleTicket } from '@nova/core/tickets';
-import { comoLlegarUrl, telefonoUrl } from '@nova/shared/util';
+import { comoLlegarUrl } from '@nova/shared/util';
 
 /** A quién se atiende: cómo llamarle, cómo llegar y las fotos de su casa o equipos. */
 @Component({
   selector: 'nv-ticket-cliente',
-  imports: [AppSection, AppKeyValue, AppButton, AppInline, AppMap, AppGallery],
-  providers: [provideIcons({ lucideExternalLink, lucideNavigation, lucidePhone })],
+  imports: [AppSection, AppKeyValue, AppButton, AppInline, AppMap, AppGallery, TelefonosCliente],
+  providers: [provideIcons({ lucideExternalLink, lucideNavigation })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex min-w-0 flex-col gap-4' },
   template: `
     @let c = cliente();
     <app-section [title]="c.nombre">
+      <app-telefonos-cliente [telefonos]="c.telefonos" />
       <app-inline gap="sm">
-        @if (c.telefono) {
-          <app-button size="sm" variant="outline" leftIcon="lucidePhone" (click)="llamar(c.telefono)">Llamar</app-button>
-        }
         @if (rutaUrl(); as url) {
           <app-button size="sm" variant="outline" leftIcon="lucideNavigation" (click)="abrir(url)">Iniciar ruta</app-button>
         }
@@ -48,8 +47,6 @@ export class TicketCliente {
   protected readonly datos = computed<AppKeyValueItem[]>(() => {
     const c = this.cliente();
     return [
-      { label: 'Teléfono', value: c.telefono },
-      { label: 'Teléfono de referencia', value: c.telefonoReferencia },
       { label: 'Dirección', value: c.direccion, wide: true },
       { label: 'Sector', value: c.sector?.nombre },
       { label: 'Municipio y departamento', value: [c.municipio, c.departamento].filter(Boolean).join(', ') },
@@ -63,10 +60,6 @@ export class TicketCliente {
     const u = this.cliente().ubicacion;
     return u ? comoLlegarUrl(u) : null;
   });
-
-  protected llamar(telefono: string): void {
-    window.open(telefonoUrl(telefono), '_self');
-  }
 
   protected abrir(url: string): void {
     window.open(url, '_blank', 'noopener');

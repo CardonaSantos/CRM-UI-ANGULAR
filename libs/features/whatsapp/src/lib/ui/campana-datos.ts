@@ -59,7 +59,7 @@ export function resumenEnvio(elegidos: readonly Destinatario[]) {
   const numeros = new Set<string>();
   let sinTelefono = 0;
   for (const d of elegidos) {
-    const validos = telefonosValidos(d.telefono);
+    const validos = telefonosValidos(d.telefonosMensajes.join(','));
     if (!validos.length) sinTelefono++;
     for (const n of validos) numeros.add(n);
   }

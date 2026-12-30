@@ -117,6 +117,8 @@ export interface Destinatario {
   estadoCobranza: string;
   telefono: string | null;
   telefonoReferencia: string | null;
+  /** Los números que recibirían la campaña: los contactos encendidos. */
+  telefonosMensajes: string[];
 }
 
 /** Precio aproximado por mensaje; `null` sin configurar en el servidor. */

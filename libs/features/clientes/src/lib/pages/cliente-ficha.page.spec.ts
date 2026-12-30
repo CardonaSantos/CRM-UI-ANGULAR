@@ -27,6 +27,11 @@ const FICHA: ClienteFicha = {
   contactoReferenciaNombre: 'Rosa',
   contactoReferenciaTelefono: '4444-0000',
   contactos: [],
+  telefonos: [
+    { nombre: 'Titular', telefono: '5555-1234', relacion: 'TITULAR', esPrincipal: true, whatsapp: true },
+    { nombre: 'Rosa', telefono: '4444-0000', relacion: 'REFERENCIA', esPrincipal: false, whatsapp: false },
+  ],
+  enviarRecordatorio: false,
   estadoCliente: 'ACTIVO',
   estadoCobranza: 'MOROSO',
   estadoServicioMikrotik: 'ACTIVO',
@@ -159,6 +164,10 @@ describe('Ficha del cliente', () => {
     expect(el.textContent).toMatch(/Q\s*400\.00/);
     expect(el.textContent).toContain('Mixco');
     expect(el.textContent).toContain('Hogar 10');
+    expect(el.textContent).toContain('5555-1234');
+    expect(el.textContent).toContain('4444-0000');
+    expect(el.textContent).toContain('Apagados (solo mora)');
+    expect(el.textContent).toContain('Avisos de factura de la zona');
   });
 
   it('avisa si el cliente está eliminado o excluido del corte', async () => {
@@ -189,7 +198,7 @@ describe('Ficha del cliente', () => {
   });
 
   it('«Red» muestra la cuenta PPPoE y su estado, sin credenciales', async () => {
-    const el = await responder(await abrir('/clientes/7?tab=red'), { ...FICHA, cuentaPppoe: { usuario: 'ana.perez', estado: 'ACTIVA' } });
+    const el = await responder(await abrir('/clientes/7?tab=red'), { ...FICHA, cuentaPppoe: { cuentaPppoeId: 3, usuario: 'ana.perez', estado: 'ACTIVA', admiteCambioDePlan: false } });
     expect(el.textContent).toContain('ana.perez');
     expect(el.textContent).toContain('Activa');
     expect(el.textContent).not.toMatch(/contraseña de la cuenta/i);

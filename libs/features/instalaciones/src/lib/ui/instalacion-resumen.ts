@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AppBadge, AppKeyValue, AppSection } from '@nova/app';
+import { TelefonosCliente } from '@nova/core/clientes';
 import { ESTADO_INSTALACION, type InstalacionDetalle } from '../data-access/instalaciones.models';
 import { nombreCliente } from '@nova/core/operaciones';
 import { datosAgenda } from './instalacion-datos';
@@ -10,7 +11,7 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm font-
 /** De quién es, en qué va y cuándo: siempre a la vista junto a las pestañas. */
 @Component({
   selector: 'nv-instalacion-resumen',
-  imports: [AppSection, AppBadge, AppKeyValue, RouterLink],
+  imports: [AppSection, AppBadge, AppKeyValue, RouterLink, TelefonosCliente],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let i = instalacion();
@@ -19,10 +20,8 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm font-
         <app-badge class="self-start" [tone]="estado().tone" [dot]="true">{{ estado().label }}</app-badge>
         <div class="flex flex-col">
           <a [class]="enlace" [routerLink]="['/clientes', i.cliente.id]">{{ cliente() }}</a>
-          @if (i.cliente.telefono) {
-            <a [class]="enlace + ' text-sm'" [href]="'tel:' + i.cliente.telefono">{{ i.cliente.telefono }}</a>
-          }
         </div>
+        <app-telefonos-cliente [telefonos]="i.cliente.telefonos" [compacto]="true" />
         <app-key-value [items]="agenda()" />
         @if (i.ticket) {
           <a [class]="enlace + ' text-sm'" [routerLink]="['/tickets', i.ticket.id]">Ticket #{{ i.ticket.id }}{{ i.ticket.titulo ? ': ' + i.ticket.titulo : '' }}</a>

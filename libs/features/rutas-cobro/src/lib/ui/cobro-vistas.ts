@@ -20,5 +20,5 @@ export const contarVistas = (clientes: readonly ClienteEnCobro[]) =>
 export function clientesDe(clientes: readonly ClienteEnCobro[], vista: VistaCobro, search: string): ClienteEnCobro[] {
   const buscado = sinTildes(search.trim());
   if (!buscado) return clientes.filter(EN_VISTA[vista]);
-  return clientes.filter((c) => sinTildes([c.nombreCompleto, c.direccion, c.telefono, c.contactoReferencia.telefono].filter(Boolean).join(' ')).includes(buscado));
+  return clientes.filter((c) => sinTildes([c.nombreCompleto, c.direccion, c.telefono, ...c.telefonos.map((t) => t.telefono)].filter(Boolean).join(' ')).includes(buscado));
 }

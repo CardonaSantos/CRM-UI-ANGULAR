@@ -58,7 +58,3 @@ export function evidenciasDe(evidencias: readonly EvidenciaTecnica[]): Evidencia
     media: { id: mediaId, cdnUrl: url, mimeType },
   }));
 }
-
-export function enlaceLlamada(telefono: string): string {
-  return `tel:${telefono.replace(/[^\d+]/g, '')}`;
-}

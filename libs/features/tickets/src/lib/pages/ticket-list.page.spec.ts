@@ -88,7 +88,7 @@ describe('Lista de tickets', () => {
 
   it('avisa a quién le llegará el WhatsApp', () => {
     expect(avisoWhatsapp(TICKET_VACIO)).toBeNull();
-    expect(avisoWhatsapp({ ...TICKET_VACIO, clienteId: 1 })).toContain('El cliente');
+    expect(avisoWhatsapp({ ...TICKET_VACIO, clienteId: 1 })).toContain('números del cliente que reciben mensajes');
     expect(avisoWhatsapp({ ...TICKET_VACIO, telefonoTemporal: '55551234' })).toContain('número extra');
   });
 });

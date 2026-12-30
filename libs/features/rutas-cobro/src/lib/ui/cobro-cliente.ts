@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucideBanknote, lucideImage, lucideNavigation, lucidePhone, lucidePrinter } from '@ng-icons/lucide';
+import { lucideBanknote, lucideImage, lucideNavigation, lucidePrinter } from '@ng-icons/lucide';
 import { AppBadge, AppButton, AppCard, AppGallery, formatDate, formatMoney } from '@nova/app';
-import { comoLlegarUrl, telefonoUrl } from '@nova/shared/util';
+import { TelefonosCliente } from '@nova/core/clientes';
+import { comoLlegarUrl } from '@nova/shared/util';
 import type { ClienteEnCobro, PagoDeRuta } from '../data-access/rutas-cobro.models';
 import { mes } from './ruta-textos';
 
 /** Un cliente en la puerta: cuánto debe, cómo llamarle, cómo llegar y cobrarle. */
 @Component({
   selector: 'nv-cobro-cliente',
-  imports: [AppCard, AppBadge, AppButton, AppGallery],
-  providers: [provideIcons({ lucideBanknote, lucideImage, lucideNavigation, lucidePhone, lucidePrinter })],
+  imports: [AppCard, AppBadge, AppButton, AppGallery, TelefonosCliente],
+  providers: [provideIcons({ lucideBanknote, lucideImage, lucideNavigation, lucidePrinter })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
   template: `
@@ -25,9 +26,6 @@ import { mes } from './ruta-textos';
             }
           </div>
           <p class="text-sm break-words">{{ c.direccion || 'Sin dirección' }}</p>
-          @if (referencia()) {
-            <p class="text-muted-foreground text-xs break-words">Referencia: {{ referencia() }}</p>
-          }
         </div>
 
         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -39,13 +37,9 @@ import { mes } from './ruta-textos';
           }
         </div>
 
+        <app-telefonos-cliente [telefonos]="c.telefonos" [compacto]="true" />
+
         <div class="flex flex-wrap gap-2">
-          @if (c.telefono; as telefono) {
-            <app-button variant="outline" leftIcon="lucidePhone" [ariaLabel]="'Llamar a ' + c.nombreCompleto" (click)="llamar(telefono)">Llamar</app-button>
-          }
-          @if (c.contactoReferencia.telefono; as telefono) {
-            <app-button variant="outline" leftIcon="lucidePhone" [ariaLabel]="'Llamar a la referencia de ' + c.nombreCompleto" (click)="llamar(telefono)">Referencia</app-button>
-          }
           @if (c.ubicacion; as punto) {
             <app-button variant="outline" leftIcon="lucideNavigation" [ariaLabel]="'Cómo llegar donde ' + c.nombreCompleto" (click)="llegar(punto)">Cómo llegar</app-button>
           }
@@ -95,10 +89,6 @@ export class CobroCliente {
   protected readonly fecha = formatDate;
   protected readonly mes = mes;
 
-  protected readonly referencia = computed(() => {
-    const { nombre, telefono } = this.cliente().contactoReferencia;
-    return [nombre, telefono].filter(Boolean).join(' · ');
-  });
   protected readonly deuda = computed(() => {
     const { facturas, ultimoPago } = this.cliente();
     const cuantas = `${facturas.length} ${facturas.length === 1 ? 'factura' : 'facturas'}`;
@@ -107,10 +97,6 @@ export class CobroCliente {
   protected readonly fotos = computed(() =>
     this.cliente().imagenes.map((f, i) => ({ id: f.id, src: f.url, title: f.titulo || `Foto ${i + 1}`, caption: f.descripcion ?? undefined })),
   );
-
-  protected llamar(telefono: string): void {
-    window.open(telefonoUrl(telefono), '_self');
-  }
 
   protected llegar(punto: { latitud: number; longitud: number }): void {
     window.open(comoLlegarUrl(punto), '_blank', 'noopener');

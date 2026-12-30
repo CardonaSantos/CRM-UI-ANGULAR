@@ -4,6 +4,7 @@ import { provideIcons } from '@ng-icons/core';
 import { lucideGauge, lucidePower, lucidePowerOff, lucideTrash2, lucideWrench } from '@ng-icons/lucide';
 import { AppBadge, AppButton, AppSection } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
+import { TelefonosCliente } from '@nova/core/clientes';
 import type { CuentaDetalle } from '../data-access/cuentas.models';
 import type { AccionCuenta } from '../data-access/operaciones.models';
 import { estadoCuenta, nombreDe, planDe } from './cuenta-datos';
@@ -13,7 +14,7 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm font-
 /** En qué está la cuenta, de quién es y lo que se hace con ella, a mano también en el teléfono. */
 @Component({
   selector: 'nv-cuenta-resumen',
-  imports: [AppSection, AppBadge, AppButton, RouterLink],
+  imports: [AppSection, AppBadge, AppButton, RouterLink, TelefonosCliente],
   providers: [provideIcons({ lucideGauge, lucidePower, lucidePowerOff, lucideTrash2, lucideWrench })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -23,13 +24,11 @@ const ENLACE = 'text-primary focus-visible:ring-ring self-start rounded-sm font-
         <app-badge class="self-start" [tone]="estado().tone" [dot]="true">{{ estado().label }}</app-badge>
         <div class="flex flex-col">
           <a [class]="enlace" [routerLink]="['/clientes', c.cliente.id]">{{ cliente() }}</a>
-          @if (c.cliente.telefono) {
-            <a [class]="enlace + ' text-sm'" [href]="'tel:' + c.cliente.telefono">{{ c.cliente.telefono }}</a>
-          }
           @if (c.cliente.direccion) {
             <span class="text-muted-foreground text-sm wrap-break-word">{{ c.cliente.direccion }}</span>
           }
         </div>
+        <app-telefonos-cliente [telefonos]="c.cliente.telefonos" [compacto]="true" />
         @if (plan(); as p) {
           <span class="text-sm wrap-break-word">{{ p }}</span>
         }

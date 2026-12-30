@@ -1,4 +1,5 @@
 import type { AppStatusStyle } from '@nova/app';
+import type { TelefonoCliente } from '@nova/core/clientes';
 import type { Accion, ClienteOperacion, Evidencia, PlanOperacion, TecnicoAsignado, UsuarioOperacion } from '@nova/core/operaciones';
 import type { ListQuery, Paginated } from '@nova/shared/models';
 
@@ -69,6 +70,7 @@ export interface Descarte {
 }
 
 export interface InstalacionDetalle extends Instalacion {
+  cliente: ClienteOperacion & { telefonos: TelefonoCliente[] };
   participantes: { asesor: UsuarioOperacion | null; creadoPor: UsuarioOperacion | null; completadoPor: UsuarioOperacion | null };
   tecnicos: TecnicoAsignado[];
   evidencias: Evidencia[];

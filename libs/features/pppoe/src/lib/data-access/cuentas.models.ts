@@ -1,3 +1,4 @@
+import type { TelefonoCliente } from '@nova/core/clientes';
 import type { EstadoOperacion, TipoOperacion } from '@nova/core/operaciones';
 import type { ListQuery, Paginated } from '@nova/shared/models';
 import type { OrigenPppoe } from './auditoria.models';
@@ -75,7 +76,7 @@ export interface CuentaDetalle {
   ultimoError: string | null;
   generadoPor: { nombre: string } | null;
   adoptadoPor: { nombre: string } | null;
-  cliente: ClienteDeCuenta & { direccion: string | null };
+  cliente: ClienteDeCuenta & { direccion: string | null; telefonos: TelefonoCliente[] };
   accesoInternet: { tecnologia: string; metodoAutenticacion: string };
   servicioInternet: { id: number; nombre: string; velocidad: string | null; precio: number } | null;
   perfilHomologacion: { codigoPerfil: string; activo: boolean };

@@ -29,6 +29,7 @@ const TICKET: TicketDetalle = {
   cliente: {
     id: 7, nombre: 'María Castillo', telefono: '5555-1234', direccion: 'Cantón La Libertad', sector: null, ubicacion: null,
     telefonoReferencia: null, municipio: 'Jacaltenango', departamento: 'Huehuetenango', observaciones: null, archivos: [],
+    telefonos: [{ nombre: 'Titular', telefono: '5555-1234', relacion: 'TITULAR', esPrincipal: true, whatsapp: true }],
   },
   tecnico: { id: 3, nombre: 'Carlos Méndez', avatarUrl: null },
   apoyos: [{ id: 4, nombre: 'Pedro', avatarUrl: null }],

@@ -94,7 +94,7 @@ export class ClienteAltaResumen {
           { label: 'IP', value: v.ip },
           { label: 'Asesor', value: nombreDe(this.usuarios.data(), v.asesorId) },
           { label: 'Red Wi-Fi', value: v.ssidRouter },
-          { label: 'Recordatorios de pago', value: v.enviarRecordatorio ? 'Sí' : 'No' },
+          { label: 'Avisos automáticos', value: v.enviarRecordatorio ? 'Sí' : 'Solo el de mora' },
         ],
       },
       { paso: 4, titulo: 'Archivos', items: [{ label: 'Fotos por subir', value: this.archivos() }] },

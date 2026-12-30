@@ -37,7 +37,7 @@ import { resumenCiclo, type zonaForm } from './zona-form';
       <app-switch
         inputId="zona-avisos"
         label="Enviar avisos"
-        description="Interruptor general: apagado, la zona no envía ninguno."
+        description="Interruptor general de los avisos de abajo. Los de mora y suspensión dependen del modo de corte."
         [formField]="f().enviarRecordatorio"
       />
       <app-switch inputId="zona-aviso-generacion" label="Al generar la factura" [formField]="f().enviarRecordatorioGeneracion" />

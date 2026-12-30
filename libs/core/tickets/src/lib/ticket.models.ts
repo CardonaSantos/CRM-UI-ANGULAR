@@ -1,3 +1,4 @@
+import type { TelefonoCliente } from '@nova/core/clientes';
 import type { EstadoTicket, ListQuery, PrioridadTicket, Referencia } from '@nova/shared/models';
 
 export const BANDEJAS = ['ACTIVOS', 'ABIERTOS', 'EN_PROCESO', 'EN_REVISION', 'RESUELTOS', 'CANCELADOS', 'TODOS'] as const;
@@ -98,6 +99,7 @@ export interface ArchivoClienteTicket {
 
 export interface ClienteDetalleTicket extends NonNullable<Ticket['cliente']> {
   telefonoReferencia: string | null;
+  telefonos: TelefonoCliente[];
   municipio: string | null;
   departamento: string | null;
   observaciones: string | null;

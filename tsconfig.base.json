@@ -97,6 +97,9 @@
       "@nova/core/tickets": [
         "./libs/core/tickets/src/index.ts"
       ],
+      "@nova/core/clientes": [
+        "./libs/core/clientes/src/index.ts"
+      ],
       "@nova/core/operaciones": [
         "./libs/core/operaciones/src/index.ts"
       ],

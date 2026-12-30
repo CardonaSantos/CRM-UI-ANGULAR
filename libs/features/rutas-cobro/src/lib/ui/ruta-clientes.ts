@@ -5,7 +5,7 @@ import type { ClienteDeRuta } from '../data-access/rutas-cobro.models';
 
 const col = appColumns<ClienteDeRuta>();
 const COLUMNAS = [
-  col.accessor((c) => [c.nombreCompleto, c.telefono, c.zonaFacturacion?.nombre].filter(Boolean).join(' '), {
+  col.accessor((c) => [c.nombreCompleto, ...c.telefonos.map((t) => t.telefono), c.zonaFacturacion?.nombre].filter(Boolean).join(' '), {
     id: 'cliente',
     header: 'Cliente',
     meta: { priority: 1 },

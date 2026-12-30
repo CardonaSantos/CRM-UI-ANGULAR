@@ -1,3 +1,4 @@
+import type { TelefonoCliente } from '@nova/core/clientes';
 import type { Accion, RolTecnico, TipoEvidencia } from '@nova/core/operaciones';
 import type { ListQuery, Paginated } from '@nova/shared/models';
 import type { AccionesInstalacion, EstadoInstalacion, TipoInstalacion } from './instalaciones.models';
@@ -102,6 +103,7 @@ export interface InstalacionTecnica {
     nombreCompleto: string;
     telefono: string | null;
     telefonoReferencia: string | null;
+    telefonos: TelefonoCliente[];
     dpi: string | null;
     direccion: string | null;
     observaciones: string | null;

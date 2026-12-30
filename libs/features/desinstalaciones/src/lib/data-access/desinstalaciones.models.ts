@@ -1,4 +1,5 @@
 import type { AppStatusStyle } from '@nova/app';
+import type { TelefonoCliente } from '@nova/core/clientes';
 import type { Accion, ClienteOperacion, EstadoOperacion, Evidencia, PlanOperacion, TecnicoAsignado, TipoOperacion, UsuarioOperacion } from '@nova/core/operaciones';
 import type { ListQuery, Paginated } from '@nova/shared/models';
 
@@ -131,6 +132,7 @@ export type AccionesDesinstalacion = Record<
 >;
 
 export interface DesinstalacionDetalle extends Desinstalacion {
+  cliente: ClienteOperacion & { telefonos: TelefonoCliente[] };
   /** El servicio ya se cortó. */
   bajaConfirmada: boolean;
   acciones: AccionesDesinstalacion;

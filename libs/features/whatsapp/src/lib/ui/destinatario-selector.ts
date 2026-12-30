@@ -108,7 +108,7 @@ import { DESTINATARIO_COLUMNAS } from './destinatario.columns';
             } @else {
               <span
                 class="text-muted-foreground wrap-anywhere text-xs font-normal"
-                >{{ d.telefono }}</span
+                >{{ d.telefonosMensajes.join(', ') }}</span
               >
             }
           </span>
@@ -170,7 +170,7 @@ export class DestinatarioSelector {
   protected readonly rowId = (d: Destinatario) => String(d.id);
   protected readonly etiqueta = nombreDestinatario;
   protected readonly sinTelefono = (d: Destinatario) =>
-    !telefonosValidos(d.telefono).length;
+    !telefonosValidos(d.telefonosMensajes.join(',')).length;
 
   constructor() {
     effect(() => {

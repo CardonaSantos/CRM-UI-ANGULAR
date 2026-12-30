@@ -1,3 +1,4 @@
+import type { TelefonoCliente } from '@nova/core/clientes';
 import type { AppStatusStyle } from '@nova/app';
 import type { EstadoCliente, EstadoCobranza } from '@nova/core/catalogs';
 import type { EstadoFactura, PagoBase } from '@nova/core/facturacion';
@@ -49,6 +50,7 @@ export interface ClienteDeRuta {
   id: number;
   nombreCompleto: string;
   telefono: string | null;
+  telefonos: TelefonoCliente[];
   direccion: string | null;
   estadoCliente: string;
   zonaFacturacion: { id: number; nombre: string } | null;
@@ -160,7 +162,7 @@ export interface FacturaPorCobrar {
 }
 
 /** Un cliente con lo que hace falta en la calle; las facturas llegan de la más vieja a la más nueva. */
-export interface ClienteEnCobro extends Pick<ClienteDeRuta, 'id' | 'nombreCompleto' | 'telefono' | 'direccion' | 'ubicacion' | 'saldoPendiente' | 'cobradoEnRuta'> {
+export interface ClienteEnCobro extends Pick<ClienteDeRuta, 'id' | 'nombreCompleto' | 'telefono' | 'telefonos' | 'direccion' | 'ubicacion' | 'saldoPendiente' | 'cobradoEnRuta'> {
   contactoReferencia: { nombre: string | null; telefono: string | null };
   ultimoPago: string | null;
   imagenes: { id: number; url: string; titulo: string | null; descripcion: string | null }[];

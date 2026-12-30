@@ -1,6 +1,7 @@
 import { ESTADOS_CLIENTE, ESTADOS_COBRANZA, ESTADO_CLIENTE, ESTADO_COBRANZA, type EstadoCliente, type EstadoCobranza } from '@nova/core/catalogs';
 import type { EstadoFactura } from '@nova/core/facturacion';
 import type { AppStatusStyle } from '@nova/app';
+import { RELACION_CONTACTO, RELACIONES_CONTACTO, type RelacionContacto, type TelefonoCliente } from '@nova/core/clientes';
 import type { ListQuery, Referencia } from '@nova/shared/models';
 
 // Los comparten clientes y rutas de cobro: viven en el catálogo.
@@ -125,19 +126,7 @@ export interface EliminarClienteBody {
  * Números del cliente: el principal, la referencia y los demás. El servidor copia el principal y la referencia
  * en `telefono` y `contactoReferencia*`.
  */
-export const RELACIONES_CONTACTO = ['TITULAR', 'REFERENCIA', 'FAMILIAR', 'CONYUGE', 'TRABAJO', 'VECINO', 'PAGADOR', 'OTRO'] as const;
-export type RelacionContacto = (typeof RELACIONES_CONTACTO)[number];
-
-export const RELACION_CONTACTO: Record<RelacionContacto, string> = {
-  TITULAR: 'Titular',
-  REFERENCIA: 'Referencia',
-  FAMILIAR: 'Familiar',
-  CONYUGE: 'Cónyuge',
-  TRABAJO: 'Trabajo',
-  VECINO: 'Vecino',
-  PAGADOR: 'Quien paga',
-  OTRO: 'Otro',
-};
+export { RELACION_CONTACTO, RELACIONES_CONTACTO, type RelacionContacto };
 
 /** Máximo por cliente; el servidor responde `CLIENTE_CONTACTOS_LIMITE` al pasarlo. */
 export const MAX_CONTACTOS = 10;
@@ -343,6 +332,7 @@ export interface ClienteFicha {
   observaciones: string | null;
   contactoReferenciaNombre: string | null;
   contactoReferenciaTelefono: string | null;
+  telefonos: TelefonoCliente[];
   contactos: ContactoCliente[];
   estadoCliente: EstadoCliente;
   estadoCobranza: EstadoCobranza;
@@ -355,6 +345,8 @@ export interface ClienteFicha {
   actualizadoEn: string;
   eliminadoEn: string | null;
   exclusionCorte: { excluido: boolean; motivo: string | null; excluidoPorId: number | null; excluidoEn: string | null };
+  /** Si recibe avisos automáticos; el de mora sale igual. */
+  enviarRecordatorio: boolean;
   imagenes: ImagenCliente[];
   asesor: Nombrado | null;
   servicio: { id: number; nombre: string; precio: number; velocidad: string | null } | null;
@@ -505,7 +497,7 @@ export const ESTADO_COMUNICACION: Record<EstadoComunicacion, AppStatusStyle> = {
 /** Por qué no se envió un mensaje. */
 export const MOTIVO_COMUNICACION: Record<string, string> = {
   CLIENTE_ELIMINADO: 'El cliente está eliminado',
-  CLIENTE_SIN_RECORDATORIOS: 'El cliente no recibe recordatorios',
+  CLIENTE_SIN_RECORDATORIOS: 'El cliente tiene los avisos automáticos apagados',
   WHATSAPP_DESACTIVADO: 'WhatsApp desactivado',
   SIN_TELEFONO_VALIDO: 'Sin teléfono válido',
   PLANTILLA_NO_CONFIGURADA: 'Plantilla no configurada',

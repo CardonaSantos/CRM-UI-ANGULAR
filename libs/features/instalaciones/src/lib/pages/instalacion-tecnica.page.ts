@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucideCalendarClock, lucideCheck, lucideCircleX, lucideNavigation, lucidePhone, lucidePlay } from '@ng-icons/lucide';
+import { lucideCalendarClock, lucideCheck, lucideCircleX, lucideNavigation, lucidePlay } from '@ng-icons/lucide';
 import { AppBadge, AppButton, AppConfirm, AppDataReady, AppDataState, AppKeyValue, AppPage, AppSection, AppStack, AppToast, formatDateTime } from '@nova/app';
+import { TelefonosCliente } from '@nova/core/clientes';
 import { type NuevaEvidencia, OperacionEvidencias, ROL_TECNICO } from '@nova/core/operaciones';
 import { ESTADO_INSTALACION, TIPO_INSTALACION } from '../data-access/instalaciones.models';
 import { injectCancelar, injectIniciar, injectInstalacionTecnica, injectSubirEvidencia } from '../data-access/instalaciones.queries';
@@ -9,13 +10,13 @@ import type { InstalacionTecnica, Participante } from '../data-access/tecnico.mo
 import { InstalacionCompletar } from '../ui/instalacion-completar';
 import { InstalacionReprogramar } from '../ui/instalacion-reprogramar';
 import { TecnicoConexion } from '../ui/tecnico-conexion';
-import { datosClienteTecnico, datosCobro, datosTrabajoTecnico, enlaceLlamada, evidenciasDe } from '../ui/tecnico-datos';
+import { datosClienteTecnico, datosCobro, datosTrabajoTecnico, evidenciasDe } from '../ui/tecnico-datos';
 
 /** Una visita vista por el técnico: a quién ir, qué hacer y el siguiente paso, en una columna. */
 @Component({
   selector: 'nv-instalacion-tecnica-page',
-  imports: [AppPage, AppStack, AppSection, AppDataState, AppDataReady, AppBadge, AppButton, AppKeyValue, OperacionEvidencias, InstalacionReprogramar, InstalacionCompletar, TecnicoConexion],
-  providers: [provideIcons({ lucidePhone, lucideNavigation, lucidePlay, lucideCheck, lucideCalendarClock, lucideCircleX })],
+  imports: [AppPage, AppStack, AppSection, AppDataState, AppDataReady, AppBadge, AppButton, AppKeyValue, OperacionEvidencias, InstalacionReprogramar, InstalacionCompletar, TecnicoConexion, TelefonosCliente],
+  providers: [provideIcons({ lucideNavigation, lucidePlay, lucideCheck, lucideCalendarClock, lucideCircleX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page [title]="'Instalación #' + id()" backLink="/instalaciones/tecnico" [breadcrumbs]="migas()">
@@ -33,13 +34,8 @@ import { datosClienteTecnico, datosCobro, datosTrabajoTecnico, enlaceLlamada, ev
                     <h2 class="font-heading text-lg font-semibold wrap-break-word">{{ i.cliente.nombreCompleto }}</h2>
                     <p class="text-sm tabular-nums">{{ cuando(i) }}</p>
                   </div>
+                  <app-telefonos-cliente [telefonos]="i.cliente.telefonos" />
                   <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    @if (i.cliente.telefono) {
-                      <app-button variant="outline" size="lg" [block]="true" leftIcon="lucidePhone" (click)="llamar(i.cliente.telefono)">Llamar {{ i.cliente.telefono }}</app-button>
-                    }
-                    @if (i.cliente.telefonoReferencia) {
-                      <app-button variant="outline" size="lg" [block]="true" leftIcon="lucidePhone" (click)="llamar(i.cliente.telefonoReferencia)">Referencia {{ i.cliente.telefonoReferencia }}</app-button>
-                    }
                     @if (punto(i); as p) {
                       <app-button variant="outline" size="lg" [block]="true" leftIcon="lucideNavigation" (click)="ruta(p)">Cómo llegar</app-button>
                     }
@@ -127,10 +123,6 @@ export class InstalacionTecnicaPage {
 
   protected punto({ ubicacion }: InstalacionTecnica): string | null {
     return ubicacion.latitud === null || ubicacion.longitud === null ? null : `${ubicacion.latitud},${ubicacion.longitud}`;
-  }
-
-  protected llamar(telefono: string): void {
-    window.location.href = enlaceLlamada(telefono);
   }
 
   protected ruta(punto: string): void {

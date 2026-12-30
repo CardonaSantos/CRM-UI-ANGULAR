@@ -14,8 +14,8 @@ const plantilla = (text: string, category = 'MARKETING'): Plantilla => ({
   language: 'es',
   components: [{ type: 'BODY', text }],
 });
-const cliente = (id: number, telefono: string | null) =>
-  ({ id, telefono }) as Destinatario;
+const cliente = (id: number, ...telefonosMensajes: string[]) =>
+  ({ id, telefonosMensajes }) as Destinatario;
 
 describe('datos de una campaña', () => {
   it('descarta lo que el servidor no envía', () => {
@@ -29,7 +29,7 @@ describe('datos de una campaña', () => {
         cliente(1, '5555-0001, 5555 0002'),
         cliente(2, '+502 55550001'),
         cliente(3, 'sin número'),
-        cliente(4, null),
+        cliente(4),
       ]),
     ).toEqual({ clientes: 4, mensajes: 2, sinTelefono: 2 });
   });

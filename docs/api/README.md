@@ -1,6 +1,6 @@
 # Contrato HTTP de SERVER_CRM_NOVA (generado)
 
-> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `070f1e8 refactorizacion cliente #8 — número principal y teléfonos del cliente en contactos`. No editar a mano.
+> Generado con `node tools/scripts/gen-contrato-api.mjs` sobre `827cf18 refactorizacion cliente #11 — la ficha trae el interruptor de avisos del cliente`. No editar a mano.
 > Es la forma de los datos; las reglas, errores y `codigo` están en `docs/cambios-contrato-ui.md` del servidor.
 
 Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` Decimal de Prisma (verificar si llega como texto) · `unknown`/`{}` el controlador no declara el tipo (confirmar en el presenter).

@@ -64,7 +64,9 @@ export function ticketBody(v: TicketAltaValue): CrearTicket {
 /** A quién le llega el WhatsApp de «ticket creado»; `null` si a nadie. */
 export function avisoWhatsapp(v: TicketAltaValue): string | null {
   const telefono = !!v.telefonoTemporal.trim();
-  if (v.clienteId !== null) return telefono ? 'El cliente y el número extra recibirán un aviso por WhatsApp.' : 'El cliente recibirá un aviso por WhatsApp.';
+  if (v.clienteId !== null) {
+    return `Se avisará por WhatsApp a los números del cliente que reciben mensajes${telefono ? ' y al número extra' : ''}.`;
+  }
   return telefono ? 'El número extra recibirá un aviso por WhatsApp.' : null;
 }
 

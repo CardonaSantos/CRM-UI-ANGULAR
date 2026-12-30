@@ -83,8 +83,8 @@ const ESTADOS = (lista: readonly (keyof typeof ESTADO_CLIENTE)[]) =>
       </app-field>
       <app-checkbox
         [appSpan]="{ md: 2 }"
-        label="Enviar recordatorios de pago"
-        description="Por WhatsApp, antes de que venza la factura"
+        label="Enviar avisos automáticos"
+        description="Factura, recordatorios, día de pago, suspensión y reactivación. El aviso de mora se envía aunque esté apagado."
         [formField]="f().enviarRecordatorio"
       />
     </app-grid>
