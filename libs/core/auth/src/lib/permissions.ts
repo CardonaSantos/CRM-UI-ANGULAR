@@ -105,6 +105,8 @@ export const CRM_PERMISSION = {
   USUARIOS_EDITAR: 'usuarios.editar',
   /** Poner una contraseña nueva a otro usuario: solo el super administrador. */
   USUARIOS_CONTRASENA: 'usuarios.contrasena',
+  /** Cerrar las sesiones de otra cuenta. */
+  USUARIOS_SESIONES: 'usuarios.sesiones',
 
   // Desarrollo / diagnóstico
   PRUEBAS_VER: 'pruebas.ver',

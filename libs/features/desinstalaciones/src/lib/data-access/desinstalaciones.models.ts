@@ -1,18 +1,9 @@
 import type { AppStatusStyle } from '@nova/app';
 import type { TelefonoCliente } from '@nova/core/clientes';
-import type { Accion, ClienteOperacion, EstadoOperacion, Evidencia, PlanOperacion, TecnicoAsignado, TipoOperacion, UsuarioOperacion } from '@nova/core/operaciones';
+import { ESTADOS_DESINSTALACION, ESTADO_DESINSTALACION, type EstadoDesinstalacion, type Accion, type ClienteOperacion, type EstadoOperacion, type Evidencia, type PlanOperacion, type TecnicoAsignado, type TipoOperacion, type UsuarioOperacion } from '@nova/core/operaciones';
 import type { ListQuery, Paginated } from '@nova/shared/models';
 
-export const ESTADOS_DESINSTALACION = ['PROGRAMADA', 'EN_PROCESO', 'COMPLETADA', 'CANCELADA', 'FALLIDA'] as const;
-export type EstadoDesinstalacion = (typeof ESTADOS_DESINSTALACION)[number];
-
-export const ESTADO_DESINSTALACION: Record<EstadoDesinstalacion, AppStatusStyle> = {
-  PROGRAMADA: { label: 'Programada', tone: 'warning' },
-  EN_PROCESO: { label: 'En proceso', tone: 'info' },
-  COMPLETADA: { label: 'Completada', tone: 'success' },
-  CANCELADA: { label: 'Cancelada', tone: 'neutral' },
-  FALLIDA: { label: 'Fallida', tone: 'danger' },
-};
+export { ESTADOS_DESINSTALACION, ESTADO_DESINSTALACION, type EstadoDesinstalacion };
 
 export const TIPOS_DESINSTALACION = ['COMPLETA', 'PARCIAL', 'RETIRO_EQUIPO', 'CAMBIO_DOMICILIO', 'CANCELACION_SERVICIO', 'OTRO'] as const;
 export type TipoDesinstalacion = (typeof TIPOS_DESINSTALACION)[number];

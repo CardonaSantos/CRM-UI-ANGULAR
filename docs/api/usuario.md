@@ -49,7 +49,7 @@ Código: `src/modules/usuario/presentation/http/usuario.controller.ts`
 
 ### GET /usuarios
 
-- Acceso: Roles: ROLES_ADMINISTRACION
+- Acceso: Roles: ROLES_SUPERVISION
 - Query `ListarUsuariosQueryDto`:
     - `roles?`: `('SUPER_ADMIN' | 'ADMIN' | 'COORDINADOR_OPERACIONES' | 'OFICINA' | 'TIENDA' | 'TECNICO' | 'COBRADOR')[]` — ComoArreglo, IsEnum(RolUsuario)
     - `estados?`: `('ACTIVO' | 'INACTIVO' | 'ELIMINADO')[]` — ComoArreglo, IsEnum(EstadoUsuario)
@@ -69,9 +69,30 @@ Código: `src/modules/usuario/presentation/http/usuario.controller.ts`
 
 ### GET /usuarios/:usuarioId
 
-- Acceso: Roles: ROLES_ADMINISTRACION
+- Acceso: Roles: ROLES_SUPERVISION
 - Ruta `usuarioId`: `number`
 - Responde: `{ portadaUrl: null | string; sesionesActivas: number; avatarUrl: null | string; id: number; nombre: string; correo: string; telefono: null | string; rol: 'SUPER_ADMIN' | 'ADMIN' | 'COORDINADOR_OPERACIONES' | 'OFICINA' | 'TIENDA' | 'TECNICO' | 'COBRADOR'; estado: 'ACTIVO' | 'INACTIVO' | 'ELIMINADO'; creadoEn: string; actualizadoEn: string; eliminadoEn: null | string }`
+
+### GET /usuarios/:usuarioId/sesiones
+
+- Acceso: Roles: ROLES_SUPERVISION
+- Ruta `usuarioId`: `number`
+- Responde: `({ id: string; plataforma: 'WEB' | 'ANDROID'; ip: null | string; userAgent: null | string; creadaEn: string; ultimaActividadEn: string; expiraInactividadEn: string; actual: boolean })[]`
+
+### POST /usuarios/:usuarioId/sesiones/cerrar
+
+- Acceso: Roles: ROLES_ADMINISTRACION
+- Código: HttpStatus.OK
+- Ruta `usuarioId`: `number`
+- Responde: `{ revocadas: number }`
+
+### DELETE /usuarios/:usuarioId/sesiones/:sesionId
+
+- Acceso: Roles: ROLES_ADMINISTRACION
+- Código: HttpStatus.NO_CONTENT
+- Ruta `usuarioId`: `number`
+- Ruta `sesionId`: `string`
+- Responde: `void`
 
 ### POST /usuarios
 

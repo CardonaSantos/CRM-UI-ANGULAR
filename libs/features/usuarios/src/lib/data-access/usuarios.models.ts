@@ -128,6 +128,12 @@ export interface MiPerfilCambios {
 
 export type ImagenPerfil = 'avatar' | 'portada';
 
+/** Lo común a las sesiones propias y a las de otra cuenta. */
+export type SesionDeUsuario = Pick<
+  SesionAbierta,
+  'id' | 'actual' | 'plataforma' | 'ip' | 'userAgent' | 'creadaEn' | 'ultimaActividadEn' | 'expiraInactividadEn'
+>;
+
 /** Fila de `GET /auth/sesiones`. */
 export interface SesionAbierta {
   id: string;

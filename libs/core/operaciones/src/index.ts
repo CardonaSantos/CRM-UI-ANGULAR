@@ -1,3 +1,4 @@
+export * from './lib/estado-operacion.labels';
 export * from './lib/operacion.models';
 export * from './lib/operacion-equipo.models';
 export * from './lib/operacion-equipo-campos';

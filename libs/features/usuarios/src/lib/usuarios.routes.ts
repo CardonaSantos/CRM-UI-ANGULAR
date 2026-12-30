@@ -1,12 +1,15 @@
-import type { Route } from '@angular/router';
+import type { CanMatchFn, Route } from '@angular/router';
 import { unsavedChangesGuard } from '@nova/app';
 import { CRM_PERMISSION, permissionGuard } from '@nova/core/auth';
 import { PerfilPage } from './pages/perfil.page';
 import { UsuarioCreatePage } from './pages/usuario-create.page';
+import { UsuarioDetailPage } from './pages/usuario-detail.page';
 import { UsuarioEditPage } from './pages/usuario-edit.page';
 import { UsuarioListPage } from './pages/usuario-list.page';
 
-/** `/usuarios`: administración de cuentas. La lista y la ficha son de administración; crear, solo del super administrador. */
+const esId: CanMatchFn = (_, segmentos) => /^\d+$/.test(segmentos[0]?.path ?? '');
+
+/** `/usuarios`: cuentas del equipo. La lista y la ficha son de supervisión; crear y editar, del super administrador. */
 export const USUARIOS_ROUTES: Route[] = [
   { path: '', component: UsuarioListPage },
   {
@@ -17,6 +20,7 @@ export const USUARIOS_ROUTES: Route[] = [
     canDeactivate: [unsavedChangesGuard],
   },
   { path: ':id/editar', component: UsuarioEditPage, canDeactivate: [unsavedChangesGuard] },
+  { path: ':id', canMatch: [esId], component: UsuarioDetailPage },
 ];
 
 /** `/perfil`: la cuenta de quien tiene la sesión. Pestañas en `?tab=`. */

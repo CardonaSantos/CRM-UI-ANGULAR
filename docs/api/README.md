@@ -10,6 +10,7 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - `ROLES_OFICINA` = `[ RolUsuario.SUPER_ADMIN, RolUsuario.ADMIN, RolUsuario.COORDINADOR_OPERACIONES, RolUsuario.OFICINA, ]`
 - `ROLES_PPPOE` = `[ RolUsuario.SUPER_ADMIN, RolUsuario.ADMIN, RolUsuario.COORDINADOR_OPERACIONES, ]`
 - `ROLES_ADMINISTRACION` = `[ RolUsuario.SUPER_ADMIN, RolUsuario.ADMIN, ]`
+- `ROLES_SUPERVISION` = `[ ...ROLES_ADMINISTRACION, RolUsuario.COORDINADOR_OPERACIONES, ]`
 - `ROLES_COBRANZA` = `[ ...ROLES_ADMINISTRACION, RolUsuario.COORDINADOR_OPERACIONES, ]`
 - `ROLES_CREDITO` = `[ ...ROLES_OFICINA, RolUsuario.COBRADOR, ]`
 - `ROLES_SUPER_ADMIN` = `[RolUsuario.SUPER_ADMIN]`
@@ -48,5 +49,6 @@ Convenciones: `campo?` opcional · `ISO` fecha en texto ISO 8601 · `decimal` De
 - [ticket-soporte-historial](ticket-soporte-historial.md) — 3 rutas
 - [ticket-soporte-metrica](ticket-soporte-metrica.md) — 8 rutas
 - [ubicacion](ubicacion.md) — 8 rutas
-- [usuario](usuario.md) — 15 rutas
+- [usuario](usuario.md) — 18 rutas
+- [usuario-historial](usuario-historial.md) — 4 rutas
 - [zona-facturacion](zona-facturacion.md) — 7 rutas

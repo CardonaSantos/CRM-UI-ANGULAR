@@ -39,6 +39,7 @@ cada cambio, mostrando el diff antes.
 | **Módulo 4, Servicios** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 5, Zonas de facturación** | ✅ 1-dic, revisado por el dueño. Falta probarlo contra el servidor real |
 | **Módulo 6, Usuarios y perfil** | ✅ 1-dic, revisado por el dueño (con `app-image-crop-dialog`: toda imagen se encuadra antes de subir). Falta probarlo contra el servidor real |
+| **Módulo 6, ampliación: ficha del usuario** | 🔨 30-dic: ficha `/usuarios/:id` con historial, Excel y cierre de sesiones (servidor `usuario #3`, `usuario-historial #1` y `ticket-soporte #9`; app del técnico en `app-tecnico.md` del servidor). Sin probar en el navegador |
 | **Módulo 7, Empresa** | ✅ 1-dic, revisado por el dueño (commit `e91a0ec`). Falta probarlo contra el servidor real |
 | **Módulo 8, Clientes** | ✅ 2-dic construido (8a lista, 8b alta/edición, 8c ficha), subido a las ramas y **aprobado por el dueño** (2-dic). Detalle en §2.1 |
 | **Estética «Relieve» del kit** | ✅ 2-dic, aprobada por el dueño en las páginas y comiteada (patrones §7). Detalle en §2.0 |

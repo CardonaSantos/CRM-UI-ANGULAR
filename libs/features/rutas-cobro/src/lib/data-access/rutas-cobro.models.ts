@@ -1,19 +1,10 @@
+import { ESTADOS_RUTA, ESTADO_RUTA, type EstadoRuta } from '@nova/core/facturacion';
 import type { TelefonoCliente } from '@nova/core/clientes';
-import type { AppStatusStyle } from '@nova/app';
 import type { EstadoCliente, EstadoCobranza } from '@nova/core/catalogs';
 import type { EstadoFactura, PagoBase } from '@nova/core/facturacion';
 import type { ListQuery, Paginated, Referencia } from '@nova/shared/models';
 
-export const ESTADOS_RUTA = ['ACTIVO', 'ASIGNADA', 'EN_CURSO', 'CERRADO', 'CANCELADO'] as const;
-export type EstadoRuta = (typeof ESTADOS_RUTA)[number];
-
-export const ESTADO_RUTA: Record<EstadoRuta, AppStatusStyle> = {
-  ACTIVO: { label: 'Activa', tone: 'success' },
-  ASIGNADA: { label: 'Asignada', tone: 'info' },
-  EN_CURSO: { label: 'En curso', tone: 'info' },
-  CERRADO: { label: 'Cerrada', tone: 'neutral' },
-  CANCELADO: { label: 'Cancelada', tone: 'neutral' },
-};
+export { ESTADOS_RUTA, ESTADO_RUTA, type EstadoRuta };
 
 /** Los estados en que se cobra, como los define el servidor. */
 export const ESTADOS_ABIERTA: readonly EstadoRuta[] = ['ACTIVO', 'ASIGNADA', 'EN_CURSO'];

@@ -108,13 +108,18 @@ export class UsuarioListPage {
   protected readonly filtrando = computed(() => this.list.activeFilters() > 0 || !!this.list.search());
 
   protected readonly rowId = (u: Usuario) => String(u.id);
-  protected readonly columns = usuarioColumns((usuario) => this.acciones.menu(usuario, () => this.abrir(usuario)));
+  protected readonly columns = usuarioColumns((usuario) => this.acciones.menu(usuario, () => this.editar(usuario)));
 
   protected nuevo(): void {
     void this.router.navigate([BASE, 'nuevo']);
   }
 
+  /** El clic en la fila abre la ficha con su historial. */
   protected abrir(usuario: Usuario): void {
+    void this.router.navigate([BASE, usuario.id]);
+  }
+
+  private editar(usuario: Usuario): void {
     void this.router.navigate([BASE, usuario.id, 'editar']);
   }
 }

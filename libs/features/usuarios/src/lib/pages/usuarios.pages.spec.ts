@@ -13,6 +13,7 @@ import type { MiPerfil, UsuarioDetalle } from '../data-access/usuarios.models';
 import { perfilCambios, perfilForm, perfilValue } from '../ui/perfil-form';
 import { nombreDispositivo } from '../ui/sesion-dispositivo';
 import { injectUsuarioAcciones } from '../ui/usuario-acciones';
+import { diasDelPeriodo } from '../ui/historial-resumen';
 import { usuarioBody, usuarioCambios, usuarioForm, usuarioValue } from '../ui/usuario-form';
 import { PERFIL_ROUTES, USUARIOS_ROUTES } from '../usuarios.routes';
 
@@ -88,6 +89,14 @@ describe('Usuarios y perfil', () => {
     });
     http = TestBed.inject(HttpTestingController);
   });
+
+  /** Deja correr consultas y pintado sin esperar respuestas pendientes (`whenStable` se quedaría esperándolas). */
+  async function pintar(harness: RouterTestingHarness) {
+    for (let i = 0; i < 3; i++) {
+      await new Promise((resolve) => setTimeout(resolve));
+      harness.detectChanges();
+    }
+  }
 
   async function abrir(url: string) {
     const harness = await RouterTestingHarness.create();
@@ -245,8 +254,63 @@ describe('Usuarios y perfil', () => {
       expect(Object.values(RolUsuario).filter((rol) => tiene(rol, permiso))).toEqual([RolUsuario.SUPER_ADMIN]);
     }
     const ven = Object.values(RolUsuario).filter((rol) => tiene(rol, CRM_PERMISSION.USUARIOS_VER));
-    expect(ven.sort()).toEqual([RolUsuario.ADMIN, RolUsuario.SUPER_ADMIN].sort());
+    const supervision = [RolUsuario.ADMIN, RolUsuario.COORDINADOR_OPERACIONES, RolUsuario.SUPER_ADMIN].sort();
+    expect(ven.sort()).toEqual(supervision);
+    const cierran = Object.values(RolUsuario).filter((rol) => tiene(rol, CRM_PERMISSION.USUARIOS_SESIONES));
+    expect(cierran.sort()).toEqual([RolUsuario.ADMIN, RolUsuario.SUPER_ADMIN].sort());
   });
+
+  it('la ficha pide las cifras del mes en curso', async () => {
+    entrar(RolUsuario.COORDINADOR_OPERACIONES);
+    const harness = await abrir('/usuarios/5');
+    http.expectOne('/api/usuarios/5').flush(USUARIO);
+    await pintar(harness);
+    const { desde, hasta } = diasDelPeriodo('mes', new Date());
+    http.expectOne(`/api/usuarios/5/historial/resumen?desde=${desde}&hasta=${hasta}`);
+    expect((harness.routeNativeElement as HTMLElement).textContent).toContain('ana@nova.gt');
+  });
+
+  it('cada historial manda solo los filtros que admite', async () => {
+    entrar(RolUsuario.ADMIN);
+    const harness = await abrir('/usuarios/5?tab=tickets&resueltos=true&participacion=ASESOR');
+    http.expectOne('/api/usuarios/5').flush(USUARIO);
+    await pintar(harness);
+    http.expectOne('/api/usuarios/5/historial/tickets?sortDir=desc&resueltos=true&page=1&limit=10');
+
+    await harness.navigateByUrl('/usuarios/5?tab=cobros&resueltos=true&desde=2026-12-01&hasta=2026-12-31');
+    await pintar(harness);
+    http.expectOne('/api/usuarios/5/historial/pagos?desde=2026-12-01&hasta=2026-12-31&sortDir=desc&page=1&limit=10');
+  });
+
+  for (const [rol, deQuien, cierra] of [
+    [RolUsuario.ADMIN, RolUsuario.OFICINA, true],
+    [RolUsuario.COORDINADOR_OPERACIONES, RolUsuario.OFICINA, false],
+    [RolUsuario.ADMIN, RolUsuario.SUPER_ADMIN, false],
+    [RolUsuario.SUPER_ADMIN, RolUsuario.SUPER_ADMIN, true],
+  ] as const) {
+    it(`las sesiones de un ${deQuien}: ${rol} ${cierra ? 'puede cerrarlas' : 'solo las ve'}`, async () => {
+      entrar(rol);
+      const harness = await abrir('/usuarios/5?tab=sesiones');
+      http.expectOne('/api/usuarios/5').flush({ ...USUARIO, rol: deQuien });
+      await pintar(harness);
+      http.expectOne('/api/usuarios/5/sesiones').flush(
+        ['a', 'b'].map((id) => ({
+          id,
+          actual: false,
+          plataforma: 'WEB',
+          ip: null,
+          userAgent: null,
+          creadaEn: FECHA,
+          ultimaActividadEn: FECHA,
+          expiraInactividadEn: FECHA,
+        })),
+      );
+      await pintar(harness);
+      const texto = (harness.routeNativeElement as HTMLElement).textContent ?? '';
+      expect(texto).toContain('Sesiones abiertas');
+      expect(texto.includes('Cerrar todas las sesiones (2)')).toBe(cierra);
+    });
+  }
 
   it('una sesión se nombra por el navegador y el sistema, o como app', () => {
     const web = (userAgent: string | null) => nombreDispositivo({ plataforma: 'WEB', userAgent });

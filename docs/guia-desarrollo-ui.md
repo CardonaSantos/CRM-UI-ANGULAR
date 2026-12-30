@@ -134,7 +134,7 @@ Los permisos son copia del React. Antes de cada módulo se alinean con los `Acce
 
 | Hallazgo | Servidor | UI hoy |
 |---|---|---|
-| Lista y detalle de usuarios | `SUPER_ADMIN`, `ADMIN` | `usuarios.ver` también para `ADMIN` (1-dic, módulo 6; el coordinador no) |
+| Lista, ficha e historial de usuarios | `SUPER_ADMIN`, `ADMIN`, `COORDINADOR_OPERACIONES` | `usuarios.ver` para los tres (30-dic); cerrar sesiones ajenas, `usuarios.sesiones` (super administrador y administrador) |
 | Acciones PPPoE | oficina (incluye `ADMIN`) | `ADMIN` sin permisos PPPoE; `OFICINA` sin suspender ni reactivar |
 | Corte por zona, aprobar lote, tareas | `SUPER_ADMIN`, `ADMIN` | corte por zona: `facturacion-zona.corte` (1-dic, sin el coordinador). Faltan lotes y tareas |
 | Cobranza (casos y lotes), historial y comunicaciones del cliente | todos menos técnico | no existen permiso ni menú |
@@ -165,6 +165,7 @@ Sectores, etiquetas, soluciones y tipos de servicio se crean y editan en diálog
 | `/soporte/categorias` | `/ticket-etiqueta`, `/ticket-solucion` | selector en la barra; en soluciones el campo es `nombre`; eliminar solo oculta y crear el mismo nombre recupera |
 | `/empresa` | `GET/PATCH /empresa`, `/empresa/resumen` | sin id ni crear; guardar solo `SUPER_ADMIN`; logos son URL |
 | `/usuarios` | `/usuarios` (+ `activar`, `desactivar`, `restaurar`, `contrasena`) | no actuar sobre sí mismo; restaurar puede pedir otro correo |
+| `/usuarios/:id` | `/usuarios/:id`, `…/historial/resumen`, `…/historial/:tipo` (+ `/excel`), `…/sesiones` | pestañas en `?tab=`; el resumen abre en el mes; cerrar sesiones no desactiva la cuenta |
 | `/perfil` | `/usuarios/yo` (+ `contrasena`, `avatar`, `portada`), `/auth/sesiones` | JSON; imágenes aparte (`imagen`, 5 MB); apariencia y sesiones como pestañas |
 
 Combos de técnico, cobrador y asesor: `GET /usuarios/opciones?roles=…`.

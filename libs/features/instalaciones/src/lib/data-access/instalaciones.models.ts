@@ -1,19 +1,8 @@
-import type { AppStatusStyle } from '@nova/app';
 import type { TelefonoCliente } from '@nova/core/clientes';
-import type { Accion, ClienteOperacion, Evidencia, PlanOperacion, TecnicoAsignado, UsuarioOperacion } from '@nova/core/operaciones';
+import { ESTADOS_INSTALACION, ESTADO_INSTALACION, type EstadoInstalacion, type Accion, type ClienteOperacion, type Evidencia, type PlanOperacion, type TecnicoAsignado, type UsuarioOperacion } from '@nova/core/operaciones';
 import type { ListQuery, Paginated } from '@nova/shared/models';
 
-export const ESTADOS_INSTALACION = ['PROGRAMADA', 'REPROGRAMADA', 'EN_PROCESO', 'COMPLETADA', 'CANCELADA', 'FALLIDA'] as const;
-export type EstadoInstalacion = (typeof ESTADOS_INSTALACION)[number];
-
-export const ESTADO_INSTALACION: Record<EstadoInstalacion, AppStatusStyle> = {
-  PROGRAMADA: { label: 'Programada', tone: 'warning' },
-  REPROGRAMADA: { label: 'Reprogramada', tone: 'warning' },
-  EN_PROCESO: { label: 'En proceso', tone: 'info' },
-  COMPLETADA: { label: 'Completada', tone: 'success' },
-  CANCELADA: { label: 'Cancelada', tone: 'neutral' },
-  FALLIDA: { label: 'Fallida', tone: 'danger' },
-};
+export { ESTADOS_INSTALACION, ESTADO_INSTALACION, type EstadoInstalacion };
 
 export const TIPOS_INSTALACION = ['NUEVA', 'REINSTALACION', 'TRASLADO', 'CAMBIO_EQUIPO', 'MIGRACION_PLAN', 'MIGRACION_TECNOLOGIA', 'OTRO'] as const;
 export type TipoInstalacion = (typeof TIPOS_INSTALACION)[number];

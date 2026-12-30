@@ -24,7 +24,7 @@ import { ticketColumns } from '../ui/ticket.columns';
 
 /**
  * Tickets por bandeja. `/tickets/tecnico` es la misma lista, pensada para el teléfono:
- * el servidor ya le entrega al técnico solo lo que tiene asignado.
+ * el servidor ya le entrega al técnico solo lo que tiene asignado y lo que él creó.
  */
 @Component({
   selector: 'nv-ticket-list-page',

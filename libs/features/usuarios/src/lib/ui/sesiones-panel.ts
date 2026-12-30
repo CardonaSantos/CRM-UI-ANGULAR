@@ -1,22 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import {
-  AppBadge,
-  AppButton,
-  AppConfirm,
-  AppDataReady,
-  AppDataState,
-  AppSection,
-  AppToast,
-  formatDateTime,
-} from '@nova/app';
+import { AppButton, AppConfirm, AppDataReady, AppDataState, AppSection, AppToast } from '@nova/app';
 import type { SesionAbierta } from '../data-access/usuarios.models';
 import { injectCerrarOtrasSesiones, injectCerrarSesion, injectSesiones } from '../data-access/usuarios.queries';
 import { nombreDispositivo } from './sesion-dispositivo';
+import { SesionFila } from './sesion-fila';
 
 /** Dónde está abierta la cuenta, y cerrar una o todas las demás. */
 @Component({
   selector: 'nv-sesiones-panel',
-  imports: [AppSection, AppDataState, AppDataReady, AppBadge, AppButton],
+  imports: [AppSection, AppDataState, AppDataReady, AppButton, SesionFila],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-section
@@ -25,29 +17,15 @@ import { nombreDispositivo } from './sesion-dispositivo';
     >
       <app-data-state [query]="sesiones" loadingShape="block" [loadingLines]="3" [empty]="sesiones.data()?.length === 0" emptyTitle="No hay sesiones abiertas">
         <ng-template appDataReady>
-          <ul class="flex flex-col gap-3" aria-label="Sesiones abiertas">
+          <div class="flex flex-col gap-3" role="list" aria-label="Sesiones abiertas">
             @for (sesion of ordenadas(); track sesion.id) {
-              <li class="flex flex-wrap items-center gap-3 rounded-lg border p-3">
-                <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span class="flex flex-wrap items-center gap-2 font-medium">
-                    {{ dispositivo(sesion) }}
-                    @if (sesion.actual) {
-                      <app-badge tone="success">Esta sesión</app-badge>
-                    }
-                  </span>
-                  <span class="text-muted-foreground text-xs">
-                    IP {{ sesion.ip || '—' }} · Iniciada {{ fecha(sesion.creadaEn) }}
-                  </span>
-                  <span class="text-muted-foreground text-xs">
-                    Última actividad {{ fecha(sesion.ultimaActividadEn) }} · Se cierra sola sin uso el {{ fecha(sesion.expiraInactividadEn) }}
-                  </span>
-                </div>
+              <nv-sesion-fila [sesion]="sesion">
                 @if (!sesion.actual) {
                   <app-button variant="outline" [loading]="cerrandoId() === sesion.id" (click)="cerrar(sesion)">Cerrar sesión</app-button>
                 }
-              </li>
+              </nv-sesion-fila>
             }
-          </ul>
+          </div>
           @if (otras() > 0) {
             <app-button variant="danger" [loading]="cerrarOtras.isPending()" (click)="cerrarTodas()">
               Cerrar las demás sesiones ({{ otras() }})
@@ -65,8 +43,6 @@ export class SesionesPanel {
   private readonly cerrarUna = injectCerrarSesion();
   protected readonly cerrarOtras = injectCerrarOtrasSesiones();
 
-  protected readonly dispositivo = nombreDispositivo;
-  protected readonly fecha = formatDateTime;
   protected readonly cerrandoId = signal<string | null>(null);
 
   /** Esta primero. */

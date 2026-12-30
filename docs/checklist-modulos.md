@@ -230,11 +230,12 @@ Del servidor
 Ya hechas en la sesión: `POST /auth/login-user`, `POST /auth/refresh`, `POST /auth/logout`. Sin uso previsto: `GET /auth/profile`, `POST /auth/reautenticar`.
 Sin usar todavía: `GET /usuarios/opciones` (combos de técnico, cobrador y asesor; irá en `core/catalogs` con el primer módulo que lo pida).
 
-Una librería, dos rutas del shell: `USUARIOS_ROUTES` (`/usuarios`, `/nuevo`, `/:id/editar`) y `PERFIL_ROUTES` (`/perfil?tab=datos|apariencia|sesiones`).
+Una librería, dos rutas del shell: `USUARIOS_ROUTES` (`/usuarios`, `/nuevo`, `/:id`, `/:id/editar`) y `PERFIL_ROUTES` (`/perfil?tab=datos|apariencia|sesiones`).
 
 Decisiones
-- Clic en la fila: la edición (no hay detalle aparte). La ficha de edición muestra estado, rol, sesiones abiertas y las acciones como botones.
-- Permisos: `usuarios.ver` (super administrador y **administrador**, como el servidor; el coordinador no lo hereda), `usuarios.crear`, `usuarios.editar` (editar, activar, desactivar, eliminar, restaurar) y `usuarios.contrasena` (nuevos), estos tres solo super administrador. El administrador ve la lista y la ficha con el formulario bloqueado.
+- Clic en la fila: la ficha `/usuarios/:id` (30-dic); la edición se abre desde ahí o desde el menú y muestra estado, rol, sesiones abiertas y las acciones como botones.
+- Ficha (30-dic): resumen con cifras del periodo (abre en el mes), tickets, cobros (pagos y facturas generadas a mano), rutas, instalaciones y desinstalaciones, y sesiones. Todas las pestañas se ven sea cual sea el rol de la persona. Cada lista filtra por fechas y exporta a Excel desde el servidor.
+- Permisos: `usuarios.ver` (super administrador, administrador y coordinador, como el servidor), `usuarios.sesiones` (cerrar sesiones de otro: super administrador y administrador), `usuarios.crear`, `usuarios.editar` (editar, activar, desactivar, eliminar, restaurar) y `usuarios.contrasena` (nuevos), estos tres solo super administrador. El administrador y el coordinador ven la lista y la ficha, con la edición bloqueada.
 - Cambiar la contraseña de otro: diálogo (contraseña de quien actúa + nueva + repetirla), con `passwordConfirmation()`. Una contraseña mala (401) lo deja abierto. La propia se cambia en el perfil.
 - Eliminar, desactivar y restaurar piden confirmación; restaurar con `USUARIO_CORREO_EN_USO` abre un diálogo para elegir otro correo.
 - No se ofrece lo que el servidor rechaza: la propia cuenta no se desactiva, elimina ni cambia de rol, y no se le cambia la contraseña desde la lista (`USUARIO_ACCION_SOBRE_SI_MISMO`). `USUARIO_ULTIMO_SUPER_ADMIN` solo llega por toast.
@@ -243,7 +244,8 @@ Decisiones
 - Sesiones: el navegador se lee del `userAgent`; la sesión actual no se cierra desde aquí (para eso está "Cerrar sesión").
 
 Del servidor
-- El servidor no deja ver ni cerrar las sesiones de otro usuario: solo el contador `sesionesActivas` en su ficha.
+- Sesiones de otro usuario (`usuario #3`): se ven y se cierran desde su ficha (las de un super administrador, solo otro super administrador); el afectado sale al momento por el socket (`SESION_REVOCADA`).
+- Historial (`usuario-historial #1`): `/usuarios/:id/historial/…`. Las rutas de cobro muestran quién las tiene hoy.
 - Cambiar la contraseña cierra todas las sesiones del afectado; la propia cierra las demás y conserva la actual.
 - La foto del encabezado sigue saliendo del token (`avatar`, que el servidor no manda): el perfil sí muestra la de `/usuarios/yo`. Pendiente: avatar en la barra superior.
 - El validador de correo de los formularios rechaza letras con acento (también lo haría el servidor).
@@ -289,7 +291,7 @@ Del servidor
 | **9b** ✅ aprobada 3-dic | `/tickets/:id?tab=actividad|cliente`: resumen, reloj de `tiempoTrabajado`, botones según `acciones`; resolver en drawer, cancelar con motivo; actividad y comentarios (≤5 imágenes, ≤8 MB, JPG/PNG/WebP), editar y borrar según el servidor; pestaña Cliente; `/tickets/:id/editar` |
 | **9c** boleta y conformidad | `/tickets/:id/boleta`; solicitud de conformidad y firma del técnico (la firma del cliente no existe en el servidor) |
 
-**Reglas del servidor (`ticket-soporte #6`):** todos los roles menos el técnico editan, asignan, devuelven, resuelven, cancelan, reabren y borran comentarios ajenos; el técnico solo inicia y envía a revisión los suyos; conformidad abierta a cualquier sesión; el detalle trae `acciones`, `puedeEditar`, `puedeAsignar` y `tiempoTrabajado`; la lista ignora `bandeja` al buscar; `get-customers-to-ticket` devuelve **todos** los clientes, sin búsqueda.
+**Reglas del servidor (`ticket-soporte #6`):** todos los roles menos el técnico editan, asignan, devuelven, resuelven, cancelan, reabren y borran comentarios ajenos; el técnico ve y comenta los asignados y los que él creó (`ticket-soporte #9`, 30-dic) y solo inicia y envía a revisión los suyos; conformidad abierta a cualquier sesión; el detalle trae `acciones`, `puedeEditar`, `puedeAsignar` y `tiempoTrabajado`; la lista ignora `bandeja` al buscar; `get-customers-to-ticket` devuelve **todos** los clientes, sin búsqueda.
 
 **Decidido (2-dic)**
 - Confirmar antes de guardar en todo, menos al enviar un comentario nuevo.
