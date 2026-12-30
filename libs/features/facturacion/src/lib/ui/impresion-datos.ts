@@ -24,3 +24,5 @@ export function contactoEmpresa({ empresa: e }: FacturaImpresion): string[] {
     (linea): linea is string => !!linea,
   );
 }
+
+export const nombreArchivo = (f: Pick<FacturaImpresion, 'id'>): string => `comprobante-${f.id}.pdf`;

@@ -1,19 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, input, numberAttribute } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucidePrinter } from '@ng-icons/lucide';
-import { AppDataReady, AppDataState, AppPage, type AppPageAction, AppPageTabs, AppSegmented, injectUrlTab } from '@nova/app';
+import { lucideDownload, lucidePrinter } from '@ng-icons/lucide';
+import { AppDataReady, AppDataState, AppPage, type AppPageAction, AppPageTabs, AppSegmented, AppToast, injectUrlTab } from '@nova/app';
 import { injectFacturaImpresion } from '../data-access/facturacion.queries';
+import { guardarComprobante } from '../ui/comprobante-pdf';
 import { FacturaHoja } from '../ui/factura-hoja';
 import { FacturaTicket } from '../ui/factura-ticket';
 
 const FORMATOS = ['carta', 'media-carta', 'ticket', 'ticket-56'] as const;
 type Formato = (typeof FORMATOS)[number];
 
-/** La factura en papel: se imprime o se guarda como PDF desde el propio navegador. */
+/** La factura en papel: se imprime o se guarda como PDF (carta). */
 @Component({
   selector: 'nv-factura-print-page',
   imports: [AppPage, AppPageTabs, AppSegmented, AppDataState, AppDataReady, FacturaHoja, FacturaTicket],
-  providers: [provideIcons({ lucidePrinter })],
+  providers: [provideIcons({ lucideDownload, lucidePrinter })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page [title]="titulo()" [backLink]="'/facturas/' + id()" [breadcrumbs]="migas()" [actions]="acciones()">
@@ -56,7 +57,15 @@ export class FacturaPrintPage {
   ]);
   protected readonly acciones = computed<readonly AppPageAction[]>(() => [
     { label: 'Imprimir', icon: 'lucidePrinter', primary: true, disabled: !this.factura.data(), run: () => window.print() },
+    { label: 'Guardar PDF', icon: 'lucideDownload', disabled: !this.factura.data(), run: () => this.guardar() },
   ]);
+
+  private readonly toast = inject(AppToast);
+
+  private guardar(): void {
+    const datos = this.factura.data();
+    if (datos) guardarComprobante(datos).catch(() => this.toast.error('No se pudo generar el PDF'));
+  }
 
   protected cambiar(formato: Formato): void {
     this.formato.set(formato);
