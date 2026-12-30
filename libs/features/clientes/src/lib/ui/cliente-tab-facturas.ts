@@ -4,7 +4,7 @@ import { AppDataTable, AppStack } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import type { ClienteFicha } from '../data-access/clientes.models';
 import { CifrasStrip, type Cifra } from './cifras-strip';
-import { type FilaFactura, facturaColumns, filaFactura } from './factura.columns';
+import { type FilaFactura, facturaColumns, filaFactura, ordenDeCobro } from './factura.columns';
 
 /**
  * Pestaña «Facturas»: una tarjeta chica con el resumen y la tabla del historial de facturación
@@ -42,10 +42,7 @@ export class ClienteTabFacturas {
   protected readonly columns = facturaColumns();
   protected readonly rowId = (f: FilaFactura) => String(f.id);
 
-  /** De la más reciente a la más antigua. */
-  protected readonly filas = computed<FilaFactura[]>(() =>
-    [...this.cliente().facturaInternet].sort((a, b) => b.fechaEmision.localeCompare(a.fechaEmision)).map(filaFactura),
-  );
+  protected readonly filas = computed(() => ordenDeCobro(this.cliente().facturaInternet.map(filaFactura)));
 
   protected abrir(fila: FilaFactura): void {
     if (this.abre) void this.router.navigate(['/facturas', fila.id]);

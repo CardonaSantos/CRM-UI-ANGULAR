@@ -6,7 +6,7 @@ import type { FacturaCliente } from '../data-access/clientes.models';
 export interface FilaFactura {
   id: number;
   factura: FacturaCliente;
-  /** `YYYY-MM` para ordenar y mostrar como «11/2026». */
+  /** Para mostrar, como «11/2026»; se ordena por el periodo del servidor (`YYYYMM`). */
   periodo: string;
   pagado: number;
   /** Lo que aún se debe de esa factura; `null` si está anulada. */
@@ -32,13 +32,27 @@ export function filaFactura(factura: FacturaCliente): FilaFactura {
   };
 }
 
+const porCobrar = ({ factura }: FilaFactura) => factura.estado !== 'PAGADA' && factura.estado !== 'ANULADA';
+const mesDe = ({ factura }: FilaFactura) => `${factura.periodo ?? ''} ${factura.fechaEmision}`;
+
+/**
+ * Primero lo que se debe, de lo más antiguo a lo más nuevo (se cobra en ese orden), y después
+ * el historial pagado o anulado, de lo más nuevo a lo más antiguo.
+ */
+export function ordenDeCobro(filas: readonly FilaFactura[]): FilaFactura[] {
+  return [...filas].sort((a, b) => {
+    if (porCobrar(a) !== porCobrar(b)) return porCobrar(a) ? -1 : 1;
+    return porCobrar(a) ? mesDe(a).localeCompare(mesDe(b)) : mesDe(b).localeCompare(mesDe(a));
+  });
+}
+
 /** Columnas de la tabla de facturas del cliente: lo importante a la vista y el resto en «Columnas». */
 export function facturaColumns() {
   const col = appColumns<FilaFactura>();
   const sin = { sortable: false };
   return [
     dateColumn<FilaFactura>('emision', 'Emisión', (f) => f.factura.fechaEmision, { priority: 2 }),
-    col.accessor((f) => f.periodo, { id: 'periodo', header: 'Periodo', meta: { priority: 1 } }),
+    col.accessor((f) => f.factura.periodo ?? '', { id: 'periodo', header: 'Periodo', cell: (c) => c.row.original.periodo, meta: { priority: 1 } }),
     statusColumn<FilaFactura>('estado', 'Estado', (f) => f.factura.estado, ESTADO_FACTURA, { ...sin, priority: 1 }),
     dateColumn<FilaFactura>('vence', 'Vence', (f) => f.factura.fechaVencimiento, { priority: 3 }),
     dateColumn<FilaFactura>('pagada', 'Pagada el', (f) => f.factura.fechaPagada, { priority: 3, hidden: true }),
