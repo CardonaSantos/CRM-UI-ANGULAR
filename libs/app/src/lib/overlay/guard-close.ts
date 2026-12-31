@@ -7,9 +7,25 @@ export interface AppClosable {
   unsaved: () => boolean;
 }
 
+/**
+ * Quién tiene la pregunta abierta. Un clic en el fondo llega dos veces (como
+ * "clic fuera" y como "clic en el fondo") y sin esto se apilan dos diálogos.
+ */
+const preguntando = new WeakSet<AppClosable>();
+
 /** Cierre pedido por la página (botón "Cancelar"): pregunta si hay cambios. */
 export async function requestClose(host: AppClosable, confirm: AppConfirm): Promise<void> {
-  if (!host.unsaved() || (await confirm.ask(DISCARD_CHANGES))) host.open.set(false);
+  if (!host.unsaved()) {
+    host.open.set(false);
+    return;
+  }
+  if (preguntando.has(host)) return;
+  preguntando.add(host);
+  try {
+    if (await confirm.ask(DISCARD_CHANGES)) host.open.set(false);
+  } finally {
+    preguntando.delete(host);
+  }
 }
 
 /**
