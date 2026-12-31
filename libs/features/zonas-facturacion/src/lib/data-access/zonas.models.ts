@@ -26,7 +26,7 @@ export interface CorteZona {
   maxReintentos: number;
   configuradoEn: string | null;
   configuradoPorId: number | null;
-  /** Desde cuándo está en el modo actual; de `SOLO_LISTA` se sube tras un mes. */
+  /** Desde cuándo está en el modo actual. */
   modoDesde: string | null;
 }
 

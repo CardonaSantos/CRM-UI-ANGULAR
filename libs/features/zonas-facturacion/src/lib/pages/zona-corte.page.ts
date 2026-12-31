@@ -97,7 +97,7 @@ export class ZonaCortePage {
   /** Según el modo guardado (no el elegido en el formulario). */
   protected readonly modos = computed(() => {
     const corte = this.zona.data()?.corte;
-    return corte ? opcionesModo(corte, new Date()) : [];
+    return corte ? opcionesModo(corte) : [];
   });
 
   private original: ZonaFacturacion | null = null;

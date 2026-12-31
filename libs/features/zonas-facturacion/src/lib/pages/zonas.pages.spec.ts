@@ -10,7 +10,7 @@ import { KIT_ICONS, AppConfirm } from '@nova/app';
 import { CRM_PERMISSION, ROLE_PERMISSIONS, RolUsuario } from '@nova/core/auth';
 import { API_BASE_URL } from '@nova/core/http';
 import type { ZonaFacturacion } from '../data-access/zonas.models';
-import { corteCambios, corteValue, opcionesModo, puedeSubirDesde, resumenCorte } from '../ui/corte-form';
+import { corteCambios, corteValue, opcionesModo, resumenCorte } from '../ui/corte-form';
 import { resumenCiclo, zonaBody, zonaCambios, zonaForm, zonaValue } from '../ui/zona-form';
 import { ZONAS_FACTURACION_ROUTES } from '../zonas-facturacion.routes';
 
@@ -132,16 +132,10 @@ describe('Facturación por zona', () => {
     expect(resumenCiclo(null, 5)).toBeNull();
   });
 
-  it('de solo lista se sube tras un mes, con el último día si el mes es más corto', () => {
-    expect(puedeSubirDesde(ZONA.corte)?.toISOString()).toBe('2027-02-28T16:00:00.000Z');
-
-    const antes = opcionesModo(ZONA.corte, new Date('2027-02-27T16:00:00Z'));
-    expect(antes.map((o) => o.disabled)).toEqual([false, false, true, true]);
-    expect(antes[2].description).toContain('Disponible desde el');
-
-    const despues = opcionesModo(ZONA.corte, new Date('2027-03-01T16:00:00Z'));
-    expect(despues.map((o) => o.disabled)).toEqual([false, false, false, true]);
-    expect(despues[3].description).toContain('Se sube un modo a la vez');
+  it('el corte sube un modo a la vez, sin espera en solo lista', () => {
+    const opciones = opcionesModo(ZONA.corte);
+    expect(opciones.map((o) => o.disabled)).toEqual([false, false, false, true]);
+    expect(opciones[3].description).toContain('Se sube un modo a la vez');
   });
 
   it('el corte envía solo lo cambiado y quita con null', () => {
