@@ -37,7 +37,7 @@ html:root app-data-table tbody tr:hover > td:first-child:hover {
 }
 
 /* Los números que abren algo: píldora suave. */
-html:root app-data-table tbody a {
+html:root app-data-table tbody a.tabular-nums {
   display: inline-block;
   min-width: 1.75rem;
   padding-inline: 0.5rem;
@@ -45,7 +45,7 @@ html:root app-data-table tbody a {
   text-align: center;
   transition: background-color var(--app-rel-mov), box-shadow var(--app-rel-mov);
 }
-html:root app-data-table tbody a:hover {
+html:root app-data-table tbody a.tabular-nums:hover {
   background-color: var(--app-rel-superficie);
   box-shadow: 0 0 0 1px var(--app-rel-borde-hover);
 }

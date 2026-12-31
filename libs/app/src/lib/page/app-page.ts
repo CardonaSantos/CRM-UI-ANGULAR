@@ -14,10 +14,12 @@ export interface AppBreadcrumb {
   link?: string;
 }
 
-/** Acción de cabecera. En móvil solo la `primary` queda visible; el resto va al menú "⋯". */
+/** Acción de cabecera. En móvil solo la `primary` queda visible; el resto va al menú "⋯", igual que las `menu`. */
 export interface AppPageAction extends AppMenuItem {
   variant?: AppButtonVariant;
   primary?: boolean;
+  /** Siempre en el menú "⋯", también en escritorio. */
+  menu?: boolean;
 }
 
 /** Marca el bloque de filtros: `<nv-cliente-filters appPageFilters />`. */
@@ -64,14 +66,11 @@ export class AppPage {
   private readonly visibleActions = computed(() => this.actions().filter((a) => !a.hidden));
   protected readonly inlineActions = computed(() => {
     const all = this.visibleActions();
-    if (!this.bp.isMobile()) return all;
+    if (!this.bp.isMobile()) return all.filter((a) => !a.menu);
     const primary = all.find((a) => a.primary);
     return primary ? [primary] : [];
   });
-  protected readonly menuActions = computed(() => {
-    if (!this.bp.isMobile()) return [];
-    return this.visibleActions().filter((a) => !this.inlineActions().includes(a));
-  });
+  protected readonly menuActions = computed(() => this.visibleActions().filter((a) => !this.inlineActions().includes(a)));
   protected readonly filtersLabel = computed(() =>
     this.activeFilters() ? `Filtros (${this.activeFilters()})` : 'Filtros',
   );

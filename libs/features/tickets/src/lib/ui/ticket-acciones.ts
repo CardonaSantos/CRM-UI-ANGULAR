@@ -76,3 +76,12 @@ export function injectTicketAcciones(resolver: () => void) {
       }));
   };
 }
+
+/** Los botones de estado quedan a la vista; lo demás y «Cancelar», al final, en el menú «⋯». */
+export function repartirAcciones(estado: readonly AppPageAction[], otras: readonly AppPageAction[]): AppPageAction[] {
+  return [
+    ...estado.filter((a) => a.tone !== 'danger'),
+    ...otras.map((a) => ({ ...a, menu: true })),
+    ...estado.filter((a) => a.tone === 'danger').map((a) => ({ ...a, menu: true, separatorBefore: true })),
+  ];
+}

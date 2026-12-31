@@ -216,6 +216,8 @@ Estados: `ABIERTA → EN_PROCESO → EN_REVISION → RESUELTA`, y `CANCELADA`. N
 - Actividad (`:id/actividad`): una sola línea de tiempo de eventos y comentarios; `sortDir=asc` para chat. Editar, borrar comentario y quitar imagen según `puedeEditar` y `puedeEliminar`; mostrar "editado".
 - Comentar: multipart `texto?` + `imagenes` (≤5, ≤8 MB, JPG/PNG/WebP).
 
+**Vista rápida** (31-dic): clic en la fila → `?ver=id`, con las acciones, la conversación y la respuesta abajo. El título y el número llevan a `/tickets/:id` (en el teléfono, solo el número). Boleta, edición y conformidad siguen en sus páginas.
+
 **Crear: drawer desde la lista** (patrones §1) — `titulo` obligatorio; `descripcion, clienteId, prioridad, tecnicoId, apoyoIds, etiquetaIds, fijado, telefonoTemporal`. Sin `estado`, `userId`, `empresaId`. Asignar y fijar: ocultos al técnico.
 
 **Boleta `/tickets/:id/boleta`** — `GET :id/boleta` (datos faltantes llegan `null`).

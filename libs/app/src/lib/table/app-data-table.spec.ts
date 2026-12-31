@@ -46,9 +46,11 @@ const COLUMNS = [
       [bulkActions]="bulk"
       [bulkBar]="barra()"
       [rowLabel]="nombre"
+      [clickableRows]="true"
+      (rowClick)="abiertas.push($event)"
       emptyTitle="Nada por aquí"
     >
-      <ng-template appCell="nombre" let-row><strong class="nombre">{{ row.nombre }}</strong></ng-template>
+      <ng-template appCell="nombre" let-row><strong class="nombre">{{ row.nombre }}</strong><a class="enlace" href="#">ver</a></ng-template>
     </app-data-table>
   `,
 })
@@ -58,6 +60,7 @@ class Host {
   barra = signal(true);
   nombre = (f: Fila) => f.nombre;
   columns = COLUMNS;
+  abiertas: unknown[] = [];
   rowId = (f: Fila) => String(f.id);
   selected: Fila[] = [];
   bulk = [{ label: 'Suspender', run: (rows: Fila[]) => (this.selected = rows) }];
@@ -177,5 +180,15 @@ describe('app-data-table', () => {
     const card = el.querySelector('app-table-cards li') as HTMLElement;
     expect(card.querySelector('.nombre')?.textContent).toBe('Zoila Méndez');
     expect(card.querySelector('dt')?.textContent).toBe('Saldo');
+  });
+
+  it('en la card, Enter sobre un enlace no abre además el registro', async () => {
+    const { fixture, el } = setup(true);
+    await fixture.whenStable();
+    const enter = () => new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+    el.querySelector('app-table-cards a.enlace')?.dispatchEvent(enter());
+    expect(fixture.componentInstance.abiertas).toEqual([]);
+    el.querySelector('app-table-cards [role=button]')?.dispatchEvent(enter());
+    expect(fixture.componentInstance.abiertas).toEqual([FILAS[0]]);
   });
 });

@@ -19,7 +19,7 @@ import {
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import { injectInvalidateOn } from '@nova/core/realtime';
 import { type TicketDetalle, injectTicketDetalle, ticketsKeys } from '@nova/core/tickets';
-import { injectTicketAcciones } from '../ui/ticket-acciones';
+import { injectTicketAcciones, repartirAcciones } from '../ui/ticket-acciones';
 import { BORRADOR_VACIO, type Borrador, TicketActividad } from '../ui/ticket-actividad';
 import { TicketCliente } from '../ui/ticket-cliente';
 import { TicketConformidad } from '../ui/ticket-conformidad';
@@ -97,9 +97,7 @@ export class TicketDetailPage {
       run: () => void this.router.navigate(['/tickets', t.id, 'editar']),
     };
     const boleta: AppPageAction = { label: 'Boleta', icon: 'lucidePrinter', variant: 'outline', run: () => void this.router.navigate(['/tickets', t.id, 'boleta']) };
-    const estado = this.deEstado(t);
-    // «Cancelar» queda al final, después de «Boleta» y «Editar».
-    return [...estado.filter((a) => a.tone !== 'danger'), boleta, editar, ...estado.filter((a) => a.tone === 'danger')];
+    return repartirAcciones(this.deEstado(t), [boleta, editar]);
   });
 
   constructor() {

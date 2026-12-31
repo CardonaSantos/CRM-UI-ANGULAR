@@ -35,7 +35,7 @@ type AnyRow = Row<AppTableFeatures, any>;
               [attr.role]="clickable() ? 'button' : null"
               [attr.tabindex]="clickable() ? 0 : null"
               (click)="clickable() && rowClick.emit(row.original)"
-              (keydown.enter)="clickable() && rowClick.emit(row.original)"
+              (keydown.enter)="clickable() && $event.target === $event.currentTarget && rowClick.emit(row.original)"
             >
               @for (cell of row.getVisibleCells(); track cell.id) {
                 @if (meta(cell.column).priority === 1) {

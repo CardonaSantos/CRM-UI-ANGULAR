@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
@@ -11,26 +12,32 @@ import {
   type AppPageAction,
   AppPageTabs,
   AppSegmented,
+  injectUnsavedChanges,
   injectUrlList,
+  injectUrlState,
+  urlId,
 } from '@nova/app';
 import { Authorization, CRM_PERMISSION } from '@nova/core/auth';
 import { injectInvalidateOn } from '@nova/core/realtime';
 import { type BandejaTicket, type Ticket, injectTicketsContadores, injectTicketsList, ticketsKeys } from '@nova/core/tickets';
+import type { Borrador } from '../ui/ticket-actividad';
 import { TicketAlta } from '../ui/ticket-alta';
 import { CeldaCliente, CeldaEquipo, CeldaFecha, CeldaTitulo } from '../ui/ticket-celdas';
 import { TicketFiltros } from '../ui/ticket-filtros';
 import { SIN_FILTROS, bandejaOpciones, bandejaVacia, consultaContadores, consultaTickets, ticketFiltros } from '../ui/ticket-lista';
+import { TicketVista } from '../ui/ticket-vista';
 import { ticketColumns } from '../ui/ticket.columns';
 
 /**
- * Tickets por bandeja. `/tickets/tecnico` es la misma lista, pensada para el teléfono:
+ * Tickets por bandeja. Un clic en la fila abre la vista rápida (`?ver=id`); la página completa
+ * sigue en `/tickets/:id`. `/tickets/tecnico` es la misma lista, pensada para el teléfono:
  * el servidor ya le entrega al técnico solo lo que tiene asignado y lo que él creó.
  */
 @Component({
   selector: 'nv-ticket-list-page',
   imports: [
     AppPage, AppPageTabs, AppSegmented, AppDataTable, AppCellDef, AppButton, AppAlert, TicketFiltros, TicketAlta,
-    CeldaTitulo, CeldaCliente, CeldaEquipo, CeldaFecha,
+    TicketVista, CeldaTitulo, CeldaCliente, CeldaEquipo, CeldaFecha,
   ],
   providers: [provideIcons({ lucidePlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,7 +89,7 @@ import { ticketColumns } from '../ui/ticket.columns';
         (rowClick)="abrir($event)"
       >
         <ng-template appCell="titulo" let-t><nv-ticket-celda-titulo [ticket]="t" /></ng-template>
-        <ng-template appCell="cliente" let-t><nv-ticket-celda-cliente [ticket]="t" /></ng-template>
+        <ng-template appCell="cliente" let-t><nv-ticket-celda-cliente [ticket]="t" [conTelefono]="!tecnico" /></ng-template>
         <ng-template appCell="tecnico" let-t><nv-ticket-celda-equipo [ticket]="t" /></ng-template>
         <ng-template appCell="apertura" let-t><nv-ticket-celda-fecha [fecha]="t.abiertoEn" /></ng-template>
         <ng-template appCell="actividad" let-t><nv-ticket-celda-fecha [fecha]="t.ultimaActividadEn" [hora]="true" /></ng-template>
@@ -94,10 +101,19 @@ import { ticketColumns } from '../ui/ticket.columns';
     @if (puedeCrear) {
       <nv-ticket-alta [(open)]="creando" />
     }
+    <nv-ticket-vista
+      [ticketId]="visto()"
+      [vecinos]="idsEnPagina()"
+      [(borradores)]="borradores"
+      (ir)="ver.patch({ ver: $event })"
+      (cerrar)="cerrarVista()"
+    />
   `,
 })
 export class TicketListPage {
   private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   protected readonly tecnico = !!inject(ActivatedRoute).snapshot.data['tecnico'];
   protected readonly titulo = this.tecnico ? 'Tickets asignados' : 'Tickets de soporte';
   protected readonly puedeCrear = !this.tecnico && inject(Authorization).can(CRM_PERMISSION.TICKETS_VER);
@@ -119,6 +135,16 @@ export class TicketListPage {
   protected readonly vacio = computed(() => (this.filtrando() ? 'Nada coincide con la búsqueda' : bandejaVacia(this.list.query().bandeja)));
   protected readonly clienteFiltrado = computed(() => this.tickets.data()?.data[0]?.cliente?.nombre ?? null);
 
+  /** El ticket abierto en la vista rápida. */
+  protected readonly ver = injectUrlState({ ver: urlId() });
+  protected readonly visto = computed(() => this.ver.value().ver);
+  protected readonly idsEnPagina = computed(() => this.tickets.data()?.data.map((t) => t.id) ?? []);
+  /** Comentarios a medio escribir, por ticket: cerrar la vista no los borra. */
+  protected readonly borradores = signal<Readonly<Record<number, Borrador>>>({});
+  readonly unsaved = injectUnsavedChanges(() => Object.keys(this.borradores()).length > 0);
+  /** La vista se abrió desde esta lista: cerrarla es volver atrás. */
+  private apilada = false;
+
   protected readonly columns = ticketColumns(this.tecnico);
   protected readonly rowId = (t: Ticket) => String(t.id);
 
@@ -126,8 +152,16 @@ export class TicketListPage {
     injectInvalidateOn(['ticket-soporte:estado-cambiado', 'ticket-soporte:asignacion-cambiada'], [ticketsKeys.all]);
   }
 
+  /** Deja una entrada en el historial: «atrás» cierra la vista. */
   protected abrir(ticket: Ticket): void {
-    void this.router.navigate(['/tickets', ticket.id]);
+    this.apilada = true;
+    void this.router.navigate([], { relativeTo: this.ruta, queryParams: { ver: ticket.id }, queryParamsHandling: 'merge' });
+  }
+
+  protected cerrarVista(): void {
+    if (this.apilada) this.location.back();
+    else this.ver.patch({ ver: null });
+    this.apilada = false;
   }
 
   protected cambiarBandeja(bandeja: BandejaTicket): void {

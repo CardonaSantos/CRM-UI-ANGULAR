@@ -4,6 +4,7 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@nova/ui/button';
 import { AppToast } from '../feedback/app-toast';
 import { AppControlBase } from './control-base';
+import { filtrarArchivos } from './file-rules';
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -130,25 +131,10 @@ export class AppFileUpload extends AppControlBase implements FormValueControl<Fi
   }
 
   private add(files: File[]): void {
-    const max = this.maxSizeMb() * 1024 * 1024;
-    const ok = files.filter((f) => {
-      if (f.size > max) this.toast.error(`"${f.name}" pesa más de ${this.maxSizeMb()} MB`);
-      else if (!this.accepts(f)) this.toast.error(`"${f.name}" no es un tipo permitido`);
-      else return true;
-      return false;
-    });
+    const ok = filtrarArchivos(files, this.accept(), this.maxSizeMb(), this.toast);
     if (!ok.length) return;
     const next = this.multiple() ? [...this.value(), ...ok].slice(0, this.maxFiles()) : ok.slice(0, 1);
     this.value.set(next);
     this.touch.emit();
-  }
-
-  private accepts(file: File): boolean {
-    const rules = this.accept().split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);
-    if (!rules.length) return true;
-    const name = file.name.toLowerCase();
-    return rules.some((r) =>
-      r.startsWith('.') ? name.endsWith(r) : r.endsWith('/*') ? file.type.startsWith(r.slice(0, -1)) : file.type === r,
-    );
   }
 }

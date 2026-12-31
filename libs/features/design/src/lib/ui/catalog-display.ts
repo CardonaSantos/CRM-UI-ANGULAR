@@ -3,6 +3,7 @@ import {
   AppAccordion,
   AppAccordionItem,
   AppActivityFeed,
+  AppComposer,
   type AppActivityItem,
   AppAvatar,
   AppChart,
@@ -49,7 +50,7 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   selector: 'nv-catalog-display',
   imports: [
     AppSection, AppStack, AppGrid, AppInline, AppStatCard, AppChart, AppTabs, AppTab, AppAccordion, AppAccordionItem,
-    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppRouteMap, AppLiveMap, AppListButton, AppActivityFeed,
+    AppAvatar, AppTimeline, AppKeyValue, AppSkeleton, AppSecretValue, AppGallery, AppIconBadge, AppMap, AppRouteMap, AppLiveMap, AppListButton, AppActivityFeed, AppComposer,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -116,6 +117,10 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
         <app-activity-feed [items]="actividad" [(editing)]="editando" (saved)="editando.set(null)" />
       </app-section>
 
+      <app-section title="app-composer" description="Caja para responder: Enter envía; Shift+Enter hace salto de línea">
+        <app-composer [(text)]="respuesta" [(files)]="fotosRespuesta" (sent)="respuesta.set(''); fotosRespuesta.set([])" />
+      </app-section>
+
       <app-section title="app-map" description="Un punto en Google Maps, sin llave">
         <app-map [latitud]="15.683623" [longitud]="-91.735316" title="Ejemplo" />
       </app-section>
@@ -158,6 +163,8 @@ const MESES = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
   `,
 })
 export class CatalogDisplay {
+  protected readonly respuesta = signal('');
+  protected readonly fotosRespuesta = signal<File[]>([]);
   protected readonly tab = signal('resumen');
   protected readonly recorrido = [
     { latitud: 14.6349, longitud: -90.5069 },

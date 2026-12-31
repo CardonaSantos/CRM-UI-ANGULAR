@@ -22,63 +22,73 @@ function opciones(catalogo: readonly Referencia[] | undefined, elegidos: readonl
 /**
  * Campos de un ticket, los mismos al crear y al editar. `datos`: título, cliente, descripción,
  * prioridad y etiquetas. `asignacion`: técnicos y fijado. En la edición salen de `puedeEditar` y `puedeAsignar`.
+ * Con `columnas`, desde 768 px van lado a lado: a la izquierda quién y qué pasa; a la derecha, cómo
+ * se atiende. Debajo del cliente se proyecta `[ticketAvisoCliente]`.
  */
 @Component({
   selector: 'nv-ticket-campos',
   imports: [AppField, AppInput, AppTextarea, AppSelect, AppCombobox, AppComboboxMulti, AppCheckbox, AppGrid, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex flex-col gap-4' },
+  host: { class: 'block' },
   template: `
     @let form = f();
-    @if (datos()) {
-      <app-field label="Título" for="ticket-titulo" [field]="form.titulo">
-        <app-input inputId="ticket-titulo" placeholder="Ej.: Sin señal desde ayer" [formField]="form.titulo" />
-      </app-field>
-      <app-field label="Cliente" for="ticket-cliente" hint="Sin cliente queda como ticket general" [field]="form.clienteId">
-        <app-combobox
-          inputId="ticket-cliente"
-          placeholder="Buscar cliente por nombre…"
-          [options]="clienteOptions()"
-          [loading]="clientes.isLoading()"
-          [limit]="50"
-          [formField]="form.clienteId"
-        />
-      </app-field>
-      <app-field label="Descripción" for="ticket-descripcion" [field]="form.descripcion">
-        <app-textarea inputId="ticket-descripcion" [rows]="4" [formField]="form.descripcion" />
-      </app-field>
-    }
-    <app-grid [cols]="{ base: 1, sm: 2 }">
-      @if (datos()) {
-        <app-field label="Prioridad" for="ticket-prioridad" [field]="form.prioridad">
-          <app-select inputId="ticket-prioridad" [options]="prioridades" [formField]="form.prioridad" />
-        </app-field>
-      }
-      @if (asignacion()) {
-        <app-field label="Técnico" for="ticket-tecnico" [field]="form.tecnicoId">
-          <app-combobox inputId="ticket-tecnico" placeholder="Sin asignar" [options]="tecnicoOptions()" [loading]="catalogo.isLoading()" [formField]="form.tecnicoId" />
-        </app-field>
-      }
+    <app-grid [cols]="columnas() ? { base: 1, md: 2 } : { base: 1 }" gap="md">
+      <div class="flex min-w-0 flex-col gap-4">
+        @if (datos()) {
+          <app-field label="Cliente" for="ticket-cliente" hint="Sin cliente queda como ticket general" [field]="form.clienteId">
+            <app-combobox
+              inputId="ticket-cliente"
+              placeholder="Buscar cliente por nombre…"
+              [options]="clienteOptions()"
+              [loading]="clientes.isLoading()"
+              [limit]="50"
+              [formField]="form.clienteId"
+            />
+          </app-field>
+          <ng-content select="[ticketAvisoCliente]" />
+          <app-field label="Título" for="ticket-titulo" [field]="form.titulo">
+            <app-input inputId="ticket-titulo" placeholder="Ej.: Sin señal desde ayer" [formField]="form.titulo" />
+          </app-field>
+          <app-field label="Descripción" for="ticket-descripcion" [field]="form.descripcion">
+            <app-textarea inputId="ticket-descripcion" [rows]="columnas() ? 7 : 4" [formField]="form.descripcion" />
+          </app-field>
+        }
+      </div>
+      <div class="flex min-w-0 flex-col gap-4">
+        <app-grid [cols]="{ base: 1, sm: 2 }">
+          @if (datos()) {
+            <app-field label="Prioridad" for="ticket-prioridad" [field]="form.prioridad">
+              <app-select inputId="ticket-prioridad" [options]="prioridades" [formField]="form.prioridad" />
+            </app-field>
+          }
+          @if (asignacion()) {
+            <app-field label="Técnico" for="ticket-tecnico" [field]="form.tecnicoId">
+              <app-combobox inputId="ticket-tecnico" placeholder="Sin asignar" [options]="tecnicoOptions()" [loading]="catalogo.isLoading()" [formField]="form.tecnicoId" />
+            </app-field>
+          }
+        </app-grid>
+        @if (asignacion()) {
+          <app-field label="Apoyo" for="ticket-apoyo" [field]="form.apoyoIds">
+            <app-combobox-multi inputId="ticket-apoyo" placeholder="Agregar técnicos…" [options]="apoyoOptions()" [formField]="form.apoyoIds" />
+          </app-field>
+        }
+        @if (datos()) {
+          <app-field label="Etiquetas" for="ticket-etiquetas" [field]="form.etiquetaIds">
+            <app-combobox-multi inputId="ticket-etiquetas" placeholder="Agregar etiquetas…" [options]="etiquetaOptions()" [formField]="form.etiquetaIds" />
+          </app-field>
+        }
+        <ng-content />
+        @if (asignacion()) {
+          <app-checkbox label="Fijar arriba de la lista" [formField]="form.fijado" />
+        }
+      </div>
     </app-grid>
-    @if (asignacion()) {
-      <app-field label="Apoyo" for="ticket-apoyo" [field]="form.apoyoIds">
-        <app-combobox-multi inputId="ticket-apoyo" placeholder="Agregar técnicos…" [options]="apoyoOptions()" [formField]="form.apoyoIds" />
-      </app-field>
-    }
-    @if (datos()) {
-      <app-field label="Etiquetas" for="ticket-etiquetas" [field]="form.etiquetaIds">
-        <app-combobox-multi inputId="ticket-etiquetas" placeholder="Agregar etiquetas…" [options]="etiquetaOptions()" [formField]="form.etiquetaIds" />
-      </app-field>
-    }
-    <ng-content />
-    @if (asignacion()) {
-      <app-checkbox label="Fijar arriba de la lista" [formField]="form.fijado" />
-    }
   `,
 })
 export class TicketCampos {
   readonly f = input.required<FieldTree<TicketAltaValue>>();
   readonly datos = input(true);
+  readonly columnas = input(false);
   readonly asignacion = input(true);
   readonly elegidos = input<ElegidosTicket>({});
   /** La lista de clientes es grande: solo se pide cuando el formulario está a la vista. */

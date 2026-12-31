@@ -61,6 +61,7 @@ export const BORRADOR_VACIO: Borrador = { texto: '', imagenes: [] };
       </ng-template>
     </app-data-state>
 
+    @if (formulario()) {
     <app-section>
       <form class="flex flex-col gap-3" novalidate (submit)="enviar($event)">
         <app-field label="Nuevo comentario" for="ticket-comentario">
@@ -88,11 +89,14 @@ export const BORRADOR_VACIO: Borrador = { texto: '', imagenes: [] };
         </app-inline>
       </form>
     </app-section>
+    }
   `,
 })
 export class TicketActividad {
   readonly ticketId = input.required<number>();
-  readonly borrador = model.required<Borrador>();
+  readonly borrador = model<Borrador>(BORRADOR_VACIO);
+  /** `false`: solo la conversación; quien la usa pone su propia caja para responder. */
+  readonly formulario = input(true);
 
   private readonly confirm = inject(AppConfirm);
   private readonly toast = inject(AppToast);

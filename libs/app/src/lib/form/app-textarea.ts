@@ -31,7 +31,7 @@ import { AppControlBase } from './control-base';
       (input)="value.set($any($event.target).value)"
       (blur)="touch.emit()"
     ></textarea>
-    @if (maxLength()) {
+    @if (maxLength() && counter()) {
       <span class="text-muted-foreground self-end text-xs tabular-nums">{{ count() }}</span>
     }
   `,
@@ -41,6 +41,8 @@ export class AppTextarea extends AppControlBase implements FormValueControl<stri
   readonly rows = input(3);
   readonly placeholder = input('');
   readonly maxLength = input<number>();
+  /** `false` limita con `maxLength` sin mostrar el contador. */
+  readonly counter = input(true);
   readonly autoGrow = input(true);
 
   private readonly area = viewChild.required<ElementRef<HTMLTextAreaElement>>('area');

@@ -15,9 +15,10 @@ export const ticketsKeys = {
   resueltosPorDia: (mes?: string) => [...ticketsKeys.all, 'metricas-dia', mes ?? 'actual'] as const,
 };
 
-export function injectTicketsList(query: () => TicketsQuery) {
+export function injectTicketsList(query: () => TicketsQuery, activo: () => boolean = () => true) {
   const api = inject(TicketsApi);
   return injectQuery(() => ({
+    enabled: activo(),
     queryKey: ticketsKeys.list(query()),
     queryFn: () => lastValueFrom(api.list(query())),
     placeholderData: keepPreviousData,
@@ -46,9 +47,10 @@ export function injectTicketsOpciones() {
   }));
 }
 
-export function injectTicketDetalle(id: () => number) {
+export function injectTicketDetalle(id: () => number, activo: () => boolean = () => true) {
   const api = inject(TicketsApi);
   return injectQuery(() => ({
+    enabled: activo(),
     queryKey: ticketsKeys.detalle(id()),
     queryFn: () => lastValueFrom(api.detalle(id())),
     refetchOnWindowFocus: true,

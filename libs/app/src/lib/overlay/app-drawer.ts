@@ -10,7 +10,8 @@ const ANCHOS = {
 };
 
 /**
- * Panel lateral (off-canvas). Controlado: `[(open)]="menuOpen"`.
+ * Panel lateral (off-canvas). Controlado: `[(open)]="menuOpen"`. Lo marcado con
+ * `appDrawerActions` va en la cabecera, junto al título.
  * En móvil lo usa el shell para el menú; en Fase 1 también filtros de `app-page`.
  */
 @Component({
@@ -19,10 +20,12 @@ const ANCHOS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.title]': 'null', class: 'contents' },
   template: `
-    <hlm-sheet #sheet="hlmSheet" [side]="side()" [state]="open() ? 'open' : 'closed'" (stateChanged)="onState($event, sheet)">
+    <hlm-sheet #sheet="hlmSheet" [side]="side()" [state]="open() ? 'open' : 'closed'" [autoFocus]="focusPanel() ? 'dialog' : 'first-tabbable'" (stateChanged)="onState($event, sheet)">
       <hlm-sheet-content *hlmSheetPortal="let ctx" closeLabel="Cerrar" [class]="panelClass()">
-        <hlm-sheet-header class="border-b">
-          <h2 hlmSheetTitle>{{ title() }}</h2>
+        <!-- El margen derecho deja sitio a la X. -->
+        <hlm-sheet-header class="flex-row items-center gap-2 border-b pe-12 has-[button]:py-2.5">
+          <h2 hlmSheetTitle class="min-w-0 flex-1 truncate">{{ title() }}</h2>
+          <ng-content select="[appDrawerActions]" />
         </hlm-sheet-header>
         <div class="min-h-0 flex-1 overflow-y-auto" [class.p-4]="padded()"><ng-content /></div>
       </hlm-sheet-content>
@@ -40,6 +43,8 @@ export class AppDrawer {
   protected readonly panelClass = computed(() => ANCHOS[this.size()]);
   /** Con `true`, cerrar (X, Escape, fondo o `requestClose()`) pide confirmación. */
   readonly unsaved = input(false);
+  /** Al abrir, el foco va al panel y no a su primer control (paneles para leer). */
+  readonly focusPanel = input(false);
   private readonly confirm = inject(AppConfirm);
 
   /** Para el botón "Cancelar" de un formulario: `(click)="dlg.requestClose()"`. */

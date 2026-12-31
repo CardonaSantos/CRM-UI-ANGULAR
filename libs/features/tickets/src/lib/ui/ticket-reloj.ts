@@ -13,8 +13,15 @@ import { type TicketDetalle, duracionTexto } from '@nova/core/tickets';
   imports: [AppIconBadge, AppBadge],
   providers: [provideIcons({ lucideTimer })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'bg-muted/50 flex items-center gap-3 rounded-lg border px-3 py-2.5' },
+  host: { '[class]': 'compacto() ? "inline-flex items-center gap-1.5" : "bg-muted/50 flex items-center gap-3 rounded-lg border px-3 py-2.5"' },
   template: `
+    @if (compacto()) {
+      <span class="text-muted-foreground">Trabajado:</span>
+      <span class="font-medium tabular-nums">{{ texto() }}</span>
+      @if (corriendo()) {
+        <app-badge tone="info" [dot]="true">Corriendo</app-badge>
+      }
+    } @else {
     <app-icon-badge icon="lucideTimer" [tone]="corriendo() ? 'info' : 'neutral'" />
     <div class="flex min-w-0 flex-1 flex-col">
       <span class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Tiempo trabajado</span>
@@ -23,11 +30,14 @@ import { type TicketDetalle, duracionTexto } from '@nova/core/tickets';
     @if (corriendo()) {
       <app-badge tone="info" [dot]="true">Corriendo</app-badge>
     }
+    }
   `,
 })
 export class TicketReloj {
   readonly tiempo = input.required<TicketDetalle['tiempoTrabajado']>();
   readonly leidoEn = input.required<number>();
+  /** Una línea, para la vista rápida. */
+  readonly compacto = input(false);
 
   private readonly ahora = signal(Date.now());
   protected readonly corriendo = computed(() => this.tiempo().corriendoDesde !== null);

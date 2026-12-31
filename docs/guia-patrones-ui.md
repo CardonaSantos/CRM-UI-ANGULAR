@@ -13,14 +13,21 @@
 | Confirmar una acción | diálogo, siempre | `AppConfirm.ask()` |
 | Agregar o editar un elemento de una lista dentro de una página (contactos) ✔ 30-dic | formulario en la misma sección, nunca en diálogo | en el alta se anota; al editar se confirma y se guarda |
 | **Guardar o crear (todo POST, PATCH, PUT, DELETE)** ✔ 1-dic | antes de enviar, diálogo de confirmación con el nombre del registro y un botón que repite la acción («Crear cliente», «Guardar cambios»). Si el formulario no cambió, no se pregunta ni se envía | `AppConfirm.ask()` desde `submit()`, después de validar |
-| Crear un ticket | drawer lateral | `app-drawer size="form"` |
+| Crear un ticket | drawer lateral | `app-drawer size="wide"` |
 | Crear algo grande (cliente, instalación, ruta de cobro, plan, zona, usuario) | página `/<modulo>/nuevo` | `app-page` |
 | Crear algo corto sin dejar la lista (registrar pago, resolver ticket) | drawer | `app-drawer size="form"` |
 | Confirmar con motivo (cancelar, eliminar pago, excluir) | diálogo | `AppConfirm.askReason()` |
 | Confirmar con contraseña (precio, corte, PPPoE) | diálogo | `AppConfirm.askPassword()` |
 | Ver el detalle de un registro | página `/<modulo>/:id` | `app-page` + `app-detail-layout` |
+| Vista rápida desde una lista que se atiende en serie (tickets) ✔ 31-dic | drawer sobre la lista, en `?ver=id`; la página sigue para el trabajo completo | `app-drawer size="wide" [focusPanel]` + `app-composer` |
 
 - Un catálogo con 4 campos o más ya no es simple: va en página.
+- Vista rápida ✔ 31-dic: abrirla deja una entrada en el historial («atrás» la cierra); anterior y siguiente en la
+  cabecera; lo escrito sin enviar se guarda por registro mientras no se salga de la lista (no pregunta al cerrar).
+- Con vista rápida, la página no se pierde ✔ 31-dic: el nombre y el número del registro son enlaces a ella y el resto
+  de la fila abre la vista rápida. En el teléfono solo el número es enlace (el nombre es la zona de toque de la card).
+- Cabecera de una página con muchas acciones ✔ 31-dic: a la vista las de estado; el resto, en «⋯» (`menu: true`).
+- Formulario largo en drawer ✔ 31-dic: dos columnas desde 768 px y los botones pegados abajo.
 - ✔ 1-dic: si el detalle no aportaría nada, no se crea: el clic en la fila abre la edición.
 - ✔ 1-dic: si la acción pide contraseña **y** un dato (precio nuevo), va en un solo diálogo del módulo, con el api en `passwordConfirmation()`.
 - ○ 1-dic: si pide contraseña y varios datos (corte de una zona), va en página y la contraseña se pide al guardar con `AppConfirm.askPassword()`.

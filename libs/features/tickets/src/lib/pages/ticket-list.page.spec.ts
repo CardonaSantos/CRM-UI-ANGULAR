@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideIcons } from '@ng-icons/core';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
@@ -63,6 +63,39 @@ describe('Lista de tickets', () => {
     const pedidas = urls();
     expect(pedidas).toContain('/api/ticket-soporte?bandeja=RESUELTOS&sinTecnico=true&prioridades=ALTA&prioridades=URGENTE&page=1&limit=10');
     expect(pedidas).toContain('/api/ticket-soporte/contadores?sinTecnico=true&prioridades=ALTA&prioridades=URGENTE');
+  });
+
+  it('sin ?ver no pide ningún ticket; con él abre la vista rápida sin salir de la lista', async () => {
+    const harness = await abrir('/tickets');
+    expect(urls().some((u) => /ticket-soporte\/\d/.test(u))).toBe(false);
+
+    await harness.navigateByUrl('/tickets?ver=7');
+    harness.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const pedidas = urls();
+    expect(pedidas).toContain('/api/ticket-soporte/7');
+    expect(pedidas.some((u) => u.startsWith('/api/ticket-soporte/7/actividad'))).toBe(true);
+    expect(harness.routeNativeElement?.querySelector('nv-ticket-vista')).not.toBeNull();
+  });
+
+  it('el título y el número llevan a la página; el resto de la fila, a la vista rápida', async () => {
+    const harness = await abrir('/tickets');
+    const ticket = { id: 7, titulo: 'Sin señal', estado: 'ABIERTA', prioridad: 'MEDIA', cliente: null, tecnico: null, apoyos: [], etiquetas: [], abiertoEn: '2026-12-31T10:00:00.000Z', ultimaActividadEn: '2026-12-31T10:00:00.000Z', cerradoEn: null };
+    http.expectOne('/api/ticket-soporte?bandeja=ACTIVOS&page=1&limit=10').flush({ data: [ticket], meta: { total: 1, page: 1, limit: 10, totalPages: 1 } });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    harness.detectChanges();
+    const el = harness.routeNativeElement as HTMLElement;
+    const enlaces = [...el.querySelectorAll('nv-ticket-celda-titulo a')];
+    expect(enlaces.map((a) => a.getAttribute('href'))).toEqual(['/tickets/7', '/tickets/7']);
+
+    const router = TestBed.inject(Router);
+    (el.querySelector('tbody tr td:last-child') as HTMLElement).click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(router.url).toBe('/tickets?ver=7');
+
+    (enlaces[0] as HTMLElement).click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(router.url).toBe('/tickets/7');
   });
 
   it('el técnico no puede crear desde su lista', async () => {

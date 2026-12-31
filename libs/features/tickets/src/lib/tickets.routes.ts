@@ -13,12 +13,14 @@ export const TICKETS_ROUTES: Route[] = [
     canMatch: [permissionGuard],
     data: { permission: P.TICKETS_VER },
     component: TicketListPage,
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: 'tecnico',
     canMatch: [permissionGuard],
     data: { permission: P.TICKETS_TECNICO_GESTIONAR, tecnico: true },
     component: TicketListPage,
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: ':id/editar',

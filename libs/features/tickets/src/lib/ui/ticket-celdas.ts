@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideImage, lucideMessageSquare, lucidePin } from '@ng-icons/lucide';
 import { AppAvatar, formatDate, formatTime } from '@nova/app';
@@ -7,9 +8,12 @@ import { equipo } from './ticket.columns';
 
 /* Celdas de la lista: lo que se busca arriba y, debajo en gris, lo que lo ubica. Así sobran columnas. */
 
+/* El enlace lleva a la página del ticket; no sube el clic, que abriría además la vista rápida. */
+const ENLACE = 'focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2';
+
 @Component({
   selector: 'nv-ticket-celda-titulo',
-  imports: [NgIcon],
+  imports: [NgIcon, RouterLink],
   providers: [provideIcons({ lucideImage, lucideMessageSquare, lucidePin })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex min-w-48 flex-col gap-0.5' },
@@ -19,10 +23,13 @@ import { equipo } from './ticket.columns';
       @if (t.fijado) {
         <ng-icon name="lucidePin" class="text-primary shrink-0" aria-label="Fijado" />
       }
-      <span class="line-clamp-2">{{ t.titulo || 'Sin título' }}</span>
+      <!-- En el teléfono el título es la zona de toque de la card: ahí abre la vista rápida y el enlace es el número. -->
+      <a [class]="enlace + ' min-w-0 max-md:pointer-events-none'" [routerLink]="['/tickets', t.id]" (click)="$event.stopPropagation()">
+        <span class="line-clamp-2">{{ t.titulo || 'Sin título' }}</span>
+      </a>
     </span>
     <span class="text-muted-foreground flex flex-wrap items-center gap-x-2.5 text-xs">
-      <span class="tabular-nums">#{{ t.id }}</span>
+      <a [class]="enlace + ' text-primary font-medium tabular-nums max-md:py-1 max-md:pe-2'" [routerLink]="['/tickets', t.id]" [attr.aria-label]="'Abrir la página del ticket ' + t.id" (click)="$event.stopPropagation()">#{{ t.id }}</a>
       @if (etiquetas(); as texto) {
         <span>{{ texto }}</span>
       }
@@ -37,6 +44,7 @@ import { equipo } from './ticket.columns';
 })
 export class CeldaTitulo {
   readonly ticket = input.required<Ticket>();
+  protected readonly enlace = ENLACE;
   protected readonly etiquetas = computed(() => this.ticket().etiquetas.map((e) => e.nombre).join(' · '));
 }
 
@@ -47,8 +55,8 @@ export class CeldaTitulo {
   template: `
     @if (ticket().cliente; as c) {
       <span>{{ c.nombre }}</span>
-      @if (c.sector) {
-        <span class="text-muted-foreground text-xs">{{ c.sector.nombre }}</span>
+      @if (detalle(); as texto) {
+        <span class="text-muted-foreground text-xs tabular-nums">{{ texto }}</span>
       }
     } @else {
       <span class="text-muted-foreground">—</span>
@@ -57,6 +65,12 @@ export class CeldaTitulo {
 })
 export class CeldaCliente {
   readonly ticket = input.required<Ticket>();
+  /** `false` cuando el teléfono ya tiene su propia columna. */
+  readonly conTelefono = input(true);
+  protected readonly detalle = computed(() => {
+    const c = this.ticket().cliente;
+    return [c?.sector?.nombre, this.conTelefono() ? c?.telefono : null].filter(Boolean).join(' · ');
+  });
 }
 
 @Component({
