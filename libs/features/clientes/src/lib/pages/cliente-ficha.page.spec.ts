@@ -310,6 +310,43 @@ describe('Ficha del cliente', () => {
     req.flush(vacia);
   });
 
+  it('«Comunicaciones» muestra la deuda que informó cada aviso', async () => {
+    const harness = await abrir('/clientes/7?tab=comunicaciones');
+    await responderSinEsperar(harness);
+    const fila = (id: number, tipo: string, deuda: unknown) => ({
+      id,
+      tipo,
+      estado: 'ENVIADA',
+      motivo: null,
+      plantilla: 'aviso',
+      destinos: [],
+      intentos: 1,
+      errorCodigo: null,
+      programadaPara: '2026-12-31T20:00:00.000Z',
+      primerIntentoEn: null,
+      enviadaEn: '2026-12-31T20:01:00.000Z',
+      facturaInternetId: null,
+      deuda,
+      creadoEn: '2026-12-31T20:00:00.000Z',
+    });
+    http.expectOne((r) => r.url === '/api/internet-customer/7/comunicaciones').flush({
+      data: [
+        fila(1, 'AVISO_MORA', { facturas: 2, total: 300, diasGracia: 1 }),
+        fila(2, 'SUSPENSION', { facturas: 1, total: 150, diasGracia: null }),
+      ],
+      meta: { total: 2, page: 1, limit: 15, totalPages: 1 },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    harness.fixture.detectChanges();
+    const textos = [...(harness.routeNativeElement as HTMLElement).querySelectorAll('article')].map((a) =>
+      a.textContent?.replace(/\s+/g, ' '),
+    );
+    expect(textos[0]).toContain('2 facturas vencidas · total Q');
+    expect(textos[0]).toContain('300.00 · 1 día de gracia');
+    expect(textos[1]).toContain('1 factura vencida · total Q');
+    expect(textos[1]).not.toContain('gracia');
+  });
+
   it('el técnico no ve Historial ni Comunicaciones', async () => {
     const el = await responder(await abrir('/clientes/7', RolUsuario.TECNICO));
     const pestanas = [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim());

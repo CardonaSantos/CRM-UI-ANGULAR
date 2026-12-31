@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
 import { lucideCircleAlert, lucideCircleCheck, lucideClock, lucideMessageCircle } from '@ng-icons/lucide';
-import { AppBadge, AppDataReady, AppDataState, AppIconBadge, AppSection, AppSegmented, AppStack, formatDateTime } from '@nova/app';
+import { AppBadge, AppDataReady, AppDataState, AppIconBadge, AppSection, AppSegmented, AppStack, formatDateTime, formatMoney } from '@nova/app';
 import {
   type BitacoraQuery,
   type ComunicacionCliente,
+  type DeudaInformada,
   ESTADO_COMUNICACION,
   MOTIVO_COMUNICACION,
   TIPO_COMUNICACION,
@@ -13,6 +14,15 @@ import { injectComunicacionesCliente } from '../data-access/clientes.queries';
 import { BitacoraPager } from './bitacora-pager';
 
 const POR_PAGINA = 15;
+
+const contar = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
+/** «2 facturas vencidas · total Q 300.00 · 3 días de gracia». */
+function resumenDeuda({ facturas, total, diasGracia }: DeudaInformada): string {
+  const partes = [contar(facturas, 'factura vencida', 'facturas vencidas'), `total ${formatMoney(total)}`];
+  if (diasGracia !== null) partes.push(contar(diasGracia, 'día de gracia', 'días de gracia'));
+  return partes.join(' · ');
+}
 
 type Vista = 'todas' | 'enviadas' | 'problemas' | 'pendientes';
 
@@ -78,6 +88,9 @@ const ICONO: Record<ComunicacionCliente['estado'], string> = {
                       · {{ c.intentos }} intentos
                     }
                   </span>
+                  @if (c.deuda) {
+                    <span class="text-sm">{{ deuda(c.deuda) }}</span>
+                  }
                   @if (c.motivo) {
                     <span class="text-muted-foreground text-xs">{{ motivo(c.motivo) }}</span>
                   }
@@ -101,6 +114,7 @@ export class ClienteTabComunicaciones {
   protected readonly tipo = TIPO_COMUNICACION;
   protected readonly icono = ICONO;
   protected readonly fecha = formatDateTime;
+  protected readonly deuda = resumenDeuda;
   protected readonly motivo = (clave: string) => MOTIVO_COMUNICACION[clave] ?? clave;
 
   protected readonly vista = signal<Vista>('todas');

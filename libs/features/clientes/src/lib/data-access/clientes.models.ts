@@ -506,6 +506,14 @@ export const MOTIVO_COMUNICACION: Record<string, string> = {
   ENVIO_SIN_CONFIRMAR: 'Envío sin confirmar',
 };
 
+/** Lo que un aviso de mora o de suspensión le informó al cliente. */
+export interface DeudaInformada {
+  facturas: number;
+  total: number;
+  /** Solo el aviso de mora los lleva. */
+  diasGracia: number | null;
+}
+
 export interface ComunicacionCliente {
   id: number;
   tipo: TipoComunicacion;
@@ -519,6 +527,7 @@ export interface ComunicacionCliente {
   primerIntentoEn: string | null;
   enviadaEn: string | null;
   facturaInternetId: number | null;
+  deuda: DeudaInformada | null;
   creadoEn: string;
 }
 
